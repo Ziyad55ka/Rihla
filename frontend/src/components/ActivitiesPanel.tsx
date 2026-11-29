@@ -47,7 +47,7 @@ function ActivityPriceLine({ activity }: { activity: Activity }) {
 
 export function ActivityCard({ activity, index, city, proposal, selected, disabled, onToggle, readOnly = false, photoOptional = false }: { activity: Activity; index: number; city: CityStay; proposal: Proposal; selected: boolean; disabled: boolean; onToggle: () => void; readOnly?: boolean; photoOptional?: boolean }) {
   const { t, language } = useLanguage()
-  const booking = safeUrl(activity.booking_url), image = safeUrl(activity.image_url)
+  const image = safeUrl(activity.image_url)
   const suitable = isActivitySuitable(proposal, city, activity)
   const name = (language === 'ar' ? activity.name_ar : activity.name_en) || activity.name.value || ''
   const description = (language === 'ar' ? activity.description_ar : activity.description_en) || (language === 'en' ? activity.description.value : null)
@@ -77,7 +77,6 @@ export function ActivityCard({ activity, index, city, proposal, selected, disabl
       <ActivityPriceLine activity={activity} />
     </dl>
     {!suitable && <p className="activity-unsuitable" role="status">{t('Outside this city stay — unsuitable for this proposal.')}</p>}
-    {booking && <a className="activity-availability-link" href={booking} target="_blank" rel="noreferrer">{t('Check availability and tickets')}</a>}
     {links.length > 0 && <details className="activity-references"><summary>{t('Information and credits')}</summary>{links.map((url,index) => <a key={url} href={url} target="_blank" rel="noreferrer">{t('Reference {number}', {number:index+1})}</a>)}</details>}
     {!readOnly && <label className="activity-choice"><input type="checkbox" aria-label={t('Select {name}', { name: name || t('Not available') })} checked={selected} disabled={disabled || (!suitable && !selected)} onChange={onToggle} />{t('Select activity')}</label>}
   </article>
@@ -218,7 +217,6 @@ export function DailyActivityPlan({ proposal, ids }: { proposal: Proposal; ids: 
           <div><p className="activity-day-city">{placeName(city.city, language, city.city_ar)} · {t(categoryLabels[activity.category ?? 'activity'])}</p><h6><bdi>{name}</bdi></h6>
             {activity.scheduled_date.value && <p className="activity-fixed-date">{t('Dated event')}</p>}
             <dl><ActivityPriceLine activity={activity} /></dl>
-            {safeUrl(activity.booking_url) && <a className="activity-availability-link" href={safeUrl(activity.booking_url) as string} target="_blank" rel="noreferrer">{t('Check availability and tickets')}</a>}
           </div>
         </li>
       })}</ul>}

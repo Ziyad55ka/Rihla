@@ -12,7 +12,7 @@ const proposal = {
   id: 'p1', trip_id: 't1', version: 1, option_number: 1, title: 'Cairo week', destination: 'Egypt', start_date: '2026-12-13', end_date: '2026-12-17',
   cities: [{ order: 1, city: 'Cairo', nights: 4, hotel_name: info('Nile Hotel'), hotel_price_per_night: price('450'), booking_url: null }],
   flights: [{ origin: 'Riyadh', trip_type: 'round_trip', airline: info('Saudia'), duration: info('3h'), price_per_person: price('900'),
-    legs: [{ direction: 'outbound', date: '2026-12-13', airline: info('Saudia'), duration: info('3h'), price: price('450'), booking_url: null, flight_number: 'SV301' }] }],
+    schedule_confirmed: true, legs: [{ direction: 'outbound', date: '2026-12-13', airline: info('Saudia'), duration: info('3h'), price: price('450'), booking_url: null, flight_number: 'SV301' }] }],
   intercity_transport: [], flexible_adjustments: [], budget_status: 'within_group_budget', sources: [],
 } as unknown as Proposal
 const plan: FinalPlan = {
@@ -35,6 +35,18 @@ describe('FinalPlanView', () => {
     expect(html).toContain('SV301')
     expect(html).toContain('Nile Hotel')
     expect(html).toContain('Your daily plan')
+  })
+  it('offers tickets only for confirmed flights on dates still ahead', () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-01T00:00:00Z'))
+    try {
+      expect(renderToStaticMarkup(<LanguageProvider><FinalPlanView plan={plan} /></LanguageProvider>)).toContain('Check today’s price and book')
+      const unconfirmed = { ...plan, proposal: { ...proposal, flights: proposal.flights.map(route => ({ ...route, schedule_confirmed: false })) } }
+      expect(renderToStaticMarkup(<LanguageProvider><FinalPlanView plan={unconfirmed} /></LanguageProvider>)).toContain('not confirmed for these dates')
+      vi.setSystemTime(new Date('2027-01-01T00:00:00Z'))
+      const html = renderToStaticMarkup(<LanguageProvider><FinalPlanView plan={plan} /></LanguageProvider>)
+      expect(html).toContain('These dates have passed')
+      expect(html).not.toContain('Open the tickets')
+    } finally { vi.useRealTimers() }
   })
   it('has its own address under the trip', () => {
     const id = '44444444-4444-4444-8444-444444444444'

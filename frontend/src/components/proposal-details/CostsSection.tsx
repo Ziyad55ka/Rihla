@@ -22,19 +22,19 @@ const roomLabels: Record<RoomPlan, string> = {
 }
 
 const assumptionText: Record<CostAssumption, string> = {
-  activities_allowance: 'Before you save activities, the estimate includes SAR 75 per day for planning. Your saved choices replace that allowance; unknown prices remain unconfirmed.',
-  rooms_single: 'One person per room: each member pays for a whole room. This is how the group budget is checked, so it errs high.',
-  rooms_shared: 'Two people per room: rooms are shared and their cost is split evenly across the group.',
-  flights_own_city: 'Flights are the round-trip price from your own departure city. Other members may pay a different fare.',
-  flights_one_way: 'Only the outbound flight is priced. The return flight is not included yet.',
-  flights_missing: 'No flights from your departure city were found, so flights are not counted.',
-  meals_allowance: 'Meals and small expenses use a general daily allowance per person. It is not from a source.',
-  activities_selected: 'Your saved activities are included. The group total uses each member’s own choices.',
-  activities_not_included: 'Selected activities are not added to these totals yet.',
-  group_total_all_cities: 'The group total adds every member’s own flights and the shared costs for everyone.',
-  group_total_unavailable: 'The group total could not be worked out right now.',
-  prices_may_change: 'All prices are estimates from the last check and may change before booking.',
-  last_night_unused: 'Your flight home leaves after midnight on the last day, so you leave the hotel the evening before. That last night is not counted.',
+  activities_allowance: 'SAR 75 a day for activities until you save your choices.',
+  rooms_single: 'One person per room, so it errs high.',
+  rooms_shared: 'Two per room, split evenly.',
+  flights_own_city: 'Round-trip flights from your city.',
+  flights_one_way: 'Outbound flight only; return not included.',
+  flights_missing: 'No flights from your city, so none counted.',
+  meals_allowance: 'A general daily allowance for meals.',
+  activities_selected: 'Your saved activities are included.',
+  activities_not_included: 'Activities are not included yet.',
+  group_total_all_cities: 'Group total: everyone’s flights plus shared costs.',
+  group_total_unavailable: 'Group total unavailable right now.',
+  prices_may_change: 'Prices may change before booking.',
+  last_night_unused: 'Your flight leaves after midnight, so the last night isn’t counted.',
 }
 
 const budgetMessages: Record<OwnBudget, string> = {
@@ -102,9 +102,9 @@ export function CostsSection({ costs, final = false }: { costs?: ProposalCosts; 
         </tfoot>
       </table>
       <p className="details-hint details-ai-note">{t('All amounts are estimates worked out by AI, which can make mistakes. Check the price on the booking site before you book.')}</p>
-      <details className="details-assumptions" open>
+      <details className="details-assumptions">
         <summary>{t('How this is calculated')}</summary>
-        <ul>{costs.assumptions.map((item) => <li key={item}>{t(assumptionText[item])}</li>)}</ul>
+        <ul>{costs.assumptions.filter((item) => item !== 'prices_may_change').map((item) => <li key={item}>{t(assumptionText[item])}</li>)}</ul>
       </details>
     </div>
   </section>

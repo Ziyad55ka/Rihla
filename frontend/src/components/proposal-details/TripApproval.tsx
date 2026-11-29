@@ -7,6 +7,7 @@ import type { Proposal, StoredProposals } from '../../types/proposal'
 
 // One or two words each, so the check fits on one line.
 const shortMissing: Record<string, string> = {
+  dates_passed: 'dates have passed', flight_dates: 'flights for these dates',
   flights: 'flight prices', member_flights: 'flights for every member', accommodation: 'hotels',
   activities: 'activities', compatibility: 'group fit',
 }

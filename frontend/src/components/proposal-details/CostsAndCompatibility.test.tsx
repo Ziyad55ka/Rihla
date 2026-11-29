@@ -74,7 +74,7 @@ describe('US-13 costs and budget', () => {
   it('explains the assumptions and offers both room plans', () => {
     const html = page()
     expect(html).toContain('How this is calculated')
-    expect(html).toContain('Meals and small expenses use a general daily allowance per person.')
+    expect(html).toContain('A general daily allowance for meals.')
     expect(html).toContain('One person per room')
     expect(html).toContain('Two people per room')
   })

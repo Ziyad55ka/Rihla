@@ -433,6 +433,8 @@ async def _ensure_not_approved(trip_id: UUID, identity, client) -> None:
 
 
 FINAL_MISSING = {
+    "dates_passed": "The trip dates have passed. Members update their dates first.",
+    "flight_dates": "Flights are not confirmed for these dates. Check them again.",
     "flights": "Some flights have no confirmed price.",
     "member_flights": "Some members have no flight from their departure city.",
     "accommodation": "A city has no hotel or price yet.",

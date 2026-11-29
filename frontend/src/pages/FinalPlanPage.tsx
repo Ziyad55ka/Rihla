@@ -20,6 +20,9 @@ import '../activities.css'
 export function FinalPlanView({ plan }: { plan: FinalPlan }) {
   const { t, language, locale } = useLanguage()
   const proposal = plan.proposal
+  // No ticket link for flights that cannot be booked: past dates or not confirmed.
+  const passed = proposal.start_date < new Date().toISOString().slice(0, 10)
+  const bookable = (route: FinalPlan['proposal']['flights'][number]) => !passed && route.legs.length > 0 && route.group_availability !== 'not_found' && (route.schedule_confirmed === true || route.group_availability === 'available')
   const sar = (value: string | number | null | undefined) => value === null || value === undefined ? t('Not available') : Number(value).toLocaleString(locale, { style: 'currency', currency: 'SAR', maximumFractionDigits: 0 })
   return <article className="proposal-details final-plan">
     <header className="details-card final-plan-hero">
@@ -41,9 +44,11 @@ export function FinalPlanView({ plan }: { plan: FinalPlan }) {
           {leg.departure_time && <span>{leg.departure_time.slice(11, 16)}</span>}
         </li>)}</ul>
         <p className="final-plan-price">{t('Per person when finalized')}: <strong>{sar(route.price_per_person.amount_sar)}</strong></p>
-        <p className="details-hint">{t('Flight prices change. Check today’s price before you book.')}</p>
-        {(() => { const ticket = route.legs.map(leg => leg.booking_url).find(url => url?.startsWith('https://')); return ticket && <a className="details-text-link" href={ticket} target="_blank" rel="noopener noreferrer">{t('Open the tickets')}</a> })()}
-        <BookFlight tripId={plan.trip_id} proposalId={plan.proposal_id} leg="round_trip" label={t('Check today’s price and book')} cooldownMinutes={2} onChanged={() => undefined} />
+        {bookable(route) ? <>
+          <p className="details-hint">{t('Flight prices change. Check today’s price before you book.')}</p>
+          {(() => { const ticket = route.legs.map(leg => leg.booking_url).find(url => url?.startsWith('https://')); return ticket && <a className="details-text-link" href={ticket} target="_blank" rel="noopener noreferrer">{t('Open the tickets')}</a> })()}
+          <BookFlight tripId={plan.trip_id} proposalId={plan.proposal_id} leg="round_trip" label={t('Check today’s price and book')} cooldownMinutes={2} onChanged={() => undefined} />
+        </> : <p className="details-note" role="status">{t(passed ? 'These dates have passed, so these flights can no longer be booked.' : 'These flights were not confirmed for these dates, so no booking link is shown.')}</p>}
       </div>)}
     </section>
 

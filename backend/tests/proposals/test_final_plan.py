@@ -17,9 +17,21 @@ ADMIN = UUID("11111111-1111-4111-8111-111111111111")
 MEMBER = UUID("22222222-2222-4222-8222-222222222222")
 
 
+@pytest.fixture(autouse=True)
+def before_the_trip(monkeypatch):
+    from datetime import date
+
+    monkeypatch.setattr(final_plan, "today", lambda: date(2026, 1, 1))
+
+
 def proposal(**changes) -> Proposal:
     base = Proposal.model_validate(mock_data()["proposals"][0])
-    return base.model_copy(update={"activity_research_status": "ready", **changes})
+    flights = [
+        route.model_copy(update={"schedule_confirmed": True}) for route in base.flights
+    ]
+    return base.model_copy(
+        update={"activity_research_status": "ready", "flights": flights, **changes}
+    )
 
 
 def member(user: UUID, city: str, ids=()) -> final_plan.FinalMember:
@@ -113,3 +125,35 @@ def test_an_incomplete_proposal_is_never_saved(monkeypatch) -> None:
             final_plan.build_snapshot(TRIP, item.id, ADMIN, Settings(_env_file=None))
         )
     assert missing.value.missing == ["activities"]
+
+
+def test_past_dates_and_unconfirmed_flights_block_finalizing(monkeypatch) -> None:
+    from datetime import date
+
+    members = [member(ADMIN, "Riyadh")]
+    item = proposal()
+    unconfirmed = item.model_copy(
+        update={
+            "flights": [
+                route.model_copy(
+                    update={
+                        "schedule_confirmed": False,
+                        "group_availability": "unknown",
+                    }
+                )
+                for route in item.flights
+            ]
+        }
+    )
+    assert final_plan.missing_parts(unconfirmed, members) == ["flight_dates"]
+    not_found = item.model_copy(
+        update={
+            "flights": [
+                route.model_copy(update={"group_availability": "not_found"})
+                for route in item.flights
+            ]
+        }
+    )
+    assert final_plan.missing_parts(not_found, members) == ["flight_dates"]
+    monkeypatch.setattr(final_plan, "today", lambda: date(2030, 1, 1))
+    assert final_plan.missing_parts(item, members) == ["dates_passed"]

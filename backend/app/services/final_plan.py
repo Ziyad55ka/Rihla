@@ -4,6 +4,7 @@ The snapshot holds every member's own flights, costs and activity choices; the
 database returns each member only their own part (rihla_get_final_plan).
 """
 
+from datetime import UTC, datetime
 from uuid import UUID
 
 from pydantic import BaseModel
@@ -12,6 +13,11 @@ from app.core.config import Settings
 from app.schemas.proposals import Proposal
 from app.services.generation_inputs import _secret_rpc, fetch_cost_context
 from app.services.proposal_costs import proposal_costs
+
+
+def today():
+    """Today's date in UTC; a function so tests can fix it."""
+    return datetime.now(UTC).date()
 
 
 class FinalMember(BaseModel):
@@ -36,6 +42,10 @@ class IncompletePlan(Exception):
 def missing_parts(proposal: Proposal, members: list[FinalMember]) -> list[str]:
     """What a final plan must have. Codes, so the page can explain each one."""
     missing = []
+    if proposal.start_date < today():
+        # Nothing can be booked for dates that have passed; members update their
+        # dates and the proposals are generated again.
+        missing.append("dates_passed")
     cities = {route.origin.casefold().strip() for route in proposal.flights}
     if not proposal.flights or any(
         route.price_per_person.amount_sar is None for route in proposal.flights
@@ -43,6 +53,14 @@ def missing_parts(proposal: Proposal, members: list[FinalMember]) -> list[str]:
         missing.append("flights")
     elif any(m.departure_city.casefold().strip() not in cities for m in members):
         missing.append("member_flights")
+    elif any(
+        not route.legs
+        or route.group_availability == "not_found"
+        or not (route.schedule_confirmed or route.group_availability == "available")
+        for route in proposal.flights
+    ):
+        # The flights must be found for these exact dates, not only priced.
+        missing.append("flight_dates")
     if any(
         not stay.hotel_name.value and stay.hotel_price_per_night.amount_sar is None
         for stay in proposal.cities
