@@ -56,6 +56,15 @@ const agoIso = (minutes: number) => new Date(Date.now() - minutes * 60000).toISO
 const pure = (node: ReactNode) => renderToStaticMarkup(<LanguageProvider>{node}</LanguageProvider>)
 
 describe('ProposalDetailView', () => {
+  it('lets only the administrator approve, and freezes the trip after approval', () => {
+    expect(page()).toContain('Approve this proposal')
+    expect(page(proposal(), false)).not.toContain('Approve this proposal')
+    const approved = page(proposal(), true, 'p1', { approved_proposal_id: 'p1', approved_at: '2026-11-29T10:00:00Z' })
+    expect(approved).toContain('This is the approved proposal')
+    expect(approved).not.toContain('Approve this proposal')
+    expect(approved).not.toContain('What do you want to change')
+    expect(page(proposal(), false, 'p1', { approved_proposal_id: 'p2', approved_at: '2026-11-29T10:00:00Z' })).toContain('approved with another proposal')
+  })
   it('offers revision feedback after compatibility to the administrator in both languages', () => {
     const html = page()
     expect(html.indexOf('What do you want to change')).toBeGreaterThan(html.indexOf('How it matches the group'))
@@ -409,14 +418,13 @@ describe('ProposalDetailView', () => {
     const html = page()
     expect(count(html, 'Approximate price. This is the base fare')).toBe(1)
     expect(count(html, 'Approximate nightly price.')).toBe(1)
-    expect(pure(<BookResultView result={checked()} />)).toContain('Check them on the airline’s site before paying')
+    expect(pure(<BookResultView result={checked()} />)).toContain('it may be higher on other days')
     expect(pure(<BookResultView result={checked({ checked_bags: 0 })} />)).toContain('does not include a checked bag')
     expect(pure(<BookResultView result={checked({ checked_bags: 1 })} />)).toContain('includes 1 checked bags')
-    expect(page()).toContain('Rihla gives the link and the price only')
     localStorage.setItem('rihla-language', 'ar')
     const arabic = page()
     expect(arabic).toContain('سعر تقريبي لليلة')
-    expect(pure(<BookResultView result={checked()} />)).toContain('راجعها في موقع الشركة قبل الدفع')
+    expect(pure(<BookResultView result={checked()} />)).toContain('وقد يرتفع حسب التاريخ')
   })
   it('shows only the hotel basics, with one room for each person in the link', () => {
     const fourPeople = 'https://www.booking.com/searchresults.html?ss=Cairo&group_adults=4&no_rooms=2'
@@ -530,7 +538,7 @@ describe('ProposalDetailView', () => {
     const rules = detailsCss.split('\n').map((line) => line.trim()).filter((line) => /^[^@/}].*\{/.test(line) && !/^(from|to|\d+%)/.test(line) && !line.startsWith('@'))
     expect(rules.length).toBeGreaterThan(50)
     expect(rules.filter((line) => !/details-|proposal|ai-status/.test(line.split('{')[0]))).toEqual([])
-    expect(detailsCss).toContain(".proposal-details, .proposals-panel { font-family:'IBM Plex Sans Arabic'")
+    expect(detailsCss).toContain(':is(.proposal-details,.proposals-panel) :is(h1,h2,h3,p,label,legend,button,input,a,li,span,bdi,figcaption) { font-family:var(--rihla-font); }')
   })
   it('makes cards rise and photos zoom on hover, inside a hover-only rule', () => {
     expect(detailsCss).toMatch(/@media \(hover:hover\) \{[\s\S]*translateY\(-4px\) scale\(1\.03\)/)
@@ -608,7 +616,7 @@ describe('ProposalDetailView', () => {
     localStorage.setItem('rihla-language', 'ar')
     const arabic = page(proposal({ flights: [flights({ legs: [{ ...leg('outbound', null), airline: info('Gulf Air') }, leg('return', null)] })] }))
     expect(arabic).toContain('طيران الخليج')
-    expect(arabic).toContain('سعر تقريبي. هذا سعر التذكرة الأساسي')
+    expect(arabic).toContain('سعر تقريبي وقد يرتفع حسب التاريخ')
     expect(arabic).toContain('يبدأ من')
   })
   it('hides travel between cities for one city and shows it for two', () => {

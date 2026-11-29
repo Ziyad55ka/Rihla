@@ -541,3 +541,36 @@ def test_bars_alcohol_pork_and_gambling_are_never_suggested():
         ("Mercado de San Miguel", "A food market with stalls of fresh produce."),
     ]:
         assert not not_permitted(name, description), name
+
+
+def test_stadium_interest_adds_a_stadium_search():
+    plain = ar.search_queries("Madrid", "Spain", ["landmarks"])
+    stadiums = ar.search_queries("Madrid", "Spain", ["landmarks", "sports_stadiums"])
+    assert len(stadiums) == len(plain) + 1
+    query, sites = stadiums[-1]
+    assert "stadium" in query and "Madrid" in query
+    assert sites == ar.TRAVEL_SITES
+    assert "stadium" in ar.search_queries("Madrid", "Spain", ["sports_stadiums"])[0][0]
+    assert "stadiums" in ar.PROMPT
+
+
+def test_photo_lookups_take_turns_so_tours_are_not_starved():
+    from types import SimpleNamespace as Item
+
+    from app.services.place_images import photo_order
+
+    def make(name, category):
+        return Item(name=Item(value=name), category=category)
+
+    stay = Item(
+        city="Madrid",
+        activities=[
+            make("Alpha Palace", "attraction"),
+            make("Beta Museum", "attraction"),
+            make("Zoo Tour", "activity"),
+            make("Cafe One", "restaurant"),
+        ],
+    )
+    order = [name for name, _ in photo_order([Item(cities=[stay])])]
+    # First of each category before the second sight; tours lead.
+    assert order == ["Zoo Tour", "Alpha Palace", "Cafe One", "Beta Museum"]

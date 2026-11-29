@@ -198,10 +198,12 @@ export interface Activity {
   /** Which of the group's interests this suggestion matches. Missing on older ones. */
   fits?: ActivityFocus[]
   research_notes?: ('guide_search_unavailable' | 'event_source_unavailable' | 'events_only')[]
+  /** True when the administrator asked for this place in feedback. */
+  requested?: boolean
 }
 
 /** The group's interests as general tags; never a member's own words. */
-export type ActivityFocus = 'landmarks' | 'museums_history' | 'culture_arts' | 'food' | 'nature_outdoors' | 'beaches_water' | 'shopping' | 'family_fun' | 'adventure_sports' | 'wellness_spa' | 'events_festivals'
+export type ActivityFocus = 'landmarks' | 'museums_history' | 'culture_arts' | 'food' | 'nature_outdoors' | 'beaches_water' | 'shopping' | 'family_fun' | 'adventure_sports' | 'wellness_spa' | 'events_festivals' | 'sports_stadiums'
 
 export interface EstimateComponent {
   known_amount_sar: string
@@ -432,6 +434,10 @@ export interface StoredProposals {
   refresh_cooldown_minutes?: number
   /** US-13: the caller's own costs for each proposal. Absent from older backends. */
   costs?: ProposalCosts[]
+  /** The proposal the administrator approved as final, or null. Nothing changes after it. */
+  approved_proposal_id?: string | null
+  /** When the trip was approved, or null. */
+  approved_at?: string | null
 }
 
 /** The response of `POST /api/trips/{trip_id}/proposals`, administrator only. */

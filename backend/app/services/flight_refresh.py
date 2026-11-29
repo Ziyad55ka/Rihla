@@ -53,10 +53,19 @@ from app.services.trip_research import sar_amount
 
 logger = logging.getLogger(__name__)
 
+
+def today():
+    """Today's date in UTC; a function so tests can fix it."""
+    return datetime.now(UTC).date()
+
+
 BookLeg = Literal["outbound", "inbound", "round_trip"]
 # not_available: no source has this flight or a replacement. check_failed: no source
 # answered, so nothing is known. no_link: it exists, with no page that can open it.
-Fallback = Literal["not_available", "limit", "demo", "check_failed", "no_link"]
+# past_dates: the flight date has passed, so no source can price it.
+Fallback = Literal[
+    "not_available", "limit", "demo", "check_failed", "no_link", "past_dates"
+]
 # agent: the same flight, cheaper through a travel agent than the airline.
 AlternativeReason = Literal["gone", "no_link", "cheaper", "agent"]
 
@@ -729,6 +738,10 @@ async def _check_flight(
     settings = checker.settings
     if settings.proposals_demo_mode:
         return CheckResult(google, "demo")
+    if route.legs and route.legs[0].date < today():
+        # Every source refuses a past date; say so instead of "try again later",
+        # and spend none of the member's checks.
+        return CheckResult(google, "past_dates")
     if not checker.usage.take_member_action(
         member, settings.member_flight_actions_per_hour
     ):

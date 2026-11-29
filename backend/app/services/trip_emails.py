@@ -58,7 +58,16 @@ async def send_trip_email(
     job: TripEmail, settings: Settings, client: httpx.AsyncClient
 ) -> str:
     trip_url = f"{settings.trip_app_url.rstrip('/')}/trips/{job.trip_id}"
-    if job.proposal_id:
+    if job.kind == "final":
+        subject = "خطة رحلتكم النهائية جاهزة | Your final trip plan is ready"
+        text = (
+            "اعتمد مسؤول الرحلة الخطة النهائية. افتحها لرؤية الطيران والفنادق "
+            "والأيام والتكاليف.\n"
+            "The administrator finalized your trip. Open the plan for your flights, "
+            "hotels, daily plan and costs.\n"
+            f"{trip_url}/final-plan"
+        )
+    elif job.proposal_id:
         subject = "تحدّث مقترح الرحلة | Trip proposal updated"
         text = (
             "حُفظت نسخة جديدة من مقترح رحلتكم. افتح المقترح لمراجعة التعديل.\n"

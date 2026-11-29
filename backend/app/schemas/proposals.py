@@ -289,6 +289,7 @@ ActivityFocus = Literal[
     "adventure_sports",
     "wellness_spa",
     "events_festivals",
+    "sports_stadiums",
 ]
 ACTIVITY_FOCUS_TAGS: tuple[str, ...] = ActivityFocus.__args__  # type: ignore[attr-defined]
 
@@ -315,6 +316,8 @@ class Activity(StrictModel):
     image: PlaceImage | None = None
     # Which of the group's interests this suggestion matches. Empty on older ones.
     fits: list[ActivityFocus] = Field(default_factory=list, max_length=4)
+    # Found because the administrator asked for it in feedback.
+    requested: bool = False
     # Stored with activities by the existing research RPC, so partial-source
     # notices survive reloads without changing the database contract.
     research_notes: list[
@@ -502,6 +505,9 @@ class Proposal(StrictModel):
     # The group's interests as general tags, so activity search can match them
     # without reading any member's private preferences. Empty on older proposals.
     activity_focus: list[ActivityFocus] = Field(default_factory=list, max_length=5)
+    # Specific places or experiences the administrator asked for in feedback
+    # (for example "Winter Wonderland"), searched first by activity research.
+    activity_requests: list[str] = Field(default_factory=list, max_length=5)
     # US-15. Empty on proposals generated before this field existed.
     compatibility: list[CompatibilityCheck] = Field(default_factory=list)
     # US-15-AC03. Null on proposals generated before this field existed.

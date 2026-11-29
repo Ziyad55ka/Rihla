@@ -966,3 +966,19 @@ def test_book_marks_a_flight_google_flights_also_sells(tmp_path) -> None:
     check.verifier = GoogleSays(confirmed=True, listed=None)
 
     assert book(check).flights.schedule_confirmed is True
+
+
+def test_a_past_flight_date_says_so_without_asking_any_source(
+    tmp_path, monkeypatch
+) -> None:
+    from datetime import date
+
+    from app.services import flight_refresh
+
+    monkeypatch.setattr(flight_refresh, "today", lambda: date(2030, 1, 1))
+    fake = FakeIgnav({"itineraries": [itinerary(amount=900)]})
+
+    result = book(checker(tmp_path, fake))
+
+    assert result.fallback == "past_dates"
+    assert "google.com" in result.url

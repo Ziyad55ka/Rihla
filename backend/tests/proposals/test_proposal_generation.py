@@ -173,6 +173,9 @@ def test_revision_uses_feedback_and_verifies_researched_result(
 
     async def model(contents, prompt, schema, config, cost):
         data = json.loads(contents)
+        if schema is proposal_generation.FeedbackPlan:
+            assert data["feedback"] == feedback
+            return schema(changes_trip=True, activity_requests=[])
         if schema is TripPlan:
             assert data["count"] == 1
             assert data["revision_request"]["feedback"] == feedback
@@ -192,6 +195,80 @@ def test_revision_uses_feedback_and_verifies_researched_result(
         assert changed.destination == "Cairo"
         assert (changed.id, changed.option_number) == (current.id, 2)
         assert changed.revision == 2 and current.revision == 1
+    else:
+        with pytest.raises(proposal_generation.OptionRejected):
+            asyncio.run(operation)
+
+
+def activity_sample(proposal):
+    from uuid import uuid4
+
+    from app.schemas.proposals import Activity, ActivityPrice, InfoField
+
+    return Activity(
+        id=uuid4(),
+        category="attraction",
+        name=InfoField(value="Winter Wonderland", status="Unconfirmed", evidence=[]),
+        price_per_person=ActivityPrice(
+            amount_sar=None, status="Not available", evidence=[]
+        ),
+    )
+
+
+@pytest.mark.parametrize("found", [True, False])
+def test_activity_feedback_searches_requested_places_and_keeps_the_trip(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, found: bool
+) -> None:
+    from app.services import activity_research
+
+    fake_planner(monkeypatch, THREE)
+    monkeypatch.setattr(trip_research, "research", fake_research())
+    current = run(group(), tmp_path).proposals[0]
+    feedback = "ابي فيها ملاعب و ونتر وندرلاند"
+    seen: dict = {}
+
+    async def model(contents, prompt, schema, config, cost):
+        assert schema is proposal_generation.FeedbackPlan
+        return schema(
+            changes_trip=False,
+            activity_requests=["football stadiums", "Winter Wonderland"],
+        )
+
+    async def activities(proposal, settings):
+        seen["requests"] = proposal.activity_requests
+        stays = [
+            stay.model_copy(
+                update={
+                    "activities": [
+                        a.model_copy(update={"requested": found})
+                        for a in stay.activities
+                    ]
+                }
+            )
+            for stay in proposal.cities
+        ]
+        return proposal.model_copy(update={"cities": stays})
+
+    monkeypatch.setattr(proposal_generation, "call_gemini", model)
+    monkeypatch.setattr(activity_research, "find_activities", activities)
+    current = current.model_copy(
+        update={
+            "cities": [
+                current.cities[0].model_copy(
+                    update={"activities": [activity_sample(current)]}
+                ),
+                *current.cities[1:],
+            ]
+        }
+    )
+    operation = proposal_generation.revise_proposal(
+        current, feedback, group(), settings(tmp_path)
+    )
+    if found:
+        changed = asyncio.run(operation)
+        assert seen["requests"] == ["football stadiums", "Winter Wonderland"]
+        assert changed.flights == current.flights
+        assert changed.revision == current.revision + 1
     else:
         with pytest.raises(proposal_generation.OptionRejected):
             asyncio.run(operation)

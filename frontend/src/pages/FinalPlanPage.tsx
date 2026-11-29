@@ -1,0 +1,82 @@
+import { useEffect, useState } from 'react'
+import { BadgeCheck, BedDouble, CalendarDays, Plane, Users } from 'lucide-react'
+import { DailyActivityPlan } from '../components/ActivitiesPanel'
+import { CostsAndCompatibility } from '../components/proposal-details/CostsAndCompatibility'
+import { airlineName } from '../lib/airlines'
+import { getFinalPlan } from '../lib/finalPlan'
+import { useLanguage } from '../lib/language'
+import { calendarDate } from '../lib/planning'
+import { placeName } from '../lib/places'
+import { proposalTitle } from '../lib/proposals'
+import type { FinalPlan } from '../types/finalPlan'
+import '../planning.css'
+import '../proposals.css'
+import '../proposal-details.css'
+import '../activities.css'
+
+/** US-24: the agreed plan, read only from the snapshot saved when it was finalized. */
+export function FinalPlanView({ plan }: { plan: FinalPlan }) {
+  const { t, language, locale } = useLanguage()
+  const proposal = plan.proposal
+  const sar = (value: string | number | null | undefined) => value === null || value === undefined ? t('Not available') : Number(value).toLocaleString(locale, { style: 'currency', currency: 'SAR', maximumFractionDigits: 0 })
+  return <article className="proposal-details final-plan">
+    <header className="details-card final-plan-hero">
+      <span className="final-plan-badge"><BadgeCheck size={18} aria-hidden="true" /> {t('Final plan')}</span>
+      <h1><bdi>{proposalTitle(proposal, language)}</bdi></h1>
+      <p className="details-hint"><bdi>{placeName(proposal.destination, language, proposal.destination_ar)}</bdi> · {calendarDate(proposal.start_date, locale)} – {calendarDate(proposal.end_date, locale)}</p>
+      <p className="details-hint">{t('Finalized on {date}', { date: new Date(plan.finalized_at).toLocaleDateString(locale, { dateStyle: 'long' }) })}</p>
+      <ul className="final-plan-members" aria-label={t('Travellers')}><Users size={16} aria-hidden="true" />{plan.members.map(member => <li key={member.display_name}>{member.display_name}{member.administrator && <small> · {t('Trip administrator')}</small>}</li>)}</ul>
+    </header>
+
+    <section className="final-plan-section" aria-labelledby="final-flights">
+      <h2 id="final-flights" className="details-title"><span className="details-title-icon"><Plane size={20} aria-hidden="true" /></span><span>{t('Your flights')}</span></h2>
+      {proposal.flights.length === 0 ? <p className="details-card details-hint">{t('Not available')}</p> : proposal.flights.map(route => <div key={route.origin} className="details-card final-plan-flight">
+        <h3><bdi>{placeName(route.origin, language)}</bdi> ⇄ <bdi>{placeName(proposal.destination, language, proposal.destination_ar)}</bdi></h3>
+        <ul>{route.legs.map(leg => <li key={`${leg.direction}-${leg.date}`}>
+          <strong>{t(leg.direction === 'outbound' ? 'Outbound' : 'Return')}</strong>
+          <span>{calendarDate(leg.date, locale)}</span>
+          <span><bdi>{airlineName(leg.airline.value ?? route.airline.value ?? '', language) || t('Not available')}</bdi>{leg.flight_number && ` · ${leg.flight_number}`}</span>
+          {leg.departure_time && <span>{leg.departure_time.slice(11, 16)}</span>}
+        </li>)}</ul>
+        <p className="final-plan-price">{t('Per person')}: <strong>{sar(route.price_per_person.amount_sar)}</strong></p>
+      </div>)}
+    </section>
+
+    <section className="final-plan-section" aria-labelledby="final-stays">
+      <h2 id="final-stays" className="details-title"><span className="details-title-icon"><BedDouble size={20} aria-hidden="true" /></span><span>{t('Accommodation')}</span></h2>
+      <ol className="final-plan-stays">{proposal.cities.map(stay => <li key={stay.order} className="details-card">
+        <h3><span className="details-order">{stay.order}</span> <bdi>{placeName(stay.city, language, stay.city_ar)}</bdi></h3>
+        <p className="details-hint">{t('{count} nights', { count: stay.nights })}</p>
+        <p><bdi>{stay.hotel_name.value ?? t('The hotel is not confirmed yet')}</bdi></p>
+        <p className="final-plan-price">{t('Per night')}: <strong>{sar(stay.hotel_price_per_night.amount_sar)}</strong></p>
+      </li>)}</ol>
+    </section>
+
+    <section className="final-plan-section" aria-labelledby="final-days">
+      <h2 id="final-days" className="details-title"><span className="details-title-icon"><CalendarDays size={20} aria-hidden="true" /></span><span>{t('Your daily plan')}</span></h2>
+      <DailyActivityPlan proposal={proposal} ids={plan.activity_ids} />
+    </section>
+
+    <CostsAndCompatibility proposal={proposal} costs={plan.costs ?? undefined} />
+  </article>
+}
+
+export function FinalPlanPage({ tripId, onBack }: { tripId: string; onBack: () => void }) {
+  const { t } = useLanguage()
+  const [plan, setPlan] = useState<FinalPlan | null>(null)
+  const [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    const controller = new AbortController()
+    setError('')
+    getFinalPlan(tripId, controller.signal).then(value => { if (!controller.signal.aborted) setPlan(value) })
+      .catch((cause: unknown) => { if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'Could not load the final plan.') })
+    return () => controller.abort()
+  }, [tripId, attempt])
+  return <section className="final-plan-page">
+    <button type="button" className="trip-back" onClick={onBack}>← {t('Back to the trip')}</button>
+    {error ? <div className="trip-feedback trip-feedback--error" role="alert">{t(error)} <button type="button" className="trip-text-button" onClick={() => setAttempt(value => value + 1)}>{t('Try again')}</button></div>
+      : !plan ? <p className="trip-loading" role="status">{t('Loading the final plan…')}</p>
+      : <FinalPlanView plan={plan} />}
+  </section>
+}

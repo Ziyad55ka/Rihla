@@ -25,3 +25,15 @@ it('offers other dates and a Google Flights link when no flights were found', ()
   expect(html).not.toContain('javascript:')
   expect(html.match(/Open Google Flights/g)).toHaveLength(1)
 })
+
+it('explains the daily regeneration limit and keeps the button waiting until tomorrow', () => {
+  const retry_at = new Date(Date.now() + 20 * 3600 * 1000).toISOString()
+  const issue: GenerationIssue = {
+    code: 'regeneration_limit', message: 'Proposals can be regenerated 2 times a day. Try again tomorrow.', places: [],
+    suggestions: [{ action: 'retry', kind: 'retry_after', text: 'Try again tomorrow.', params: { retry_at } }],
+  }
+  const html = renderToStaticMarkup(<LanguageProvider><GenerationIssueCard issue={issue} isAdmin onAction={() => undefined} /></LanguageProvider>)
+  expect(html).toContain('You have regenerated twice today')
+  expect(html).toContain('Come back tomorrow')
+  expect(html).toMatch(/<button[^>]*disabled/)
+})

@@ -169,6 +169,11 @@ ACTIVITY_TIMEOUT_SECONDS = 9.0
 # Photo searches per pass. Every photo is cached, so later reads fill the rest.
 # Activities with no photo are not shown, so this covers a full city list.
 ACTIVITY_PHOTO_SEARCHES = 36
+# Right after activities are found, photos get longer: the list is shown with
+# only the suggestions that have one, and tours rarely have a Wikipedia photo.
+ACTIVITY_RESEARCH_TIMEOUT_SECONDS = 20.0
+# Tours and experiences first: landmarks usually have a Wikipedia photo anyway.
+CATEGORY_PRIORITY = {"activity": 0, "attraction": 1, "restaurant": 2}
 
 
 # Photos checked against the place's own Wikipedia article. An open photo search
@@ -230,19 +235,34 @@ def sanitize_activity_photos(proposals: list[Proposal]) -> list[Proposal]:
     ]
 
 
+def photo_order(proposals: list[Proposal]) -> list[tuple[str, str]]:
+    """Each place once, taking turns: the first tour, sight and restaurant of
+    every city before the second of any, so a limited pass never leaves one
+    category without photos."""
+    ranked: dict[tuple[str, str], tuple[int, int]] = {}
+    for item in proposals:
+        for stay in item.cities:
+            position: dict[str, int] = {}
+            for activity in stay.activities:
+                if not activity.name.value:
+                    continue
+                category = activity.category or "activity"
+                turn = position.get(category, 0)
+                position[category] = turn + 1
+                key = (activity.name.value, stay.city)
+                rank = (turn, CATEGORY_PRIORITY.get(category, 1))
+                ranked[key] = min(ranked.get(key, rank), rank)
+    return sorted(ranked, key=lambda key: (ranked[key], key))
+
+
 async def _with_activity_images(
-    proposals: list[Proposal], cache: ImageCache, settings: Settings
+    proposals: list[Proposal],
+    cache: ImageCache,
+    settings: Settings,
+    timeout: float = ACTIVITY_TIMEOUT_SECONDS,
 ) -> list[Proposal]:
     """Resolve actual landmarks, with city context and linked Arabic descriptions."""
-    names = sorted(
-        {
-            (activity.name.value, stay.city)
-            for item in proposals
-            for stay in item.cities
-            for activity in stay.activities
-            if activity.name.value
-        }
-    )
+    names = photo_order(proposals)
     if not names:
         return proposals
     gate = asyncio.Semaphore(ACTIVITY_LOOKUPS_AT_ONCE)
@@ -309,7 +329,7 @@ async def _with_activity_images(
             }
 
     tasks = [asyncio.ensure_future(one(name, city)) for name, city in names]
-    _, pending = await asyncio.wait(tasks, timeout=ACTIVITY_TIMEOUT_SECONDS)
+    _, pending = await asyncio.wait(tasks, timeout=timeout)
     for task in pending:
         task.cancel()
     await asyncio.gather(*tasks, return_exceptions=True)

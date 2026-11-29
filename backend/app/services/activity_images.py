@@ -117,7 +117,12 @@ def pick_activity_image(body: dict, name: str, city: str) -> PlaceImage | None:
 async def fetch_activity_image(
     name: str, city: str, category: str | None, api_key: str, transport=None
 ) -> PlaceImage | None:
-    qualifier = "restaurant" if category == "restaurant" else "travel attraction"
+    restaurant = category == "restaurant"
+    qualifier = "restaurant" if restaurant else "travel attraction"
+    # A place's exact name in quotes keeps out a namesake. A tour or show has a
+    # long, wordy name that an exact phrase rarely matches, so it is searched as
+    # words; the picker still needs most of its distinctive words in the result.
+    phrase = image_name(name) if category == "activity" else f'"{image_name(name)}"'
     try:
         async with httpx.AsyncClient(
             timeout=6.0, trust_env=False, transport=transport
@@ -126,7 +131,7 @@ async def fetch_activity_image(
                 SEARCH_URL,
                 params={
                     "engine": "google_images",
-                    "q": f'"{image_name(name)}" {city} {qualifier}',
+                    "q": f"{phrase} {city} {qualifier}",
                     "hl": "en",
                     "safe": "active",
                     "api_key": api_key,

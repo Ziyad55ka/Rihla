@@ -58,6 +58,9 @@ def api(tmp_path, rpc_log):
             "rihla_end_proposal_generation": httpx.Response(200, json={"ended": True}),
             "rihla_get_group_conflicts": httpx.Response(200, json=CLEAR),
             "rihla_get_proposals": httpx.Response(200, json=STORED),
+            "rihla_get_trip_approval": httpx.Response(
+                200, json={"approved_proposal_id": None, "approved_at": None}
+            ),
             **answers,
         }
         app = create_app(
@@ -75,7 +78,8 @@ def api(tmp_path, rpc_log):
                         200, json={"id": USER, "email": "test@example.test"}
                     )
                 name = request.url.path.rsplit("/", 1)[1]
-                rpc_log.append(name)
+                if name != "rihla_get_trip_approval":  # a read before any work
+                    rpc_log.append(name)
                 return responses[name]
 
             async with httpx.AsyncClient(
@@ -197,6 +201,48 @@ def test_verified_admin_generates_and_reads_back_through_the_filter(
 def test_regenerate_is_passed_on_for_the_admin(api, pipeline) -> None:
     assert post(api(), {"regenerate": True}).status_code == 200
     assert pipeline["generate"][0]["regenerate"] is True
+
+
+def test_a_trip_regenerates_twice_a_day_then_waits(api, pipeline, rpc_log) -> None:
+    client = api()
+    assert post(client, {"regenerate": True}).status_code == 200
+    assert post(client, {"regenerate": True}).status_code == 200
+    calls = len(pipeline["generate"])
+
+    third = post(client, {"regenerate": True})
+
+    assert third.status_code == 429
+    detail = third.json()["detail"]
+    assert detail["code"] == "regeneration_limit"
+    assert detail["suggestions"][0]["kind"] == "retry_after"
+    assert detail["suggestions"][0]["params"]["retry_at"]
+    assert int(third.headers["Retry-After"]) > 23 * 3600
+    # Stopped before any input is read or search is paid for.
+    assert len(pipeline["generate"]) == calls
+    assert rpc_log[-1] == "rihla_end_proposal_generation"
+    # The first generation of a trip is never limited.
+    assert post(client).status_code == 200
+
+
+def test_regeneration_limit_counts_by_trip_and_forgets_after_a_day(tmp_path):
+    from uuid import uuid4
+
+    from fastapi import HTTPException
+
+    from app.services.regeneration_limits import RegenerationLimits
+
+    now = [1_000_000.0]
+    limits = RegenerationLimits(tmp_path / "r.sqlite3", 2, clock=lambda: now[0])
+    trip, other = uuid4(), uuid4()
+    limits.record(trip)
+    limits.record(trip)
+    assert limits.remaining(trip) == 0
+    with pytest.raises(HTTPException):
+        limits.check(trip)
+    limits.check(other)
+    now[0] += 24 * 3600 + 1
+    limits.check(trip)
+    assert limits.remaining(trip) == 2
 
 
 def test_request_body_cannot_choose_the_admin(api, pipeline) -> None:
@@ -374,3 +420,91 @@ def test_older_essential_places_alone_no_longer_block() -> None:
     )
 
     assert (found.conflicts, found.own_review, found.can_generate) == ([], [], True)
+
+
+APPROVED = {
+    "approved_proposal_id": "11111111-1111-4111-8111-111111111111",
+    "approved_at": "2026-11-29T10:00:00Z",
+}
+
+
+def test_approved_trip_refuses_generation_before_any_work(api) -> None:
+    client = api(rihla_get_trip_approval=httpx.Response(200, json=APPROVED))
+    response = client.post(f"/api/trips/{TRIP}/proposals")
+    assert response.status_code == 409
+    assert "approved" in response.json()["detail"]
+
+
+def test_approved_trip_is_shown_on_the_proposals(api) -> None:
+    client = api(rihla_get_trip_approval=httpx.Response(200, json=APPROVED))
+    body = client.get(f"/api/trips/{TRIP}/proposals").json()
+    assert body["approved_proposal_id"] == APPROVED["approved_proposal_id"]
+
+
+@pytest.mark.parametrize(
+    ("failure", "status"),
+    [
+        (GenerationInputsError("trip_approved"), 409),
+        (GenerationInputsError("stale"), 409),
+        (GenerationInputsError("access_denied"), 403),
+    ],
+)
+def test_finalize_refusals_are_clear(api, monkeypatch, failure, status) -> None:
+    from app.services import final_plan
+
+    async def refuse(*args):
+        raise failure
+
+    monkeypatch.setattr(final_plan, "build_snapshot", refuse)
+    response = api().post(
+        f"/api/trips/{TRIP}/approval",
+        json={"proposal_id": APPROVED["approved_proposal_id"]},
+    )
+    assert response.status_code == status
+
+
+def test_finalize_lists_what_the_proposal_is_missing(api, monkeypatch) -> None:
+    from app.services import final_plan
+
+    async def incomplete(*args):
+        raise final_plan.IncompletePlan(["accommodation", "activities"])
+
+    monkeypatch.setattr(final_plan, "build_snapshot", incomplete)
+    response = api().post(
+        f"/api/trips/{TRIP}/approval",
+        json={"proposal_id": APPROVED["approved_proposal_id"]},
+    )
+    assert response.status_code == 422
+    assert response.json()["detail"]["missing"] == ["accommodation", "activities"]
+
+
+def test_finalize_saves_the_snapshot_for_the_verified_admin(api, monkeypatch) -> None:
+    from app.services import final_plan
+
+    saved = {}
+
+    async def snapshot(trip, proposal, admin, settings):
+        saved["admin"] = str(admin)
+        return {"proposal": {}}
+
+    async def finalize(trip, proposal, admin, data, settings):
+        saved["data"] = data
+        return APPROVED
+
+    monkeypatch.setattr(final_plan, "build_snapshot", snapshot)
+    monkeypatch.setattr(final_plan, "finalize", finalize)
+    response = api().post(
+        f"/api/trips/{TRIP}/approval",
+        json={"proposal_id": APPROVED["approved_proposal_id"]},
+    )
+    assert response.status_code == 200
+    assert saved == {"admin": USER, "data": {"proposal": {}}}
+
+
+def test_final_plan_is_404_until_finalized(api) -> None:
+    client = api(
+        rihla_get_final_plan=httpx.Response(
+            400, json={"code": "P0001", "message": "final_plan_not_found"}
+        )
+    )
+    assert client.get(f"/api/trips/{TRIP}/final-plan").status_code == 404

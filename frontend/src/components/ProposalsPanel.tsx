@@ -18,7 +18,6 @@ import { FlightPriceReview } from './FlightPriceReview'
 import { PlacePhoto } from './proposal-details/PlacePhoto'
 import '../proposals.css'
 import '../proposal-details.css'
-import '../proposal-fonts'
 
 const proposalPath = (proposal: Proposal) => `/trips/${proposal.trip_id}/proposals/${proposal.id}`
 

@@ -12,6 +12,7 @@ const titles: Record<string, string> = {
   no_proposals: 'No proposal passed the checks',
   dates_unavailable: 'Choose later travel dates',
   budget_limit: 'The price is above the budget, not the dates',
+  regeneration_limit: 'You have regenerated twice today',
 }
 
 // The searches' own reasons, in words a member can act on.
@@ -64,7 +65,9 @@ export function GenerationIssueCard({ issue, isAdmin, onAction }: { issue: Gener
   const shown = issue.suggestions.filter((item) => isAdmin || item.action !== 'retry')
   return <section className="generation-issue" role="alert" aria-labelledby="generation-issue-title">
     <h3 id="generation-issue-title"><WarningIcon /> {t(titles[issue.code] ?? 'Proposals could not be generated')}</h3>
-    {issue.code === 'budget_limit'
+    {issue.code === 'regeneration_limit'
+      ? <p>{t('Each trip can be regenerated twice a day, because every run checks live flights and hotels again. Your current proposals are kept. Come back tomorrow to generate new ones.')}</p>
+      : issue.code === 'budget_limit'
       ? <p>{t('Rihla found trips for these dates, but each one costs more than the group’s budget allows. The problem is the price, not the dates.')}</p>
       : issue.code === 'no_flights' && places
       ? <p>{t('Rihla checked live flights to {places}, but none could be booked for the group’s dates.', { places })}</p>

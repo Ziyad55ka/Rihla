@@ -45,6 +45,9 @@ class ProposalSettings(BaseSettings):
     # Where finished generations are remembered, and for how long they are reused.
     generation_store_db: Path = LOCAL_DIR / "generations.sqlite3"
     saved_proposals_ttl_hours: int = Field(default=24, ge=1)
+    # A trip's proposals can be regenerated this many times a day.
+    regeneration_limit_db: Path = LOCAL_DIR / "regenerations.sqlite3"
+    regenerations_per_day: int = Field(default=2, ge=1)
     # Generation stops here and returns the proposals that already passed.
     max_gemini_calls_per_generation: int = Field(default=7, ge=1)
 

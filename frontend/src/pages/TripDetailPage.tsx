@@ -1,4 +1,8 @@
 import { useEffect, useState } from 'react'
+import { BadgeCheck } from 'lucide-react'
+import { LeaveTrip } from '../components/LeaveTrip'
+import { navigate } from '../lib/navigation'
+import { getFinalPlan } from '../lib/finalPlan'
 import { PlanningPanel } from '../components/PlanningPanel'
 import { getTrip } from '../lib/trips'
 import type { TripDetail } from '../types/trips'
@@ -10,6 +14,13 @@ export function TripDetailPage({ tripId, notice, onBack, onPreferences }: { trip
   const [trip, setTrip] = useState<TripDetail | null>(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
+  const [finalized, setFinalized] = useState(false)
+  useEffect(() => {
+    const controller = new AbortController()
+    // 404 until the trip is finalized; any failure just hides the link.
+    getFinalPlan(tripId, controller.signal).then(() => { if (!controller.signal.aborted) setFinalized(true) }).catch(() => undefined)
+    return () => controller.abort()
+  }, [tripId, attempt])
   useEffect(() => {
     const refresh = () => { if (document.visibilityState === 'visible') setAttempt((value) => value + 1) }
     const timer = window.setInterval(refresh, 15000)
@@ -29,7 +40,13 @@ export function TripDetailPage({ tripId, notice, onBack, onPreferences }: { trip
       : !trip ? <p className="trip-loading" role="status">{t('Getting your group together…')}</p>
       : <>{notice && <p className="trip-feedback trip-feedback--success" role="status">{t(notice)}</p>}
         {error && <p className="trip-feedback trip-feedback--error" role="alert">{t("Could not refresh the group.")} {t(error)}</p>}
+        {finalized && <section className="trip-final-plan-card">
+          <span aria-hidden="true"><BadgeCheck size={28} /></span>
+          <div><h2>{t('Your final plan is ready')}</h2><p>{t('The administrator finalized this trip. Your flights, hotels, daily plan and costs are saved.')}</p></div>
+          <a className="trip-primary" href={`/trips/${trip.id}/final-plan`} onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return; event.preventDefault(); navigate(`/trips/${trip.id}/final-plan`) }}>{t('Open the final plan')}</a>
+        </section>}
         <PlanningPanel key={`planning-${trip.id}`} trip={trip} revision={attempt} onRefresh={() => setAttempt((value) => value + 1)} onPreferences={onPreferences} />
+        {!finalized && <LeaveTrip trip={trip} onLeft={onBack} />}
       </>}
   </section>
 }

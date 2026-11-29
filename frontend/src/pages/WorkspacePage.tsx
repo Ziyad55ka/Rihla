@@ -1,3 +1,4 @@
+import { FinalPlanPage } from './FinalPlanPage'
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../components/AuthProvider'
 import { AccountPanel } from '../components/AccountPanel'
@@ -71,6 +72,7 @@ export function WorkspacePage({ route, initialInvitation, onInvitationHandled }:
         : route.page === 'join' ? <JoinTripForm key={initialInvitation ?? 'manual-invitation'} initialInvitation={initialInvitation} onBack={() => { onInvitationHandled(); back() }} onJoined={(trip, already) => { onInvitationHandled(); openTrip(trip, already ? 'You’re already part of this trip. Welcome back.' : 'You’re in. Welcome to the group!') }} />
         : route.page === 'detail' ? <TripDetailPage key={selected} tripId={selected} notice={notice} onBack={back} onPreferences={() => { setNotice(''); navigate(`/trips/${selected}/preferences`) }} />
         : route.page === 'preferences' ? <PreferencesPage key={selected} tripId={selected} onBack={() => navigate(`/trips/${selected}`)} onSaved={() => { setNotice('Your preferences have been saved.'); navigate(`/trips/${selected}`) }} />
+        : route.page === 'final-plan' ? <FinalPlanPage key={selected} tripId={selected} onBack={() => navigate(`/trips/${selected}`)} />
         : route.page === 'proposal' ? <ProposalDetailPage key={route.proposalId} tripId={route.tripId} proposalId={route.proposalId} onBack={() => navigate(`/trips/${route.tripId}`)} />
         : route.page === 'account' ? <div className="trip-account-page"><button className="trip-back" type="button" onClick={back}>← {t('Back to your trips')}</button><AccountPanel /></div>
         : <>

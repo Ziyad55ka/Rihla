@@ -50,7 +50,7 @@
   display:inline-flex; align-items:center; justify-content:center;
   flex:0 0 auto; min-width:44px; min-height:44px; padding:8px;
   border:1px solid #d2dfde; border-radius:50%; background:#f4f8f8;
-  color:#252f34; font:600 12px/1 Arial,sans-serif; letter-spacing:.5px; cursor:pointer;
+  color:#252f34; font:600 12px/1 var(--rihla-font); letter-spacing:.5px; cursor:pointer;
 }
 .rihla-language-switch:hover { background:#e5eeee; border-color:#849e9d; }
 .rihla-language-switch:focus-visible { outline:3px solid #487a79; outline-offset:4px; }
@@ -76,10 +76,10 @@
 
 /* Arabic typography must also override the fonts specified on individual headings. */
 html[dir='rtl'] :is(body, .landing-page, .auth-page, .trip-workspace, .workspace),
-html[dir='rtl'] :is(h1, h2, h3, p, label, legend, button, input, textarea, select) { font-family:'Thmanyah Sans','IBM Plex Sans Arabic',Tahoma,Arial,sans-serif; letter-spacing:normal; }
+html[dir='rtl'] :is(h1, h2, h3, p, label, legend, button, input, textarea, select) { font-family:var(--rihla-font); letter-spacing:normal; }
 html[dir='rtl'] :is(.landing-page, .trip-workspace, .auth-page, .workspace) { text-align:start; }
 html[dir='rtl'] .rihla-navbar :is(.rihla-navbar-links, .auth-header-note, .rihla-navbar-action) { direction:rtl; }
-html[dir='rtl'] .rihla-language-switch { direction:ltr; font-family:Arial,sans-serif; }
+html[dir='rtl'] .rihla-language-switch { direction:ltr; font-family:var(--rihla-font); }
 html[dir='rtl'] .landing-hero h1 { white-space:normal; font-size:clamp(50px,5.4vw,80px); line-height:1.3; letter-spacing:normal; }
 html[dir='rtl'] :is(.landing-about-intro h2, .landing-closing h2, .auth-story h1) { line-height:1.35; }
 html[dir='rtl'] .landing-ticket-top > span:last-child { margin-left:0; margin-inline-start:auto; }
