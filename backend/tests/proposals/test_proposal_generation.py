@@ -1258,3 +1258,32 @@ def test_the_administrators_trip_length_is_kept() -> None:
     # Longer than the days everyone is free together.
     with pytest.raises(ValidationError):
         GenerationInput.model_validate({**group().model_dump(), "trip_days": 6})
+
+
+def test_a_trade_off_keeps_its_arabic_sentence_and_a_met_one_is_not_listed() -> None:
+    requirements = [
+        proposal_generation.Requirement(
+            id="r1", category="flights", importance="Flexible", text="direct"
+        ),
+        proposal_generation.Requirement(
+            id="r2", category="destinations", importance="Flexible", text="London"
+        ),
+    ]
+    option = SimpleNamespace(
+        requirement_checks=[
+            proposal_generation.RequirementCheck(
+                requirement_id="r1",
+                met=False,
+                explanation="One connection is needed.",
+                explanation_ar="تحتاج الرحلة توقفًا واحدًا.",
+            ),
+            proposal_generation.RequirementCheck(
+                requirement_id="r2", met=True, explanation=None
+            ),
+        ]
+    )
+    adjustments, reasons = proposal_generation.check_requirements(option, requirements)
+    assert reasons == []
+    assert [(a.category, a.explanation_ar) for a in adjustments] == [
+        ("flights", "تحتاج الرحلة توقفًا واحدًا.")
+    ]

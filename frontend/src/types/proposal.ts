@@ -287,6 +287,8 @@ export interface FlexibleAdjustment {
   category: PreferenceCategory
   /** General text with no digits or member details. Example: `"A standard option is suggested."`. */
   explanation: string
+  /** The same sentence in Arabic; absent on older proposals. */
+  explanation_ar?: string | null
 }
 
 /** One complete trip option. */

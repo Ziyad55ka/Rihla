@@ -43,6 +43,9 @@ export function CompatibilitySection({ proposal }: { proposal: Proposal }) {
   const checks = sorted(proposal.compatibility ?? [])
   const essentialProblems = checks.filter((item) => item.importance === 'Essential' && item.status !== 'met')
   const metCount = checks.filter((item) => item.status === 'met').length
+  // A topic whose Flexible check was met has nothing given up, whatever the AI wrote.
+  const met = new Set(checks.filter((item) => item.importance === 'Flexible' && item.status === 'met' && !checks.some((other) => other.topic === item.topic && other.importance === 'Flexible' && other.status !== 'met')).map((item) => item.topic))
+  const tradeOffs = proposal.flexible_adjustments.filter((item) => !met.has(item.category))
   // The score and trade-offs lead; each check stays one click away (US-15-AC01/02).
   return <section aria-labelledby={detailId('details-match')}>
     <SectionTitle id={detailId('details-match')} icon={<MatchTitleIcon />} title={t('How it matches the group')} hint={<Hint text={t('Grouped by topic. It never shows anyone’s own preferences or who asked for what.')} />} />
@@ -52,11 +55,11 @@ export function CompatibilitySection({ proposal }: { proposal: Proposal }) {
       </p>}
       {proposal.fit && <FitSummary fit={proposal.fit} />}
       <h3 className="details-match-subtitle">{t('Trade-offs')}</h3>
-      {proposal.flexible_adjustments.length === 0
+      {tradeOffs.length === 0
         ? <p className="details-hint">{t('No trade-offs: every Flexible preference was met.')}</p>
         : <ul className="details-tradeoffs">
-          {proposal.flexible_adjustments.map((item, index) => <li key={index}>
-            <strong>{t(topicLabels[item.category])}:</strong> <bdi>{item.explanation}</bdi>
+          {tradeOffs.map((item, index) => <li key={index}>
+            <strong>{t(topicLabels[item.category])}:</strong> <bdi>{language === 'ar' ? item.explanation_ar || t('Adjusted to suit the whole group.') : item.explanation}</bdi>
           </li>)}
         </ul>}
       <p className="details-hint details-ai-note">{t('AI can make mistakes. Check the details before you book.')}</p>

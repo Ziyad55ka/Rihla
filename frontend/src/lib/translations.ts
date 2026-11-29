@@ -806,6 +806,7 @@ export const arabic: Record<string, string> = {
   "Your activities are confirmed and counted in your costs.": "تم تأكيد أنشطتك، وهي محسوبة في تكاليفك.",
   "Edit activities": "تعديل الأنشطة",
   "Confirm activities": "تأكيد الأنشطة",
+  "Adjusted to suit the whole group.": "عُدّل ليناسب المجموعة كلها.",
   "Missing:": "ناقص:",
   "Ready to approve": "جاهز للاعتماد",
   "flight prices": "أسعار الطيران",

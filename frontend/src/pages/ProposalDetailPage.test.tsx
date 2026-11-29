@@ -56,6 +56,17 @@ const agoIso = (minutes: number) => new Date(Date.now() - minutes * 60000).toISO
 const pure = (node: ReactNode) => renderToStaticMarkup(<LanguageProvider>{node}</LanguageProvider>)
 
 describe('ProposalDetailView', () => {
+  it('shows trade-offs in the page language and drops one the checks contradict', () => {
+    const tradeOff = { category: 'destinations' as const, explanation: 'Focused on the requested city of London.', explanation_ar: null }
+    const checks = [{ topic: 'destinations' as const, importance: 'Flexible' as const, status: 'met' as const }]
+    expect(page(proposal({ flexible_adjustments: [tradeOff], compatibility: checks }))).not.toContain('Focused on the requested city')
+    expect(page(proposal({ flexible_adjustments: [tradeOff] }))).toContain('Focused on the requested city')
+    localStorage.setItem('rihla-language', 'ar')
+    const arabic = page(proposal({ flexible_adjustments: [tradeOff, { category: 'flights', explanation: 'Longer route.', explanation_ar: 'مسار أطول.' }] }))
+    expect(arabic).not.toContain('Focused on the requested city')
+    expect(arabic).toContain('عُدّل ليناسب المجموعة كلها.')
+    expect(arabic).toContain('مسار أطول.')
+  })
   it('lets only the administrator approve, and freezes the trip after approval', () => {
     expect(page()).toContain('Approve this proposal')
     expect(page(proposal(), false)).not.toContain('Approve this proposal')

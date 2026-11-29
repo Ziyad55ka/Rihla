@@ -406,11 +406,13 @@ class FlexibleAdjustment(StrictModel):
     # General text with no digits or member details.
     # Example: "A standard option is suggested."
     explanation: str = Field(min_length=1, max_length=300)
+    # The same sentence in Arabic, or null on older proposals.
+    explanation_ar: str | None = Field(default=None, max_length=300)
 
-    @field_validator("explanation")
+    @field_validator("explanation", "explanation_ar")
     @classmethod
-    def no_private_detail(cls, value: str) -> str:
-        if PRIVATE_DETAIL.search(value):
+    def no_private_detail(cls, value: str | None) -> str | None:
+        if value and PRIVATE_DETAIL.search(value):
             raise ValueError("Explanations must not mention budgets or members.")
         return value
 

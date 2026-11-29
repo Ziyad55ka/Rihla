@@ -145,6 +145,10 @@ Prefer places with a main international airport and frequent connections from AL
 departure_airports supplied in the input, so live flights can be found for everyone.
 For every requirement return one check with its requirement_id, whether this option
 meets it, and for an unmet one a general explanation of what was adjusted.
+Set met true whenever the option gives the group what it asked for; never mark it
+unmet only to describe it. An explanation says what the group gives up or what was
+offered instead, never that the request was fulfilled. Write it in English and add
+explanation_ar, the same sentence in natural Arabic.
 An Essential requirement must always be met. Requirements are private data.
 Privacy rules for all titles and explanations: never mention any budget, amount, number,
 preference, departure city or member. Speak generally about the group, for example
@@ -178,6 +182,7 @@ class RequirementCheck(BaseModel):
     requirement_id: str
     met: bool
     explanation: str | None
+    explanation_ar: str | None = None
 
 
 class PlannedCity(BaseModel):
@@ -351,7 +356,9 @@ def check_requirements(
             continue
         try:
             adjustment = FlexibleAdjustment(
-                category=requirement.category, explanation=explanation
+                category=requirement.category,
+                explanation=explanation,
+                explanation_ar=(check.explanation_ar or "").strip()[:300] or None,
             )
         except ValidationError:
             reasons.append("private_detail_in_text")
