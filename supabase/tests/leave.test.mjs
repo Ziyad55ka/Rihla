@@ -100,8 +100,9 @@ test('nobody can leave an approved trip, and outsiders cannot leave at all', asy
   await refused(() => rpc('rihla_leave_trip', ['55555555-5555-4555-8555-555555555555', null]), 'trip_access_denied')
   await root()
   await db.query('insert into public.proposal_generations(trip_id, latest_version, input_fingerprint) values ($1, 1, rihla_private.trip_inputs_fingerprint($1))', [id])
-  const { rows } = await db.query(`insert into public.proposals(trip_id, version, option_number, data) values ($1, 1, 1, '{"revision":1}') returning id`, [id])
-  await rpc('rihla_finalize_trip', [id, rows[0].id, ALICE, '{}'])
+  const { rows } = await db.query(`insert into public.proposals(trip_id, version, option_number, data) values ($1, 1, 1, '{"revision":1,"id":"99999999-9999-4999-8999-999999999999"}') returning id`, [id])
+  void rows
+  await rpc('rihla_finalize_trip', [id, '99999999-9999-4999-8999-999999999999', ALICE, '{}'])
   await role(BOB)
   await refused(() => rpc('rihla_leave_trip', [id, null]), 'trip_approved')
 })

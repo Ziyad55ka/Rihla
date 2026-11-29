@@ -66,9 +66,9 @@ def _own_flights(proposal: Proposal, city: str) -> Proposal:
     )
 
 
-async def build_snapshot(
+async def _inputs(
     trip_id: UUID, proposal_id: UUID, admin_id: UUID, settings: Settings
-) -> dict:
+) -> FinalInputs:
     response = await _secret_rpc(
         "rihla_final_plan_inputs",
         {
@@ -79,10 +79,30 @@ async def build_snapshot(
         settings,
         None,
     )
-    inputs = FinalInputs.model_validate_json(response.content)
+    return FinalInputs.model_validate_json(response.content)
+
+
+async def check(
+    trip_id: UUID, proposal_id: UUID, admin_id: UUID, settings: Settings
+) -> list[str]:
+    """What is still missing, shown once before the administrator finalizes."""
+    inputs = await _inputs(trip_id, proposal_id, admin_id, settings)
+    return missing_parts(inputs.proposal, inputs.members)
+
+
+async def build_snapshot(
+    trip_id: UUID, proposal_id: UUID, admin_id: UUID, settings: Settings
+) -> dict:
+    from app.services.place_images import with_place_images
+
+    inputs = await _inputs(trip_id, proposal_id, admin_id, settings)
     missing = missing_parts(inputs.proposal, inputs.members)
     if missing:
         raise IncompletePlan(missing)
+    # Photos of the city and the hotel are kept with the plan, so the final
+    # plan shows them without looking anything up again.
+    pictured = (await with_place_images([inputs.proposal], settings))[0]
+    inputs = inputs.model_copy(update={"proposal": pictured})
     costs = {}
     for member in inputs.members:
         context = await fetch_cost_context(trip_id, member.user_id, settings)

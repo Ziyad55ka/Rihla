@@ -397,3 +397,9 @@ html[dir='rtl'] .proposal-details :is(h1,h2,h3), html[dir='rtl'] .proposals-pane
 .proposal-details .final-plan-stays { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin:0; padding:0; list-style:none; }
 .proposal-details .final-plan-stays h3 { margin:0 0 4px; }
 .proposal-details .final-plan-stays p { margin:4px 0; }
+
+.proposal-details .trip-approval-status { grid-column:1 / -1; display:inline-flex; align-items:center; gap:6px; justify-self:start; margin:0; padding:4px 12px; border-radius:999px; font-size:.85rem; font-weight:600; background:color-mix(in srgb, var(--rihla-teal) 12%, transparent); color:var(--rihla-green-deep) !important; }
+.proposal-details .trip-approval-status--missing { background:#fdf0e3; color:#8a5420 !important; }
+.proposal-details .details-hotel-photo { margin:-4px 0 10px; border-radius:12px; overflow:hidden; aspect-ratio:16 / 9; }
+.proposal-details .details-hotel-photo img { width:100%; height:100%; object-fit:cover; }
+.proposal-details .final-plan-stays figure { margin:0 0 10px; border-radius:12px; overflow:hidden; aspect-ratio:16 / 9; }

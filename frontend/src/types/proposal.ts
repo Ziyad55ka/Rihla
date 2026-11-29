@@ -258,6 +258,8 @@ export interface CityStay {
   /** Who gave the hotel and price when it was a live source. Example: "Trip.com". */
   hotel_source?: string | null
   hotel_stars?: number | null
+  /** A photo of the named hotel, added when the proposal is read. */
+  hotel_image?: PlaceImage | null
   /** A photo of this city, or null. */
   image?: PlaceImage | null
 }

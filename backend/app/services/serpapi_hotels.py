@@ -96,21 +96,24 @@ def _https(url: Any) -> str | None:
 
 
 def pick_property(body: dict, query: HotelQuery | None = None) -> dict | None:
-    """The first hotel (not a rental) with a price; search order is Google's."""
-    for item in body.get("properties") or []:
+    """A hotel (not a rental) with a price for these dates. Among Google's first
+    results, prefer the requested class (3-4 stars by default, not a luxury pick)
+    and a hotel with photos; otherwise Google's order decides."""
+    candidates = []
+    for position, item in enumerate(body.get("properties") or []):
         if not isinstance(item, dict):
             continue
         if item.get("type", "hotel") != "hotel":
             continue
-        if (
-            query
-            and query.strict_stars
-            and item.get("extracted_hotel_class") not in query.stars
-        ):
+        in_class = not query or item.get("extracted_hotel_class") in query.stars
+        if query and query.strict_stars and not in_class:
             continue
-        if _night_price(item, _nights(query)) is not None and item.get("name"):
-            return item
-    return None
+        if _night_price(item, _nights(query)) is None or not item.get("name"):
+            continue
+        candidates.append((not in_class, not item.get("images"), position, item))
+        if len(candidates) == 8:
+            break
+    return min(candidates, key=lambda entry: entry[:3])[3] if candidates else None
 
 
 def average_offer(body: dict, query: HotelQuery) -> HotelOffer | None:

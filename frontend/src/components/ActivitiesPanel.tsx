@@ -218,6 +218,7 @@ export function DailyActivityPlan({ proposal, ids }: { proposal: Proposal; ids: 
           <div><p className="activity-day-city">{placeName(city.city, language, city.city_ar)} · {t(categoryLabels[activity.category ?? 'activity'])}</p><h6><bdi>{name}</bdi></h6>
             {activity.scheduled_date.value && <p className="activity-fixed-date">{t('Dated event')}</p>}
             <dl><ActivityPriceLine activity={activity} /></dl>
+            {safeUrl(activity.booking_url) && <a className="activity-availability-link" href={safeUrl(activity.booking_url) as string} target="_blank" rel="noreferrer">{t('Check availability and tickets')}</a>}
           </div>
         </li>
       })}</ul>}

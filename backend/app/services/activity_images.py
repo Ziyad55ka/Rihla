@@ -117,8 +117,9 @@ def pick_activity_image(body: dict, name: str, city: str) -> PlaceImage | None:
 async def fetch_activity_image(
     name: str, city: str, category: str | None, api_key: str, transport=None
 ) -> PlaceImage | None:
-    restaurant = category == "restaurant"
-    qualifier = "restaurant" if restaurant else "travel attraction"
+    qualifier = {"restaurant": "restaurant", "hotel": "hotel"}.get(
+        category or "", "travel attraction"
+    )
     # A place's exact name in quotes keeps out a namesake. A tour or show has a
     # long, wordy name that an exact phrase rarely matches, so it is searched as
     # words; the picker still needs most of its distinctive words in the result.

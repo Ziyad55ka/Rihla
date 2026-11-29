@@ -67,7 +67,7 @@ function BudgetCheck({ status, overBy }: { status: OwnBudget; overBy: string | n
 }
 
 /** US-13: the member's own costs, the group total, the assumptions and a budget warning. */
-export function CostsSection({ costs }: { costs?: ProposalCosts }) {
+export function CostsSection({ costs, final = false }: { costs?: ProposalCosts; final?: boolean }) {
   const detailId = useDetailId()
   const { t, locale } = useLanguage()
   const [rooms, setRooms] = useState<RoomPlan>('single')
@@ -77,9 +77,9 @@ export function CostsSection({ costs }: { costs?: ProposalCosts }) {
   </section>
   const plan = costs.scenarios.find((item) => item.rooms === rooms) ?? costs.scenarios[0]
   return <section aria-labelledby={detailId('details-costs')}>
-    <SectionTitle id={detailId('details-costs')} icon={<CostsTitleIcon />} title={t('Costs and budget')} hint={<Hint text={t('Estimated costs for this proposal. Prices come from the sections above, and every estimate is labelled.')} />} />
+    <SectionTitle id={detailId('details-costs')} icon={<CostsTitleIcon />} title={t(final ? 'Your costs' : 'Costs and budget')} hint={<Hint text={t(final ? 'Saved when the plan was finalized. The budget is settled.' : 'Estimated costs for this proposal. Prices come from the sections above, and every estimate is labelled.')} />} />
     <div className="details-card details-costs">
-      <BudgetCheck status={plan.own_budget} overBy={plan.over_by_sar} />
+      {!final && <BudgetCheck status={plan.own_budget} overBy={plan.over_by_sar} />}
       {costs.scenarios.length > 1 && <fieldset className="details-rooms">
         <legend>{t('Rooms')}</legend>
         {costs.scenarios.map((item) => <label key={item.rooms}>

@@ -1,19 +1,36 @@
-import { useRef, useState } from 'react'
-import { BadgeCheck, Lock, ShieldCheck } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { BadgeCheck, CheckCircle2, CircleAlert, Lock, ShieldCheck } from 'lucide-react'
 import { ApiError, authenticatedRequest } from '../../lib/http'
 import { navigate } from '../../lib/navigation'
 import { useLanguage } from '../../lib/language'
 import type { Proposal, StoredProposals } from '../../types/proposal'
 
+// One or two words each, so the check fits on one line.
+const shortMissing: Record<string, string> = {
+  flights: 'flight prices', member_flights: 'flights for every member', accommodation: 'hotels',
+  activities: 'activities', compatibility: 'group fit',
+}
+
 /** Final approval: the administrator approves one proposal, then nothing can change. */
 export function TripApproval({ stored, proposal, isAdmin, onChanged }: {
   stored: StoredProposals; proposal: Proposal; isAdmin: boolean; onChanged: () => void
 }) {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   const dialog = useRef<HTMLDialogElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [missing, setMissing] = useState<string[]>([])
+  // What is still missing, checked once when the card opens; null while checking.
+  const [needs, setNeeds] = useState<string[] | null>(null)
+  const checkable = isAdmin && !stored.approved_at && !stored.needs_regeneration && !stored.generating
+  useEffect(() => {
+    if (!checkable) return
+    const controller = new AbortController()
+    authenticatedRequest<{ missing: string[] }>(`/api/trips/${encodeURIComponent(proposal.trip_id)}/proposals/${encodeURIComponent(proposal.id)}/final-check`, { signal: controller.signal })
+      .then(result => { if (!controller.signal.aborted) setNeeds(result.missing) })
+      .catch(() => { if (!controller.signal.aborted) setNeeds([]) })
+    return () => controller.abort()
+  }, [checkable, proposal.trip_id, proposal.id, proposal.revision, proposal.activity_research_status])
   if (stored.approved_at) {
     const chosen = stored.approved_proposal_id === proposal.id
     return <section className={`trip-approval trip-approval--done${chosen ? ' trip-approval--chosen' : ''}`} role="status">
@@ -24,7 +41,7 @@ export function TripApproval({ stored, proposal, isAdmin, onChanged }: {
     </section>
   }
   if (!isAdmin) return null
-  const blocked = stored.needs_regeneration || stored.generating
+  const blocked = stored.needs_regeneration || stored.generating || needs === null || needs.length > 0
   async function approve() {
     setBusy(true); setError(''); setMissing([])
     try {
@@ -44,8 +61,12 @@ export function TripApproval({ stored, proposal, isAdmin, onChanged }: {
       <h3>{t('Final approval')}</h3>
       <p>{t('Approve this proposal when the group agrees. After approval nobody can change the trip, its activities or the preferences.')}</p>
     </div>
-    <button type="button" className="trip-primary" disabled={blocked || busy} onClick={() => { setError(''); dialog.current?.showModal() }}>{t('Approve this proposal')}</button>
-    {error && !dialog.current?.open && <p role="alert" className="trip-feedback trip-feedback--error">{t(error)}</p>}
+    <button type="button" className="trip-primary" disabled={blocked || busy} onClick={() => { setError(''); setMissing([]); dialog.current?.showModal() }}>{t('Approve this proposal')}</button>
+    {needs && <p className={`trip-approval-status${needs.length ? ' trip-approval-status--missing' : ''}`} role="status">
+      {needs.length
+        ? <><CircleAlert size={15} aria-hidden="true" />{t('Missing:')} {needs.map(code => t(shortMissing[code] ?? code)).join(language === 'ar' ? '، ' : ', ')}</>
+        : <><CheckCircle2 size={15} aria-hidden="true" />{t('Ready to approve')}</>}
+    </p>}
     <dialog ref={dialog} className="trip-approval-dialog" aria-labelledby="approval-title" onCancel={event => { if (busy) event.preventDefault() }}>
       <span className="trip-approval-icon trip-approval-icon--warn" aria-hidden="true"><ShieldCheck size={30} /></span>
       <h3 id="approval-title">{t('Are you sure?')}</h3>

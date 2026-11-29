@@ -235,3 +235,34 @@ def test_a_known_seller_beats_a_cheaper_small_reseller() -> None:
         "Novotel Madrid Center"
     )
     assert pick_seller(details)[0] == "Expedia.mx"
+
+
+def test_a_mid_range_hotel_with_photos_is_preferred_over_luxury() -> None:
+    from app.services.tripcom_provider import HotelQuery
+
+    def hotel(name, stars, images=True):
+        return {
+            "type": "hotel",
+            "name": name,
+            "extracted_hotel_class": stars,
+            "rate_per_night": {"extracted_lowest": 400},
+            **(
+                {"images": [{"thumbnail": "https://img.example/a.jpg"}]}
+                if images
+                else {}
+            ),
+        }
+
+    query = HotelQuery("Madrid", date(2026, 12, 10), date(2026, 12, 13))
+    body = {
+        "properties": [
+            hotel("Palace", 5),
+            hotel("No Photo Inn", 4, images=False),
+            hotel("Good Value", 4),
+        ]
+    }
+    assert pick_property(body, query)["name"] == "Good Value"
+    # Without a mid-range choice, the first priced hotel still wins.
+    assert (
+        pick_property({"properties": [hotel("Palace", 5)]}, query)["name"] == "Palace"
+    )

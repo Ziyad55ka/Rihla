@@ -55,8 +55,11 @@ async function tripWithProposal() {
   await rpc('rihla_save_preferences', [trip.id, prefs('Jeddah')])
   await root()
   await db.query('insert into public.proposal_generations(trip_id, latest_version, input_fingerprint) values ($1, 1, rihla_private.trip_inputs_fingerprint($1))', [trip.id])
-  const { rows } = await db.query('insert into public.proposals(trip_id, version, option_number, data) values ($1, 1, 1, $2) returning id', [trip.id, JSON.stringify(data)])
-  return { trip: trip.id, proposal: rows[0].id }
+  // The app's proposal id lives in data; the row has its own, different id.
+  const proposal = '99999999-9999-4999-8999-999999999999'
+  const { rows } = await db.query('insert into public.proposals(trip_id, version, option_number, data) values ($1, 1, 1, $2) returning id', [trip.id, JSON.stringify({ ...data, id: proposal })])
+  await db.query("insert into public.activity_selections(proposal_id, user_id, activity_ids) values ($1, $2, '{}')", [rows[0].id, ALICE])
+  return { trip: trip.id, proposal, row: rows[0].id }
 }
 const finalize = (trip, proposal, admin = ALICE) => rpc('rihla_finalize_trip', [trip, proposal, admin, snapshot(proposal)])
 
@@ -93,7 +96,7 @@ test('each member reads only their own flights, costs and choices from the snaps
   await root()
   await finalize(trip, proposal)
   // A later change to the live proposal is not shown.
-  await db.query(`update public.proposals set data = jsonb_set(data, '{refreshed}', 'true') where id = $1`, [proposal])
+  await db.query(`update public.proposals set data = jsonb_set(data, '{refreshed}', 'true') where data->>'id' = $1`, [proposal])
   await role(BOB)
   const plan = await rpc('rihla_get_final_plan', [trip])
   assert.deepEqual(plan.proposal.flights, [{ origin: 'Jeddah', airline: 'B' }])
@@ -124,7 +127,15 @@ test('after finalizing members can no longer change their choices or the proposa
   await refused(() => rpc('rihla_save_preferences', [trip, prefs('Riyadh')]), 'trip_approved')
   await refused(() => rpc('rihla_leave_trip', [trip, null]), 'trip_approved')
   await root()
-  await refused(() => db.query('insert into public.activity_selections(proposal_id, user_id) values ($1, $2)', [proposal, BOB]), 'trip_approved')
-  await refused(() => db.query(`update public.proposals set data = '{"revision":2}' where id = $1`, [proposal]), 'trip_approved')
+  const { rows } = await db.query("select id from public.proposals where data->>'id' = $1", [proposal])
+  await refused(() => db.query('insert into public.activity_selections(proposal_id, user_id) values ($1, $2)', [rows[0].id, BOB]), 'trip_approved')
+  await refused(() => db.query(`update public.proposals set data = '{"revision":2}' where id = $1`, [rows[0].id]), 'trip_approved')
   await refused(() => db.query("update public.proposal_generations set locked_until = now() + interval '5 minutes' where trip_id = $1", [trip]), 'trip_approved')
+})
+
+test('finalizing reads the members choices through the proposal row', async () => {
+  const { trip, proposal } = await tripWithProposal()
+  const inputs = await rpc('rihla_final_plan_inputs', [trip, proposal, ALICE])
+  assert.equal(inputs.proposal.id, proposal)
+  assert.deepEqual(inputs.members.map((m) => m.departure_city), ['Riyadh', 'Jeddah'])
 })

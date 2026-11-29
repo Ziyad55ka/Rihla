@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { BadgeCheck, BedDouble, CalendarDays, Plane, Users } from 'lucide-react'
 import { DailyActivityPlan } from '../components/ActivitiesPanel'
+import { BookFlight } from '../components/proposal-details/FlightActions'
+import { PlacePhoto } from '../components/proposal-details/PlacePhoto'
 import { CostsAndCompatibility } from '../components/proposal-details/CostsAndCompatibility'
 import { airlineName } from '../lib/airlines'
 import { getFinalPlan } from '../lib/finalPlan'
@@ -38,17 +40,23 @@ export function FinalPlanView({ plan }: { plan: FinalPlan }) {
           <span><bdi>{airlineName(leg.airline.value ?? route.airline.value ?? '', language) || t('Not available')}</bdi>{leg.flight_number && ` · ${leg.flight_number}`}</span>
           {leg.departure_time && <span>{leg.departure_time.slice(11, 16)}</span>}
         </li>)}</ul>
-        <p className="final-plan-price">{t('Per person')}: <strong>{sar(route.price_per_person.amount_sar)}</strong></p>
+        <p className="final-plan-price">{t('Per person when finalized')}: <strong>{sar(route.price_per_person.amount_sar)}</strong></p>
+        <p className="details-hint">{t('Flight prices change. Check today’s price before you book.')}</p>
+        {(() => { const ticket = route.legs.map(leg => leg.booking_url).find(url => url?.startsWith('https://')); return ticket && <a className="details-text-link" href={ticket} target="_blank" rel="noopener noreferrer">{t('Open the tickets')}</a> })()}
+        <BookFlight tripId={plan.trip_id} proposalId={plan.proposal_id} leg="round_trip" label={t('Check today’s price and book')} cooldownMinutes={2} onChanged={() => undefined} />
       </div>)}
     </section>
 
     <section className="final-plan-section" aria-labelledby="final-stays">
       <h2 id="final-stays" className="details-title"><span className="details-title-icon"><BedDouble size={20} aria-hidden="true" /></span><span>{t('Accommodation')}</span></h2>
       <ol className="final-plan-stays">{proposal.cities.map(stay => <li key={stay.order} className="details-card">
+        {(stay.hotel_image ?? stay.image) && <PlacePhoto image={stay.hotel_image ?? stay.image} place={stay.hotel_name.value ?? stay.city} />}
         <h3><span className="details-order">{stay.order}</span> <bdi>{placeName(stay.city, language, stay.city_ar)}</bdi></h3>
         <p className="details-hint">{t('{count} nights', { count: stay.nights })}</p>
         <p><bdi>{stay.hotel_name.value ?? t('The hotel is not confirmed yet')}</bdi></p>
         <p className="final-plan-price">{t('Per night')}: <strong>{sar(stay.hotel_price_per_night.amount_sar)}</strong></p>
+        <p className="details-hint">{t('The price may be better when you book.')}</p>
+        {(stay.hotel_url ?? stay.booking_url) && <a className="details-text-link" href={(stay.hotel_url ?? stay.booking_url) as string} target="_blank" rel="noopener noreferrer">{t('Open the hotel')}</a>}
       </li>)}</ol>
     </section>
 
@@ -57,7 +65,7 @@ export function FinalPlanView({ plan }: { plan: FinalPlan }) {
       <DailyActivityPlan proposal={proposal} ids={plan.activity_ids} />
     </section>
 
-    <CostsAndCompatibility proposal={proposal} costs={plan.costs ?? undefined} />
+    <CostsAndCompatibility proposal={proposal} costs={plan.costs ?? undefined} final />
   </article>
 }
 

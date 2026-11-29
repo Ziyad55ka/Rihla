@@ -493,6 +493,33 @@ async def approve_trip(
         raise HTTPException(status, message) from exc
 
 
+class FinalCheck(BaseModel):
+    missing: list[str]
+    details: list[str]
+
+
+@router.get("/{trip_id}/proposals/{proposal_id}/final-check", response_model=FinalCheck)
+async def check_final_plan(
+    trip_id: UUID, proposal_id: UUID, request: Request, identity: CurrentIdentity
+):
+    """US-23: what this proposal still needs before it can be finalized, so the
+    administrator sees it once instead of after every attempt."""
+    from app.services import final_plan
+
+    try:
+        missing = await final_plan.check(
+            trip_id, proposal_id, identity.account.id, request.app.state.settings
+        )
+    except GenerationInputsError as exc:
+        status, message = INPUT_FAILURES.get(
+            exc.code, (503, "The final plan check is unavailable. Try again later.")
+        )
+        raise HTTPException(status, message) from exc
+    return FinalCheck(
+        missing=missing, details=[FINAL_MISSING[code] for code in missing]
+    )
+
+
 @router.get("/{trip_id}/final-plan", response_model=FinalPlan)
 async def read_final_plan(
     trip_id: UUID, identity: CurrentIdentity, client: SupabaseHTTP

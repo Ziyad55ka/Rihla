@@ -33,6 +33,7 @@ function Hotel({ stay, city, limits }: { stay: CityStay; city: string; limits: P
     {average && <p className="details-hint">{t('Average for comparable hotels, per room per night. Not a quote for a particular hotel.')}</p>}
     {nearby && <p className="details-hint" role="status">{t('Reference average from nearby dates. Hotel availability and the final price for your trip are not confirmed; search Booking for your dates.')}</p>}
     {stay.hotel_stars && <p className="details-hint">{t('{stars} stars', { stars: stay.hotel_stars })}</p>}
+    {name && stay.hotel_image && <div className="details-hotel-photo"><PlacePhoto key={stay.hotel_image.url} image={stay.hotel_image} place={name} /></div>}
     {name ? <h4 className="details-hotel-name"><bdi>{name}</bdi>{stay.hotel_name.status === 'Unconfirmed' && <StatusBadge status="Unconfirmed" />}</h4> : <p className="details-no-hotel">{t('The hotel is not confirmed yet')}</p>}
     {stay.area && <p className="details-hint">{t('Suggested area:')} <bdi>{stay.area}</bdi></p>}
     {price.amount_sar

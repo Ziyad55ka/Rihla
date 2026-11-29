@@ -508,3 +508,16 @@ def test_final_plan_is_404_until_finalized(api) -> None:
         )
     )
     assert client.get(f"/api/trips/{TRIP}/final-plan").status_code == 404
+
+
+def test_final_check_lists_what_is_missing_once(api, monkeypatch) -> None:
+    from app.services import final_plan
+
+    async def missing(trip, proposal, admin, settings):
+        assert str(admin) == USER
+        return ["activities"]
+
+    monkeypatch.setattr(final_plan, "check", missing)
+    body = api().get(f"/api/trips/{TRIP}/proposals/{TRIP}/final-check").json()
+    assert body["missing"] == ["activities"]
+    assert "Activities" in body["details"][0]

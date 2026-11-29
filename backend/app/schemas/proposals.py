@@ -364,6 +364,8 @@ class CityStay(StrictModel):
     # Who gave the hotel and price when it was a live source. Example: "Trip.com".
     hotel_source: str | None = Field(default=None, max_length=50)
     hotel_stars: int | None = Field(default=None, ge=1, le=5)
+    # A photo of the named hotel, found when the proposal is read; not saved.
+    hotel_image: PlaceImage | None = None
     # A photo of this city, or null.
     image: PlaceImage | None = None
 

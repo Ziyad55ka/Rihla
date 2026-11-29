@@ -374,6 +374,59 @@ async def _with_activity_images(
     ]
 
 
+HOTEL_PHOTO_SEARCHES = 6
+
+
+def _named_hotel(stay) -> str | None:
+    """A real hotel's name; never a market average or an empty field."""
+    name = (stay.hotel_name.value or "").strip()
+    if not name or name.casefold().startswith("comparable hotels"):
+        return None
+    return name
+
+
+async def _hotel_images(
+    proposals: list[Proposal], cache: ImageCache, settings: Settings
+) -> dict[tuple[str, str], PlaceImage]:
+    """A photo of each named hotel, cached like activity photos."""
+    from app.services.activity_images import fetch_activity_image
+
+    wanted = sorted(
+        {
+            (name, stay.city)
+            for item in proposals
+            for stay in item.cities
+            if (name := _named_hotel(stay))
+        }
+    )
+    found: dict[tuple[str, str], PlaceImage] = {}
+    searches = 0
+
+    async def one(name: str, city: str) -> None:
+        nonlocal searches
+        key = f"hotel-web-v1|{name}|{city}"
+        known, photo = cache.get(key)
+        if not known:
+            if not settings.serpapi_api_key or searches >= HOTEL_PHOTO_SEARCHES:
+                return
+            searches += 1
+            photo = await fetch_activity_image(
+                name, city, "hotel", settings.serpapi_api_key
+            )
+            cache.put(key, photo)
+        if photo:
+            found[(name, city)] = photo
+
+    try:
+        await asyncio.wait_for(
+            asyncio.gather(*(one(name, city) for name, city in wanted)),
+            READ_TIMEOUT_SECONDS,
+        )
+    except TimeoutError:
+        pass  # Photos are optional; the hotel still shows without one.
+    return found
+
+
 async def with_place_images(
     proposals: list[Proposal], settings: Settings
 ) -> list[Proposal]:
@@ -396,6 +449,24 @@ async def with_place_images(
         found = [None] * len(places)
     images = dict(zip(places, found, strict=True))
     proposals = await _with_activity_images(proposals, cache, settings)
+    hotels = await _hotel_images(proposals, cache, settings)
+    proposals = [
+        item.model_copy(
+            update={
+                "cities": [
+                    stay.model_copy(
+                        update={
+                            "hotel_image": hotels.get(
+                                (stay.hotel_name.value or "", stay.city)
+                            )
+                        }
+                    )
+                    for stay in item.cities
+                ]
+            }
+        )
+        for item in proposals
+    ]
     return [
         item.model_copy(
             update={
