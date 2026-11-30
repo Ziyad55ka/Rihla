@@ -1162,4 +1162,10 @@ export const arabic: Record<string, string> = {
   "Trips": "الرحلات",
   "Current trip": "الرحلة الحالية",
   "Account": "الحساب",
+  "1 member": "عضو واحد",
+  "{count} members": "{count} أعضاء",
+  "Dates pending": "التواريخ لم تُحدد",
+  "All preferences in": "اكتملت التفضيلات",
+  "{ready} of {total} ready": "{ready} من {total} جاهزون",
+  "Open your account": "افتح حسابك",
 }

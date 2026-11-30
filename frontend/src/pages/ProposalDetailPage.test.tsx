@@ -43,6 +43,8 @@ function page(item: Proposal = proposal(), isAdmin = true, proposalId = 'p1', ex
   return renderToStaticMarkup(<LanguageProvider><ProposalDetailView stored={stored(item, extra)} proposalId={proposalId} isAdmin={isAdmin} onBack={() => undefined} /></LanguageProvider>)
 }
 const count = (html: string, text: string) => html.split(text).length - 1
+// The language switch is meant to show the other language ("ع" / "EN").
+const withoutSwitch = (html: string) => html.replace(/<button class="rihla-language-switch"[^>]*>.*?<\/button>/g, '')
 
 const detailsCss = readFileSync('src/proposal-details.css', 'utf8')
 const saved = new Map<string, string>()
@@ -526,7 +528,7 @@ describe('ProposalDetailView', () => {
     localStorage.setItem('rihla-language', 'ar')
     const gulf = flights({ legs: [{ ...leg('outbound', null), airline: info('Gulf Air'), flight_number: 'GF 162', departure_time: '2026-12-13T06:50:00', arrival_time: '2026-12-13T08:10:00', stops: 0, duration: info('1h 25m') }, { ...leg('return', null), airline: info('Gulf Air'), duration: info('1h 25m') }], duration: info('1h 25m') })
     const html = page({ ...twoCities({ from_station: "Paris Gare de l'Est", to_station: 'Strasbourg' }), title: 'رحلة', destination: 'France', flights: [gulf], sources: [] })
-    const visible = html.replace(/<(style|script)[^>]*>.*?<\/\1>/gs, '').replace(/<[^>]+>/g, ' ').replace(/GF \d+/g, ' ').replace(/Booking(\.com)?/g, ' ').replace(/Mock Hotel/g, ' ').replace(/Rihla/g, ' ')
+    const visible = withoutSwitch(html).replace(/<(style|script)[^>]*>.*?<\/\1>/gs, '').replace(/<[^>]+>/g, ' ').replace(/GF \d+/g, ' ').replace(/Booking(\.com)?/g, ' ').replace(/Mock Hotel/g, ' ').replace(/Rihla/g, ' ')
     expect(visible.match(/[A-Za-z]{2,}/g) ?? []).toEqual([])
     expect(html).toContain('الرياض')
     expect(html).toContain('٠٦:٥٠')
@@ -534,7 +536,7 @@ describe('ProposalDetailView', () => {
   it('keeps unknown names isolated, and everything English on an English page', () => {
     const html = page(proposal({ cities: [{ ...stay, city: 'Nowhere', hotel_name: info('Hotel Mock') }] }))
     expect(html).toContain('<bdi>Hotel Mock</bdi>')
-    expect(html).not.toMatch(/[\u0600-\u06FF]/)
+    expect(withoutSwitch(html)).not.toMatch(/[\u0600-\u06FF]/)
     expect(durationLabel('2h 5m', 'ar', 'ar-SA-u-ca-gregory')).toContain('س')
     expect(durationLabel('about five hours', 'ar', 'ar-SA-u-ca-gregory')).toBe('about five hours')
   })

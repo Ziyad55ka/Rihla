@@ -1,4 +1,5 @@
 import { useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react'
+import { MobileTopBar } from './mobile/MobileTopBar'
 import { createTrip, invitationToken, joinTrip } from '../lib/trips'
 import type { TripDetail } from '../types/trips'
 import { useLanguage } from '../lib/language'
@@ -19,6 +20,7 @@ export function CreateTripForm({ onCreated, onBack }: { onCreated: (trip: TripDe
     finally { setBusy(false) }
   }
   return <section className="trip-form-page">
+    <MobileTopBar onBack={busy ? undefined : onBack} backLabel={t('Back to your trips')} title={t('Create a trip')} />
     <button className="trip-back" onClick={onBack} disabled={busy}>{t("← Back to your trips")}</button>
     <p className="trip-eyebrow">{t('MAKE THE FIRST MOVE')}</p><h1>{t('Every trip starts')}<br />{t('with a plan.')}</h1>
     <p className="trip-intro-copy">{t("Give your next adventure a name. Bring your people along next.")}</p>
@@ -100,6 +102,7 @@ export function JoinTripForm({ initialInvitation, onJoined, onBack }: { initialI
   const switchTo = (next: 'code' | 'link') => { setMode(next); setError('') }
   const ready = mode === 'code' ? code.length === CODE_LENGTH : link.trim().length > 0
   return <section className="trip-form-page">
+    <MobileTopBar onBack={busy ? undefined : onBack} backLabel={t('Back to your trips')} title={t('Join a trip')} />
     <button className="trip-back" onClick={onBack} disabled={busy}>{t("← Back to your trips")}</button>
     <p className="trip-eyebrow">{t('THERE’S A PLACE FOR YOU')}</p><h1>{t('Good company.')}<br /><span>{t('You’re invited.')}</span></h1>
     <p className="trip-intro-copy">{t("Enter the 6-digit code or paste the link your trip administrator shared with you.")}</p>

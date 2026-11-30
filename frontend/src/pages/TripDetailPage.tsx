@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { MobileTopBar } from '../components/mobile/MobileTopBar'
 import { BadgeCheck } from 'lucide-react'
 import { LeaveTrip } from '../components/LeaveTrip'
 import { navigate } from '../lib/navigation'
@@ -35,6 +36,7 @@ export function TripDetailPage({ tripId, notice, onBack, onPreferences }: { trip
     return () => controller.abort()
   }, [tripId, attempt])
   return <section className="trip-detail-page">
+    <MobileTopBar onBack={onBack} backLabel={t('Back to your trips')} title={trip?.title ?? ''} />
     <button type="button" className="trip-back" onClick={onBack}>← {t('Back to your trips')}</button>
     {error && !trip ? <div className="trip-feedback trip-feedback--error" role="alert">{t(error)}<button type="button" className="trip-text-button" onClick={() => setAttempt((value) => value + 1)}>{t("Try again")}</button></div>
       : !trip ? <p className="trip-loading" role="status">{t('Getting your group together…')}</p>

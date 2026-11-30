@@ -15,6 +15,6 @@ export function MobileTopBar({ title, onBack, backLabel, leading, trailing, lang
   return <div className="m-topbar">
     {onBack ? <button type="button" className="m-icon-btn" onClick={onBack} aria-label={backLabel ?? t('Back')}><Back size={22} aria-hidden="true" /></button> : leading}
     {title !== undefined && <h1 className="m-topbar-title">{title}</h1>}
-    <div className="m-topbar-end">{trailing}{language && <LanguageSwitcher />}</div>
+    <div className="m-topbar-end">{language && <LanguageSwitcher />}{trailing}</div>
   </div>
 }

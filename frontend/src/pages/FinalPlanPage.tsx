@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { MobileTopBar } from '../components/mobile/MobileTopBar'
 import { BadgeCheck, BedDouble, CalendarDays, Plane, Users } from 'lucide-react'
 import { DailyActivityPlan } from '../components/ActivitiesPanel'
 import { BookFlight } from '../components/proposal-details/FlightActions'
@@ -87,6 +88,7 @@ export function FinalPlanPage({ tripId, onBack }: { tripId: string; onBack: () =
     return () => controller.abort()
   }, [tripId, attempt])
   return <section className="final-plan-page">
+    <MobileTopBar onBack={onBack} backLabel={t('Back to the trip')} title={t('Final plan')} />
     <button type="button" className="trip-back" onClick={onBack}>← {t('Back to the trip')}</button>
     {error ? <div className="trip-feedback trip-feedback--error" role="alert">{t(error)} <button type="button" className="trip-text-button" onClick={() => setAttempt(value => value + 1)}>{t('Try again')}</button></div>
       : !plan ? <p className="trip-loading" role="status">{t('Loading the final plan…')}</p>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { MobileTopBar } from '../components/mobile/MobileTopBar'
 import { AiStatus } from '../components/AiStatus'
 import { ActivitiesSection } from '../components/proposal-details/ActivitiesSection'
 import { CityStaysSection } from '../components/proposal-details/CityStaysSection'
@@ -22,11 +23,12 @@ import '../proposals.css'
 import '../proposal-details.css'
 
 export function ProposalDetailView({ stored, proposalId, isAdmin, onBack, onChanged = () => undefined }: { stored: StoredProposals; proposalId: string; isAdmin: boolean; onBack: () => void; onChanged?: () => void }) {
-  const { t, language } = useLanguage()
+  const { t, language, locale } = useLanguage()
   const root = useRef<HTMLElement>(null)
   useSectionReveal(root)
   const proposal = stored.proposals.find((item) => item.id === proposalId)
-  const back = <button type="button" className="trip-back" onClick={onBack}><BackIcon rtl={language === 'ar'} /> {t('Back to the trip')}</button>
+  const back = <><MobileTopBar onBack={onBack} backLabel={t('Back to the trip')} title={proposal ? t('Option {number}', { number: proposal.option_number.toLocaleString(locale) }) : ''} />
+    <button type="button" className="trip-back" onClick={onBack}><BackIcon rtl={language === 'ar'} /> {t('Back to the trip')}</button></>
   if (!proposal) return <section className="proposal-details">{back}
     <div className="trip-state-panel"><h3 role="status">{t('This proposal has been replaced.')}</h3><button type="button" className="trip-secondary" onClick={onBack}>{t('Back to the trip')}</button></div>
   </section>
@@ -62,6 +64,7 @@ export function ProposalDetailPage({ tripId, proposalId, onBack }: { tripId: str
     return () => controller.abort()
   }, [tripId, attempt])
   if (error) return <section className="proposal-details">
+    <MobileTopBar onBack={onBack} backLabel={t('Back to the trip')} />
     <button type="button" className="trip-back" onClick={onBack}><BackIcon rtl={language === 'ar'} /> {t('Back to the trip')}</button>
     <div className="trip-feedback trip-feedback--error" role="alert">{t(error)}<button type="button" className="trip-text-button" onClick={() => setAttempt((value) => value + 1)}>{t('Try again')}</button></div>
   </section>
