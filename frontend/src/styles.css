@@ -159,7 +159,7 @@ h1 {
 }
 .foundation-label {
   position:absolute;
-  right:0;
+  inset-inline-end:0;
   bottom:54px;
   display:flex;
   align-items:center;
@@ -385,7 +385,7 @@ h3 {
   line-height:1.7
 }
 .phase-label {
-  margin-left:auto;
+  margin-inline-start:auto;
   font-size:10px;
   white-space:nowrap;
   color:#798e8d
@@ -435,7 +435,7 @@ h3 {
     padding:10px 0
   }
   .card-footer button {
-    margin-left:auto
+    margin-inline-start:auto
   }
   .status-detail {
     min-height:63px

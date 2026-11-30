@@ -24,11 +24,11 @@ describe('Arabic and English UI', () => {
     expect(markup.match(/class="landing-signup /g)).toHaveLength(1)
     expect(markup).not.toContain('landing-login')
   })
-  it('renders English copy with the AR switch', () => {
+  it('renders English copy with the Arabic (ع) switch', () => {
     const markup = render('en', <LandingPage onAction={() => {}} onLogin={() => {}} />)
     expect(markup).toContain('Login / Sign up')
     expect(markup).toContain('Switch to Arabic')
-    expect(markup).toContain('>AR</button>')
+    expect(markup).toContain('>ع</button>')
   })
   it('translates signup hints, button labels and invitation help', () => {
     const signup = render('ar', <AuthForm initialMode="signup" />)

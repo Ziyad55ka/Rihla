@@ -7,13 +7,13 @@
 .planning-overview-title > p:last-child:not(.trip-eyebrow) { max-width:630px; margin:0; color:#cddfde; font-size:12px; line-height:1.65; }
 .planning-overview-top .trip-role { flex-shrink:0; margin-top:2px; color:#ebf7f6; background:#ebf7f612; border-color:#ebf7f635; }
 .planning-overview-details { display:grid; grid-template-columns:1.1fr 1.7fr 1.1fr; min-height:164px; }
-.planning-overview-details > div { min-width:0; padding:25px 25px 0; border-left:1px solid #ebf7f630; }
-.planning-overview-details > div:first-child { padding-left:0; border-left:0; }
+.planning-overview-details > div { min-width:0; padding:25px 25px 0; border-inline-start:1px solid #ebf7f630; }
+.planning-overview-details > div:first-child { padding-inline-start:0; border-inline-start:0; }
 .planning-overview-details .trip-eyebrow { margin:0 0 10px; color:#c9dedd; font-size:8px; }
 .planning-people-summary { display:flex; align-items:center; gap:14px; }
 .planning-avatar-stack { display:flex; flex-shrink:0; }
 .planning-avatar-stack span { width:39px; height:39px; display:grid; place-items:center; border:2px solid var(--rihla-green,#2b7d76); border-radius:50%; background:#cee7e6; color:#486463; font-size:13px; }
-.planning-avatar-stack span + span { margin-left:-10px; }
+.planning-avatar-stack span + span { margin-inline-start:-10px; }
 .planning-avatar-stack .planning-member-avatar--1 { background:#ede2ce; color:#7c6546; }
 .planning-avatar-stack .planning-member-avatar--2 { background:#dbe4e4; color:#486665; }
 .planning-people-summary > div:last-child { min-width:0; }
@@ -61,7 +61,7 @@
 .planning-invite-dialog .trip-eyebrow { margin:0 0 13px; }
 .trip-workspace .planning-invite-dialog h2,.planning-invite-dialog h2 { margin:0 45px 10px 0; color:var(--rihla-ink,#1e3442); font-size:36px; font-weight:400; letter-spacing:-1.5px; }
 .planning-invite-dialog > p:not(.trip-eyebrow,.planning-invite-error) { margin:0 0 25px; color:var(--rihla-muted,#667372); font-size:13px; line-height:1.7; }
-.planning-invite-close { position:absolute; top:20px; right:20px; width:42px; height:42px; padding:0; color:var(--rihla-ink,#1e3442); background:#fff; border:1px solid var(--rihla-line,#ccdad9); border-radius:50%; cursor:pointer; font-size:25px!important; line-height:1; }
+.planning-invite-close { position:absolute; top:20px; inset-inline-end:20px; width:42px; height:42px; padding:0; color:var(--rihla-ink,#1e3442); background:#fff; border:1px solid var(--rihla-line,#ccdad9); border-radius:50%; cursor:pointer; font-size:25px!important; line-height:1; }
 .planning-invite-close:hover { background:#e8f0f0; }
 .planning-invite-code { margin-bottom:19px; }
 .planning-invite-code label,.planning-invite-link label { display:block; margin:0 0 7px; color:var(--rihla-muted,#667372); font-size:9px; letter-spacing:.8px; text-transform:uppercase; }
@@ -72,7 +72,7 @@
 .planning-invite-code button,.planning-invite-link button { flex-shrink:0; min-height:44px; min-width:86px; padding:9px 14px; color:#fff; background:var(--rihla-green,#2b7d76); border:1px solid var(--rihla-green,#2b7d76); border-radius:6px; cursor:pointer; font-size:10px!important; }
 .planning-invite-error { margin:9px 0 0!important; color:#8b4830!important; font-size:10px!important; line-height:1.5; }
 .planning-privacy-note { margin:19px 0 0; color:var(--rihla-muted,#667372); font-size:11px; line-height:1.8; }
-.planning-privacy-note > span { margin-right:7px; color:var(--rihla-green,#2b7d76); }
+.planning-privacy-note > span { margin-inline-end:7px; color:var(--rihla-green,#2b7d76); }
 @media(max-width:1050px) {
   .planning-overview-details { grid-template-columns:1fr 1.5fr 1fr; }
   .planning-members-heading { align-items:flex-start; }
@@ -84,7 +84,7 @@
   .planning-overview-top { flex-direction:column; gap:15px; padding-bottom:23px; }
   .trip-workspace .planning-overview-title h1 { font-size:44px; letter-spacing:-2.4px; }
   .planning-overview-details { display:block; }
-  .planning-overview-details > div { padding:20px 0; border-left:0; border-top:1px solid #ebf7f630; }
+  .planning-overview-details > div { padding:20px 0; border-inline-start:0; border-top:1px solid #ebf7f630; }
   .planning-overview-details > div:first-child { border-top:0; }
   .planning-members { padding-top:42px; }
   .planning-members-heading { flex-direction:column; align-items:stretch; }
@@ -105,7 +105,7 @@
   .planning-invite-backdrop { padding:16px; }
   .planning-invite-dialog { padding:31px 22px 24px; border-radius:16px; }
   .trip-workspace .planning-invite-dialog h2,.planning-invite-dialog h2 { font-size:30px; }
-  .planning-invite-close { top:14px; right:14px; width:38px; height:38px; }
+  .planning-invite-close { top:14px; inset-inline-end:14px; width:38px; height:38px; }
 }
 
 /* Keep essentials and the edit action visible before the generation section. */

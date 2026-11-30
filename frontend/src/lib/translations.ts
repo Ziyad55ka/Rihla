@@ -1158,4 +1158,8 @@ export const arabic: Record<string, string> = {
   "Activity search is unavailable. Try again later.": "بحث الأنشطة غير متاح الآن. حاول لاحقًا.",
   "Activity search could not be completed. Reload and try again.": "تعذّر إكمال البحث عن الأنشطة. أعد تحميل الصفحة وحاول مجددًا.",
   "Explore this city’s suggestions": "استعرض اقتراحات هذه المدينة",
+  // Mobile layout
+  "Trips": "الرحلات",
+  "Current trip": "الرحلة الحالية",
+  "Account": "الحساب",
 }
