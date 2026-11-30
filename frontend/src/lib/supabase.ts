@@ -64,6 +64,12 @@ export const supabaseConfiguration = readSupabaseConfiguration({
   publishableKey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
 })
 
+// A recovery or confirmation link that failed (expired or already used) says so in
+// the URL. Read it before the client starts, because Supabase clears the URL.
+export const initialAuthLinkError: string | null = typeof window === 'undefined' ? null
+  : new URLSearchParams(window.location.hash.slice(1)).get('error_code')
+    ?? new URLSearchParams(window.location.search).get('error_code')
+
 // Creating the client does not prove that a project/key exists or that RLS allows access.
 // Auth owns session storage/refresh. FastAPI verifies identity independently.
 export const supabase: SupabaseClient | null = supabaseConfiguration.state === 'configured'

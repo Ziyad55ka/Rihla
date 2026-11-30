@@ -71,3 +71,6 @@
 
 /* Faint round-trip flight paths from the brand, behind the page only. */
 .auth-page { background-image:url('/images/flight-paths.svg'); background-repeat:repeat; background-size:560px; }
+
+.auth-forgot-link { justify-self:end; margin-top:-6px; border:0; padding:0; background:none; color:var(--auth-ink); font:inherit; font-size:11px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.auth-forgot-link:disabled { opacity:.6; cursor:default; }

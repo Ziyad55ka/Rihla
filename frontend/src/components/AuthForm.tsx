@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react'
-import { authErrorMessage, submitCredentials } from '../lib/auth'
+import { authErrorMessage, rememberResetEmail, submitCredentials } from '../lib/auth'
 import { supabase } from '../lib/supabase'
 import { useLanguage } from '../lib/language'
 import { TakeoffIcon, FlyIcon } from './FlightIcons'
+import { navigate } from '../lib/navigation'
 
-function PasswordField({ id, label, value, onChange, newPassword, disabled, t }: {
+
+export function PasswordField({ id, label, value, onChange, newPassword, disabled, t }: {
   id: string; label: string; value: string; onChange: (value: string) => void; newPassword: boolean; disabled: boolean; t: (value: string) => string
 }) {
   const [visible, setVisible] = useState(false)
@@ -75,6 +77,7 @@ export function AuthForm({ sessionError = '', initialMode = 'signin' }: { sessio
         <input id="account-email" name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com"
           value={email} disabled={busy} onChange={(event) => setEmail(event.target.value)} /></div>
       <PasswordField key={`password-${mode}`} id="account-password" label="Password" value={password} onChange={setPassword} newPassword={signingUp} disabled={busy} t={t} />
+      {!signingUp && <button type="button" className="auth-forgot-link" disabled={busy} onClick={() => { rememberResetEmail(email); navigate('/forgot-password') }}>{t('Forgot password?')}</button>}
       {signingUp && <><p className="auth-password-hint">{t("At least 8 characters. Make it a password that’s just for you.")}</p>
         <PasswordField id="confirm-password" label="Confirm password" value={confirmation} onChange={setConfirmation} newPassword disabled={busy} t={t} />
         <p className="auth-confirmation-note">{t("We’ll send you an email to confirm your account.")}</p></>}

@@ -260,7 +260,7 @@ html[dir='rtl'] .proposal-details :is(h1,h2,h3), html[dir='rtl'] .proposals-pane
   .details-metro-stop > .details-hint, .details-metro-card { margin-inline-start:30px; }
 }
 @keyframes details-line-down { from { transform:scaleY(0); } to { transform:scaleY(1); } }
-@media (max-width:640px) {
+@media (max-width:767.98px) {
   .details-line-time { font-size:21px; }
   .details-line-track { gap:8px; }
   .details-line-end { min-width:52px; }
@@ -310,7 +310,7 @@ html[dir='rtl'] .proposal-details :is(h1,h2,h3), html[dir='rtl'] .proposals-pane
 .details-budget .details-tip-text { inset-inline-start:auto; inset-inline-end:0; }
 /* Hidden tips must never make the page scroll sideways on a phone. */
 .proposal-details { overflow-x:clip; }
-@media (max-width:560px) {
+@media (max-width:767.98px) {
   .details-match-legend, .details-status-legend { grid-template-columns:1fr; gap:2px; }
   .details-match-legend dd, .details-status-legend dd { margin-block-end:8px; }
 }
@@ -355,7 +355,7 @@ html[dir='rtl'] .proposal-details :is(h1,h2,h3), html[dir='rtl'] .proposals-pane
 .proposal-feedback .feedback-versions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding-top:12px; border-top:1px solid var(--rihla-line); }
 .proposal-feedback .feedback-version-badge { padding:4px 12px; border-radius:999px; background:var(--rihla-cream); font-weight:600; font-size:.9rem; }
 .proposal-feedback .feedback-versions .trip-text-button { display:inline-flex; align-items:center; gap:6px; }
-@media (max-width:640px) {
+@media (max-width:767.98px) {
   .proposal-feedback .feedback-header { grid-template-columns:auto 1fr; }
   .proposal-feedback .feedback-header > .trip-primary { grid-column:1 / -1; }
   .proposal-feedback .feedback-footer { flex-wrap:wrap; }
@@ -375,7 +375,7 @@ html[dir='rtl'] .proposal-details :is(h1,h2,h3), html[dir='rtl'] .proposals-pane
 .proposal-details .trip-approval-dialog ul { text-align:start; margin:14px 0; padding-inline-start:20px; color:var(--rihla-muted); display:grid; gap:6px; }
 .proposal-details .trip-approval-actions { display:flex; gap:10px; justify-content:center; margin-top:18px; }
 .proposal-details .trip-approval-actions button { flex:1; }
-@media (max-width:640px) {
+@media (max-width:767.98px) {
   .proposal-details .trip-approval { grid-template-columns:auto 1fr; }
   .proposal-details .trip-approval > .trip-primary { grid-column:1 / -1; }
 }
@@ -403,3 +403,49 @@ html[dir='rtl'] .proposal-details :is(h1,h2,h3), html[dir='rtl'] .proposals-pane
 .proposal-details .details-hotel-photo { margin:-4px 0 10px; border-radius:12px; overflow:hidden; aspect-ratio:16 / 9; }
 .proposal-details .details-hotel-photo img { width:100%; height:100%; object-fit:cover; }
 .proposal-details .final-plan-stays figure { margin:0 0 10px; border-radius:12px; overflow:hidden; aspect-ratio:16 / 9; }
+
+/* ---------- Phones: gradient summary, folding sections, sticky admin actions ---------- */
+@media (max-width:767.98px) {
+  .proposal-details.m-proposal-details { display:grid; gap:16px; padding-block-end:24px; }
+  .proposal-details.m-has-actions { padding-block-end:calc(var(--m-actions-h) + var(--rihla-safe-bottom) + 16px); }
+  .proposal-details.m-proposal-details > section, .proposal-details.m-proposal-details > .details-smart { margin-block-start:0; }
+  .m-proposal-hero { display:grid; gap:6px; padding:20px 18px 18px; border-radius:var(--rihla-card-radius); color:#fff; background:linear-gradient(120deg, var(--rihla-teal), var(--rihla-slate)); }
+  html[dir='rtl'] .m-proposal-hero { background:linear-gradient(240deg, var(--rihla-teal), var(--rihla-slate)); }
+  .m-proposal-hero--2 { background:linear-gradient(120deg, var(--rihla-sand), var(--rihla-slate)); }
+  html[dir='rtl'] .m-proposal-hero--2 { background:linear-gradient(240deg, var(--rihla-sand), var(--rihla-slate)); }
+  .proposal-details .m-proposal-hero-place { margin:0; color:#fff; font:600 26px/1.2 var(--rihla-font); letter-spacing:-.5px; overflow-wrap:anywhere; }
+  .m-proposal-hero-summary { margin:0 0 8px; color:#e3efee; font-size:14px; line-height:1.5; }
+  .m-proposal-hero-tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0; }
+  .m-proposal-hero-tiles > div { padding:10px 12px; border-radius:12px; background:#ffffff26; }
+  .m-proposal-hero-tiles dt { color:#e3efee; font-size:13px; }
+  .m-proposal-hero-tiles dd { margin:2px 0 0; font:600 20px/1.25 var(--rihla-font); }
+  .m-proposal-estimate { margin:-4px 0 0; color:var(--rihla-muted); font-size:13px; }
+  .proposal-details .details-smart { padding:16px; border-radius:var(--rihla-card-radius); }
+  .proposal-details .flight-price-review { margin:0; border-radius:var(--rihla-card-radius); }
+
+  /* Inside a folding card the section's own heading would repeat the title. */
+  .proposal-details .m-collapsible-body > section > .details-title { display:none; }
+  .proposal-details .m-collapsible-body > section { margin:0; }
+  .proposal-details .m-collapsible-body .details-card { padding:14px; border-radius:14px; }
+  .proposal-details .m-collapsible-body :is(p, li, span, small) { overflow-wrap:anywhere; }
+
+  .proposal-details .trip-approval { grid-template-columns:auto 1fr; padding:16px; border-radius:var(--rihla-card-radius); }
+  .proposal-details.m-has-actions .trip-approval > .trip-primary { display:none; }
+  .proposal-details .trip-approval--done > .trip-secondary { justify-self:stretch; min-height:52px; border-radius:999px; }
+  .proposal-details .trip-approval-dialog { width:100%; max-width:none; margin:auto 0 0; border-radius:24px 24px 0 0; padding:28px var(--rihla-gutter) calc(24px + var(--rihla-safe-bottom)); }
+  .proposal-details .trip-approval-actions { flex-direction:column-reverse; }
+  .proposal-details .trip-approval-actions button { min-height:52px; border-radius:999px; }
+
+  .proposal-details .m-feedback-versions { margin:0; }
+  .proposal-details .m-feedback-sheet .m-feedback-form { display:grid; gap:12px; }
+  .proposal-details .m-feedback-sheet textarea { width:100%; min-height:120px; padding:14px; border:2px solid var(--rihla-green); border-radius:16px; font:16px/1.5 var(--rihla-font); color:var(--rihla-ink); resize:vertical; }
+  .proposal-details .m-feedback-sheet textarea:focus { outline:3px solid color-mix(in srgb, var(--rihla-green) 25%, transparent); outline-offset:0; }
+  .proposal-details .m-feedback-count { justify-self:end; margin-top:-6px; color:var(--rihla-muted); font-size:12px; }
+  .proposal-details .m-chips--wrap { flex-wrap:wrap; overflow:visible; }
+  .proposal-details .m-feedback-submit { width:100%; }
+  .proposal-details .m-feedback-note { margin:0; text-align:center; color:var(--rihla-muted); font-size:13px; }
+  .m-proposal-details .m-sticky-actions > .m-btn { flex:1 1 0; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width:767.98px) {
+  .proposal-details .trip-approval-dialog[open] { animation:m-sheet-rise 260ms cubic-bezier(.2,.8,.2,1) both; }
+}

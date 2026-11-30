@@ -14,6 +14,10 @@ export function authErrorMessage(error: unknown): string {
     case 'over_request_rate_limit':
     case 'over_email_send_rate_limit': return 'Too many attempts. Please wait before trying again.'
     case 'weak_password': return 'Choose a stronger password and try again.'
+    case 'same_password': return 'Choose a password different from your current one.'
+    case 'otp_expired':
+    case 'session_not_found':
+    case 'reset_link_invalid': return 'This reset link has expired or was already used. Send yourself a new one below.'
     case 'user_already_exists': return 'Unable to create this account. Try signing in or use another email.'
     default: return 'The account request could not be completed. Check your connection and try again.'
   }
@@ -50,4 +54,28 @@ export async function submitCredentials(
     : await backendSignIn(client, credentials.email, credentials.password)
   if (error) throw error
   return data.session ? 'signed-in' : 'confirmation-required'
+}
+
+/** A2/A1: the same answer whether or not the email has an account. */
+export async function requestPasswordReset(client: SupabaseClient, email: string, origin: string): Promise<void> {
+  const { error } = await client.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${origin}/reset-password` })
+  // Rate limits and a missing connection are reported; an unknown email never is.
+  if (error && (error.code === 'over_email_send_rate_limit' || error.code === 'over_request_rate_limit' || error.status === 0 || !error.status)) throw error
+}
+
+/** Sets the new password for the session opened by the recovery link. */
+export async function setNewPassword(client: SupabaseClient, password: string): Promise<void> {
+  const { data } = await client.auth.getSession()
+  if (!data.session) throw { code: 'reset_link_invalid' }
+  const { error } = await client.auth.updateUser({ password })
+  if (error) throw error
+}
+
+const RESET_EMAIL_KEY = 'rihla.resetEmail'
+/** Carries the email typed on the sign-in form to the reset screen. */
+export function rememberResetEmail(email: string) {
+  try { sessionStorage.setItem(RESET_EMAIL_KEY, email.trim()) } catch { /* optional convenience */ }
+}
+export function readResetEmail(): string {
+  try { return sessionStorage.getItem(RESET_EMAIL_KEY) ?? '' } catch { return '' }
 }

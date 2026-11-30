@@ -1,5 +1,6 @@
 import { useAuth } from '../components/AuthProvider'
 import { AuthForm } from '../components/AuthForm'
+import { ForgotPasswordForm, ResetPasswordForm } from '../components/PasswordReset'
 import { Brand } from '../components/Brand'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { useLanguage } from '../lib/language'
@@ -9,11 +10,12 @@ import '../auth.css'
 interface AuthPageProps {
   hasPendingInvitation?: boolean
   initialMode?: 'signin' | 'signup'
+  view?: 'account' | 'forgot' | 'reset'
   onBack?: () => void
   intent?: 'create' | 'join' | null
 }
 
-export function AuthPage({ hasPendingInvitation = false, initialMode = 'signin', onBack, intent = null }: AuthPageProps) {
+export function AuthPage({ hasPendingInvitation = false, initialMode = 'signin', onBack, intent = null, view = 'account' }: AuthPageProps) {
   const { t } = useLanguage()
   const { loading, error } = useAuth()
   return <div className="auth-page">
@@ -41,6 +43,8 @@ export function AuthPage({ hasPendingInvitation = false, initialMode = 'signin',
         <div className="auth-account-container">
           {loading ? <div className="auth-session-loading" role="status"><span className="auth-spinner" aria-hidden="true" /> {t("Restoring your session…")}</div>
             : !supabase ? <div className="auth-configuration"><p className="auth-eyebrow">{t("YOUR NEXT CHAPTER")}</p><h2>{t("Almost ready.")}</h2><p>{t(supabaseConfiguration.message)}</p></div>
+            : view === 'forgot' ? <ForgotPasswordForm />
+            : view === 'reset' ? <ResetPasswordForm />
             : <AuthForm key={initialMode} initialMode={initialMode} sessionError={error} />}
         </div>
       </section>

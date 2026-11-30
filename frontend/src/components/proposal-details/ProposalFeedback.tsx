@@ -6,10 +6,14 @@ import { calendarDate } from '../../lib/planning'
 import { proposalTitle } from '../../lib/proposals'
 import { longRequest } from '../../lib/proposalsHttp'
 import type { Proposal } from '../../types/proposal'
+import { BottomSheet } from '../mobile/BottomSheet'
+import { usePhone } from '../mobile/usePhone'
 
-export function ProposalFeedback({ proposal, isAdmin, stale, onChanged }: {
-  proposal: Proposal; isAdmin: boolean; stale: boolean; onChanged: () => void
+/** On phones the form opens as a bottom sheet from the page's sticky "Request changes" button. */
+export function ProposalFeedback({ proposal, isAdmin, stale, onChanged, sheetOpen = false, onSheetClose = () => undefined }: {
+  proposal: Proposal; isAdmin: boolean; stale: boolean; onChanged: () => void; sheetOpen?: boolean; onSheetClose?: () => void
 }) {
+  const phone = usePhone()
   const { t, language, locale } = useLanguage()
   const field = useId()
   const input = useRef<HTMLTextAreaElement>(null)
@@ -22,7 +26,7 @@ export function ProposalFeedback({ proposal, isAdmin, stale, onChanged }: {
   const [reading, setReading] = useState(false)
   const base = `/api/trips/${proposal.trip_id}/proposals/${proposal.id}` as const
   const revision = proposal.revision ?? 1
-  useEffect(() => { if (open) input.current?.focus() }, [open])
+  useEffect(() => { if (open || (phone && sheetOpen)) input.current?.focus() }, [open, phone, sheetOpen])
   async function submit() {
     if (busy || stale || !feedback.trim() || saved > revision) return
     setBusy(true); setError('')
@@ -30,7 +34,7 @@ export function ProposalFeedback({ proposal, isAdmin, stale, onChanged }: {
       const result = await longRequest<{ revision: number }>(`${base}/revise`, {
         body: { feedback: feedback.trim(), revision }, timeoutMs: 600000,
       })
-      setSaved(result.revision); setFeedback(''); setOpen(false); setHistory(null); onChanged()
+      setSaved(result.revision); setFeedback(''); setOpen(false); setHistory(null); onSheetClose(); onChanged()
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not revise this proposal.') }
     finally { setBusy(false) }
   }
@@ -43,6 +47,33 @@ export function ProposalFeedback({ proposal, isAdmin, stale, onChanged }: {
   }
   if (!isAdmin && revision === 1) return null
   const ideas = ['Add football stadiums', 'A cheaper hotel', 'Fewer cities', 'More family activities']
+  const addIdea = (idea: string) => setFeedback(current => current.trim() ? `${current.trim()}${language === 'ar' ? '، ' : ', '}${t(idea)}` : t(idea))
+  if (phone) {
+    const versions = revision > 1 || saved > 0
+    return <>
+      {versions && <section className="proposal-feedback details-card m-feedback-versions">
+        {saved > 0 && <p role="status">{t('Revision {number} saved.', { number: saved })}</p>}
+        {revision > 1 && <div className="feedback-versions"><span className="feedback-version-badge">{t('Current version: {number}', { number: revision })}</span><button type="button" className="trip-text-button" disabled={reading} aria-expanded={!!history} onClick={() => void toggleHistory()}><History size={16} aria-hidden="true" /> {t('Earlier versions')}</button></div>}
+        {!sheetOpen && error && <p role="alert" className="trip-feedback trip-feedback--error">{t(error)}</p>}
+        {history?.map(item => <details key={item.revision ?? 1} className="details-card"><summary>{t('Version {number}', { number: item.revision ?? 1 })} · {proposalTitle(item, language)}</summary>
+          <p>{calendarDate(item.start_date, locale)} – {calendarDate(item.end_date, locale)}</p>
+          <ol>{item.cities.map(city => <li key={city.order}>{(language === 'ar' && city.city_ar) || city.city} · {t('{count} nights', { count: city.nights })}{city.hotel_name.value && ` · ${city.hotel_name.value}`}</li>)}</ol>
+        </details>)}
+      </section>}
+      {isAdmin && <BottomSheet open={sheetOpen} onClose={() => { if (!busy) onSheetClose() }} labelledBy={`${field}-title`} className="m-feedback-sheet">
+        <h2 id={`${field}-title`}>{t('What do you want to change')}</h2>
+        <p>{t('Only this option will be revised. A new itinerary needs fresh activity choices. Your other proposals stay the same.')}</p>
+        <form className="m-feedback-form" onSubmit={event => { event.preventDefault(); void submit() }}>
+          <textarea id={field} aria-label={t('Describe the change you want in this proposal.')} ref={input} value={feedback} maxLength={1500} rows={4} required disabled={busy} dir="auto" placeholder={t('For example: add Winter Wonderland and a stadium tour')} onChange={event => setFeedback(event.target.value)} />
+          <small className="m-feedback-count">{feedback.length.toLocaleString(locale)} / {(1500).toLocaleString(locale)}</small>
+          <div className="m-chips m-chips--wrap">{ideas.map(idea => <button key={idea} type="button" className="m-chip m-chip--soft" disabled={busy} onClick={() => addIdea(idea)}>{t(idea)}</button>)}</div>
+          {error && <p role="alert" className="trip-feedback trip-feedback--error">{t(error)}</p>}
+          <button className="m-btn m-btn--primary m-feedback-submit" disabled={busy || stale || !feedback.trim() || saved > revision}>{t(busy ? 'Revising your proposal…' : 'Revise this proposal')}</button>
+          <p className="m-feedback-note">{t('Only the trip administrator can request changes.')}</p>
+        </form>
+      </BottomSheet>}
+    </>
+  }
   return <section className="proposal-feedback details-card">
     <header className="feedback-header">
       <span className="feedback-icon" aria-hidden="true"><MessageSquare size={22} /></span>
@@ -50,7 +81,7 @@ export function ProposalFeedback({ proposal, isAdmin, stale, onChanged }: {
       {isAdmin && !open && <button type="button" className="trip-primary" aria-expanded={open} disabled={busy || stale || saved > revision} onClick={() => setOpen(true)}>{t('Request a change')}</button>}
     </header>
     {open && <form className="feedback-form" onSubmit={event => { event.preventDefault(); void submit() }}>
-      <div className="feedback-ideas">{ideas.map(idea => <button key={idea} type="button" className="feedback-idea" disabled={busy} onClick={() => setFeedback(current => current.trim() ? `${current.trim()}${language === 'ar' ? '، ' : ', '}${t(idea)}` : t(idea))}><Sparkles size={14} aria-hidden="true" />{t(idea)}</button>)}</div>
+      <div className="feedback-ideas">{ideas.map(idea => <button key={idea} type="button" className="feedback-idea" disabled={busy} onClick={() => addIdea(idea)}><Sparkles size={14} aria-hidden="true" />{t(idea)}</button>)}</div>
       <textarea id={field} aria-label={t('Describe the change you want in this proposal.')} ref={input} value={feedback} maxLength={1500} rows={4} required disabled={busy} dir="auto" placeholder={t('For example: add Winter Wonderland and a stadium tour')} onChange={event => setFeedback(event.target.value)} />
       <div className="feedback-footer">
         <small>{feedback.length.toLocaleString(locale)} / {(1500).toLocaleString(locale)}</small>

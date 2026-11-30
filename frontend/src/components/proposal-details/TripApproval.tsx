@@ -13,8 +13,10 @@ const shortMissing: Record<string, string> = {
 }
 
 /** Final approval: the administrator approves one proposal, then nothing can change. */
-export function TripApproval({ stored, proposal, isAdmin, onChanged }: {
+export function TripApproval({ stored, proposal, isAdmin, onChanged, approvalRequest = 0, onBlockedChange }: {
   stored: StoredProposals; proposal: Proposal; isAdmin: boolean; onChanged: () => void
+  /** Phones: the sticky "Finalize plan" button bumps this to open the same confirmation. */
+  approvalRequest?: number; onBlockedChange?: (blocked: boolean) => void
 }) {
   const { t, language } = useLanguage()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -32,6 +34,13 @@ export function TripApproval({ stored, proposal, isAdmin, onChanged }: {
       .catch(() => { if (!controller.signal.aborted) setNeeds([]) })
     return () => controller.abort()
   }, [checkable, proposal.trip_id, proposal.id, proposal.revision, proposal.activity_research_status])
+  const blockedNow = !checkable || needs === null || needs.length > 0
+  useEffect(() => { onBlockedChange?.(blockedNow) }, [blockedNow, onBlockedChange])
+  useEffect(() => {
+    if (!approvalRequest) return
+    setError(''); setMissing([])
+    dialog.current?.showModal()
+  }, [approvalRequest])
   if (stored.approved_at) {
     const chosen = stored.approved_proposal_id === proposal.id
     return <section className={`trip-approval trip-approval--done${chosen ? ' trip-approval--chosen' : ''}`} role="status">
