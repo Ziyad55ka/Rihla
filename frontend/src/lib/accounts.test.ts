@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { accountRequest } from './accounts'
 
-const { getSession } = vi.hoisted(() => ({ getSession: vi.fn() }))
-vi.mock('./supabase', () => ({ supabase: { auth: { getSession } } }))
+const { getSession, signOut } = vi.hoisted(() => ({ getSession: vi.fn(), signOut: vi.fn() }))
+vi.mock('./supabase', () => ({ supabase: { auth: { getSession, signOut } } }))
 
 afterEach(() => { vi.unstubAllGlobals(); vi.resetAllMocks() })
 
@@ -34,7 +34,9 @@ describe('authenticated application requests', () => {
   it('explains an expired or rejected token', async () => {
     getSession.mockResolvedValue({ data: { session: { access_token: 'token' } }, error: null })
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 401 })))
-    await expect(accountRequest('/api/me')).rejects.toThrow('invalid or expired')
+    await expect(accountRequest('/api/me')).rejects.toThrow('session has ended')
+    // A2: signs out on this device and remembers the page, so sign-in returns here.
+    expect(signOut).toHaveBeenCalledWith({ scope: 'local' })
   })
   it('shows an actionable backend configuration error', async () => {
     getSession.mockResolvedValue({ data: { session: { access_token: 'token' } }, error: null })

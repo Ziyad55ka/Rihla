@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { clearDraft, readDraft, saveDraft } from '../../lib/drafts'
 import { History, MessageSquare, Sparkles } from 'lucide-react'
 import { authenticatedRequest } from '../../lib/http'
 import { useLanguage } from '../../lib/language'
@@ -17,8 +18,9 @@ export function ProposalFeedback({ proposal, isAdmin, stale, onChanged, sheetOpe
   const { t, language, locale } = useLanguage()
   const field = useId()
   const input = useRef<HTMLTextAreaElement>(null)
-  const [open, setOpen] = useState(false)
-  const [feedback, setFeedback] = useState('')
+  const draftKey = `feedback:${proposal.id}`
+  const [feedback, setFeedback] = useState(() => readDraft<string>(draftKey) ?? '')
+  const [open, setOpen] = useState(() => readDraft<string>(draftKey) !== null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(0)
@@ -27,6 +29,7 @@ export function ProposalFeedback({ proposal, isAdmin, stale, onChanged, sheetOpe
   const base = `/api/trips/${proposal.trip_id}/proposals/${proposal.id}` as const
   const revision = proposal.revision ?? 1
   useEffect(() => { if (open || (phone && sheetOpen)) input.current?.focus() }, [open, phone, sheetOpen])
+  useEffect(() => { if (feedback) saveDraft(draftKey, feedback); else clearDraft(draftKey) }, [draftKey, feedback])
   async function submit() {
     if (busy || stale || !feedback.trim() || saved > revision) return
     setBusy(true); setError('')
@@ -34,7 +37,7 @@ export function ProposalFeedback({ proposal, isAdmin, stale, onChanged, sheetOpe
       const result = await longRequest<{ revision: number }>(`${base}/revise`, {
         body: { feedback: feedback.trim(), revision }, timeoutMs: 600000,
       })
-      setSaved(result.revision); setFeedback(''); setOpen(false); setHistory(null); onSheetClose(); onChanged()
+      setSaved(result.revision); setFeedback(''); clearDraft(draftKey); setOpen(false); setHistory(null); onSheetClose(); onChanged()
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not revise this proposal.') }
     finally { setBusy(false) }
   }

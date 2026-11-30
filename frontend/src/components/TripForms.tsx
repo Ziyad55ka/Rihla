@@ -1,4 +1,5 @@
-import { useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react'
+import { clearDraft, readDraft, saveDraft } from '../lib/drafts'
 import { MobileTopBar } from './mobile/MobileTopBar'
 import { createTrip, invitationToken, joinTrip } from '../lib/trips'
 import type { TripDetail } from '../types/trips'
@@ -7,15 +8,17 @@ import { FlyIcon } from './FlightIcons'
 
 export function CreateTripForm({ onCreated, onBack }: { onCreated: (trip: TripDetail) => void; onBack: () => void }) {
   const { t } = useLanguage()
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
+  const draft = readDraft<{ title: string; description: string }>('new-trip')
+  const [title, setTitle] = useState(draft?.title ?? '')
+  const [description, setDescription] = useState(draft?.description ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  useEffect(() => { if (title || description) saveDraft('new-trip', { title, description }) }, [title, description])
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy) return
     setBusy(true); setError('')
-    try { onCreated(await createTrip(title, description)) }
+    try { const trip = await createTrip(title, description); clearDraft('new-trip'); onCreated(trip) }
     catch (err) { setError(err instanceof Error ? err.message : 'Could not create your trip.') }
     finally { setBusy(false) }
   }

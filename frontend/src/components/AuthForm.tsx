@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { authErrorMessage, rememberResetEmail, resendConfirmation, submitCredentials } from '../lib/auth'
+import { takeSessionExpired } from '../lib/session'
 import { supabase } from '../lib/supabase'
 import { useLanguage } from '../lib/language'
 import { TakeoffIcon, FlyIcon } from './FlightIcons'
@@ -35,7 +36,7 @@ export function AuthForm({ sessionError = '', initialMode = 'signin' }: { sessio
   const [confirmation, setConfirmation] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState(() => takeSessionExpired() ? 'Your session ended. Sign in again and you’ll return to where you were, with what you typed.' : '')
   // A2: set when sign-in failed only because the email is not confirmed yet.
   const [unconfirmed, setUnconfirmed] = useState(false)
   const [resent, setResent] = useState(false)

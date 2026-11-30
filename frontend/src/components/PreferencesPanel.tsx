@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { clearDraft, readDraft, saveDraft } from '../lib/drafts'
 import { BedDouble, Check, CheckCircle2, ChevronDown, LockKeyhole, MapPin, Mountain, Palmtree, Landmark, Tickets, Utensils, Trees, Users, ShieldCheck, CircleAlert, Minus, Plus } from 'lucide-react'
 import { editablePreferences, formatInterestPreference, getPreferences, INTEREST_FOCUS, parseInterestPreference, preferenceError, preferencesForForm, savePreferences, type InterestFocus } from '../lib/preferences'
 import { checkTravelDates } from '../lib/date-check'
@@ -45,9 +46,12 @@ function PreferenceImportance({ id, value, onChange }: { id: string; value: Impo
 
 export function PreferencesForm({ tripId, initial, onSaved }: { tripId: string; initial: SavedPreferences; onSaved: () => void }) {
   const { t, locale } = useLanguage()
-  const [values, setValues] = useState<MemberPreferences>(() => preferencesForForm(initial))
+  const draftKey = `preferences:${tripId}`
+  const draft = readDraft<MemberPreferences>(draftKey)
+  const [values, setValues] = useState<MemberPreferences>(() => draft ?? preferencesForForm(initial))
   const [savedAt, setSavedAt] = useState(initial.updated_at)
-  const [dirty, setDirty] = useState(false)
+  const [dirty, setDirty] = useState(draft !== null)
+  useEffect(() => { if (dirty) saveDraft(draftKey, values) }, [dirty, draftKey, values])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -92,7 +96,7 @@ export function PreferencesForm({ tripId, initial, onSaved }: { tripId: string; 
         destinations: { ...values.destinations, importance: 'Flexible' },
         flights: { ...values.flights, importance: 'Flexible' },
       })
-      setValues(editablePreferences(result)); setSavedAt(result.updated_at); setDirty(false)
+      setValues(editablePreferences(result)); setSavedAt(result.updated_at); setDirty(false); clearDraft(draftKey)
       setNotice('Your preferences have been saved. You can edit them throughout planning.')
       onSaved()
     } catch (err) { setError(err instanceof Error ? err.message : 'Could not save your preferences. Your edits are still here.') }
