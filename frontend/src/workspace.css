@@ -1,5 +1,5 @@
 .trip-workspace { --auth-ink:var(--rihla-ink); --auth-accent:var(--rihla-green); --auth-muted:var(--rihla-muted); --auth-line:var(--rihla-line); min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; border:10px solid #283840; border-bottom-width:0; background:var(--rihla-cream); color:var(--rihla-ink); font-family:var(--rihla-font); padding:0 clamp(22px,5vw,76px); }
-.trip-workspace button,.trip-workspace input,.trip-workspace textarea,.trip-workspace select { font:inherit; }
+:where(.trip-workspace) :where(button, input, textarea, select) { font:inherit; }
 .trip-workspace :focus-visible { outline:3px solid var(--rihla-green); outline-offset:4px; }
 .trip-header,.trip-main,.trip-footer { width:100%; max-width:1240px; margin:0 auto; }
 .trip-header { display:flex; align-items:center; justify-content:space-between; gap:28px; min-height:92px; border-bottom:1px solid var(--rihla-line); }

@@ -21,4 +21,20 @@
 .trip-final-plan-card > span { display:grid; place-items:center; width:52px; height:52px; border-radius:50%; background:var(--rihla-teal); color:#fff; }
 .trip-final-plan-card h2 { margin:0 0 4px; font-size:1.2rem; }
 .trip-final-plan-card p { margin:0; color:var(--rihla-muted); }
-@media (max-width:640px) { .trip-final-plan-card { grid-template-columns:auto 1fr; } .trip-final-plan-card > a { grid-column:1 / -1; } }
+
+
+/* ---------- Phones: leave dialog is a bottom sheet; final plan card stacks ---------- */
+@media (max-width:767.98px) {
+  .trip-leave { margin:8px 0 0; }
+  .trip-leave-button { width:100%; justify-content:center; min-height:52px; font-size:15px; }
+  .trip-leave-button:active { background:#fbeee9; }
+  .trip-leave-dialog { width:100%; max-width:none; margin:auto 0 0; border-radius:24px 24px 0 0; padding:28px var(--rihla-gutter) calc(24px + var(--rihla-safe-bottom)); }
+  .trip-leave-dialog select { min-height:48px; font-size:16px; }
+  .trip-leave-actions { flex-direction:column-reverse; }
+  .trip-leave-actions button { min-height:52px; border-radius:999px !important; }
+  .trip-final-plan-card { grid-template-columns:auto 1fr; margin:0; border-radius:var(--rihla-card-radius); }
+  .trip-final-plan-card > a { grid-column:1 / -1; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width:767.98px) {
+  .trip-leave-dialog[open] { animation:m-sheet-rise 260ms cubic-bezier(.2,.8,.2,1) both; }
+}

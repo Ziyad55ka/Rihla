@@ -137,3 +137,70 @@ html[dir=rtl] .planning-overview-title h1,html[dir=rtl] .planning-status-summary
   .planning-overview-details > div { padding:20px 0 0; border:0; }
   .planning-members-heading { align-items:flex-start; }
 }
+
+/* ---------- Phones: summary card, one section at a time ---------- */
+@media (max-width:767.98px) {
+  .planning-panel { display:grid; gap:16px; margin-top:4px; }
+  .m-trip-panel { display:grid; gap:16px; min-width:0; }
+  .m-trip-panel[hidden] { display:none; }
+  .m-trip-panel:has(.m-compare-bar) { padding-bottom:88px; }
+
+  .m-trip-summary { display:grid; gap:14px; }
+  .m-trip-summary-top { display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0; }
+  .m-trip-summary-top > .m-badge { white-space:normal; }
+  .m-avatar-stack { display:flex; flex-shrink:0; }
+  .m-avatar { display:grid; place-items:center; width:32px; height:32px; border:2px solid #fff; border-radius:50%; color:#fff; font:600 13px/1 var(--rihla-font); }
+  .m-avatar + .m-avatar { margin-inline-start:-8px; }
+  .m-avatar--0 { background:var(--rihla-green); }
+  .m-avatar--1 { background:var(--rihla-slate); }
+  .m-avatar--2 { background:var(--rihla-sand); }
+  .m-avatar--3 { background:var(--rihla-teal); }
+  .m-avatar--4 { background:var(--rihla-green-deep); }
+  .m-stat-tiles { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin:0; }
+  .m-stat-tiles > div { display:grid; gap:2px; align-content:start; min-width:0; padding:12px; border-radius:14px; background:var(--rihla-bg); color:var(--rihla-green); }
+  .m-stat-tiles dd { margin:4px 0 0; color:var(--rihla-ink); font:600 16px/1.25 var(--rihla-font); overflow-wrap:anywhere; }
+  .m-stat-tiles dt { color:var(--rihla-muted); font-size:12px; line-height:1.3; }
+
+  .m-prefs-card { display:grid; gap:12px; }
+  .m-prefs-card-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+  .trip-workspace .m-prefs-card h2 { margin:0; font-size:20px; font-weight:600; line-height:1.3; letter-spacing:-.3px; }
+  .m-prefs-card > p { margin:0; color:var(--rihla-muted); font-size:15px; line-height:1.5; }
+  .m-prefs-card .trip-role { justify-self:start; }
+  .m-refresh { width:100%; }
+
+  .planning-own-note { font-size:14px; border-radius:14px; }
+  .planning-privacy-note { font-size:14px; line-height:1.6; color:var(--rihla-muted); margin:0; }
+
+  .planning-members { padding:0; }
+  .planning-members-heading { flex-direction:column; align-items:stretch; gap:14px; margin-bottom:0; }
+  .trip-workspace .planning-members-heading h2 { font-size:22px; font-weight:600; letter-spacing:-.3px; margin-bottom:4px; }
+  .planning-members-heading p:not(.trip-eyebrow) { font-size:15px; }
+  .planning-members-actions { justify-content:stretch; max-width:none; }
+  .planning-invite-control { width:100%; min-width:0; }
+  .planning-invite-button { min-height:52px; justify-content:center; gap:10px; font-size:15px; font-weight:600; }
+  .planning-invite-button:active:not(:disabled) { color:#fff; background:var(--rihla-green); }
+  .planning-member-grid { grid-template-columns:1fr; gap:12px; }
+  .planning-member-card { padding:16px; border-radius:var(--rihla-card-radius); background:#fff; box-shadow:none; display:grid; grid-template-columns:auto 1fr; column-gap:12px; align-items:center; }
+  .planning-member-card-top { margin:0; grid-row:span 2; }
+  .planning-member-number { display:none; }
+  .planning-member-avatar { width:44px; height:44px; font-size:18px; }
+  .planning-member-card h3 { font-size:17px; font-weight:600; margin:0; }
+  .planning-member-card > p { font-size:13px; }
+  .planning-member-dates, .planning-member-readiness { grid-column:1 / -1; margin-top:12px; padding-top:12px; }
+  .planning-member-dates > span, .planning-member-readiness > span:first-child { font-size:13px; }
+  .planning-member-dates > p { font-size:14px; }
+  .planning-badge { font-size:12px; border-radius:999px; padding:4px 10px; }
+
+  /* Invite dialog becomes a bottom sheet. */
+  .planning-invite-backdrop { place-items:end stretch; padding:0; }
+  .planning-invite-dialog { width:100%; max-height:calc(100dvh - 56px); overflow:auto; border-radius:24px 24px 0 0; padding:28px var(--rihla-gutter) calc(24px + var(--rihla-safe-bottom)); border:0; }
+  .planning-invite-dialog::before { content:''; position:absolute; top:10px; inset-inline:0; margin:auto; width:40px; height:5px; border-radius:999px; background:#d0dcdb; }
+  .trip-workspace .planning-invite-dialog h2, .planning-invite-dialog h2 { font-size:24px; font-weight:600; letter-spacing:-.4px; margin-inline-end:52px; }
+  .planning-invite-dialog > p:not(.trip-eyebrow,.planning-invite-error) { font-size:15px; }
+  .planning-invite-close { top:18px; inset-inline-end:16px; width:44px; height:44px; }
+  .planning-invite-code input, .planning-invite-link input { font-size:16px !important; min-height:48px; }
+  .planning-invite-code button, .planning-invite-link button { min-height:48px; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width:767.98px) {
+  .planning-invite-dialog { animation:m-sheet-rise 260ms cubic-bezier(.2,.8,.2,1) both !important; }
+}
