@@ -1,5 +1,5 @@
 .landing-page { background:#30434c; padding:12px; color:var(--rihla-ink,#1e3442); font-family:var(--rihla-font); }
-.landing-main-panel { background:var(--rihla-cream,#deeae9); min-height:100svh; padding:0 clamp(24px,5.7vw,88px); overflow:hidden; }
+.landing-main-panel { background:var(--rihla-cream,#deeae9); min-height:100vh; min-height:100dvh; padding:0 clamp(24px,5.7vw,88px); overflow:hidden; }
 .landing-page :focus-visible { outline:3px solid #487a79; outline-offset:5px; }
 .landing-header { max-width:1320px; margin:0 auto; min-height:107px; display:flex; align-items:center; justify-content:space-between; gap:26px; border-bottom:1px solid #c8d8d7; }
 .landing-nav { display:flex; align-items:center; gap:34px; }
