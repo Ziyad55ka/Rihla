@@ -157,6 +157,7 @@
   }
   .m-sticky-actions--above-tabs { bottom:var(--m-tabbar-space); padding-bottom:12px; }
   .m-sticky-actions > :is(button, a) { flex:1 1 0; min-width:0; }
+  .m-sticky-actions > .m-btn { padding-inline:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
   .m-sheet {
     width:100%; max-width:none; max-height:calc(100dvh - 56px - var(--rihla-safe-top));

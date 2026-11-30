@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { authErrorMessage, rememberResetEmail, submitCredentials } from '../lib/auth'
+import { authErrorMessage, rememberResetEmail, resendConfirmation, submitCredentials } from '../lib/auth'
 import { supabase } from '../lib/supabase'
 import { useLanguage } from '../lib/language'
 import { TakeoffIcon, FlyIcon } from './FlightIcons'
@@ -36,6 +36,9 @@ export function AuthForm({ sessionError = '', initialMode = 'signin' }: { sessio
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  // A2: set when sign-in failed only because the email is not confirmed yet.
+  const [unconfirmed, setUnconfirmed] = useState(false)
+  const [resent, setResent] = useState(false)
   const signingUp = mode === 'signup'
 
   function changeMode(next: 'signin' | 'signup') {
@@ -46,7 +49,7 @@ export function AuthForm({ sessionError = '', initialMode = 'signin' }: { sessio
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!supabase || busy) return
-    setError(''); setNotice('')
+    setError(''); setNotice(''); setUnconfirmed(false); setResent(false)
     if (signingUp && password !== confirmation) { setError('The passwords do not match.'); return }
     setBusy(true)
     try {
@@ -56,6 +59,20 @@ export function AuthForm({ sessionError = '', initialMode = 'signin' }: { sessio
         setMode('signin')
         setNotice('Check your inbox for a confirmation link before signing in. If this account already exists, use your existing password.')
       }
+    } catch (err) {
+      setError(authErrorMessage(err))
+      setUnconfirmed(typeof err === 'object' && err !== null && 'code' in err && err.code === 'email_not_confirmed')
+    }
+    finally { setBusy(false) }
+  }
+
+  async function resend() {
+    if (!supabase || busy || resent) return
+    setBusy(true)
+    try {
+      await resendConfirmation(supabase, email, window.location.origin)
+      setResent(true); setError('')
+      setNotice('We sent a new confirmation link. Open it, then sign in.')
     } catch (err) { setError(authErrorMessage(err)) }
     finally { setBusy(false) }
   }
@@ -82,6 +99,7 @@ export function AuthForm({ sessionError = '', initialMode = 'signin' }: { sessio
         <PasswordField id="confirm-password" label="Confirm password" value={confirmation} onChange={setConfirmation} newPassword disabled={busy} t={t} />
         <p className="auth-confirmation-note">{t("We’ll send you an email to confirm your account.")}</p></>}
       {(error || sessionError) && <p className="auth-feedback auth-feedback--error" role="alert">{t(error || sessionError)}</p>}
+      {unconfirmed && !resent && <button type="button" className="auth-forgot-link" disabled={busy} onClick={() => void resend()}>{t('Send the confirmation email again')}</button>}
       {notice && <p className="auth-feedback auth-feedback--success" role="status">{t(notice)}</p>}
       <button className="auth-submit" disabled={busy} type="submit">
         <span>{busy ? t(signingUp ? 'Creating your account…' : 'Signing you in…') : signingUp ? t("Create my account") : t("Let’s go")}</span>

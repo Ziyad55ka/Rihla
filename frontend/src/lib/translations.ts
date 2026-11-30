@@ -805,6 +805,8 @@ export const arabic: Record<string, string> = {
   "Your activities are confirmed and counted in your costs.": "تم تأكيد أنشطتك، وهي محسوبة في تكاليفك.",
   "Edit activities": "تعديل الأنشطة",
   "Confirm activities": "تأكيد الأنشطة",
+  "Send the confirmation email again": "أرسل إيميل التأكيد مرة أخرى",
+  "We sent a new confirmation link. Open it, then sign in.": "أرسلنا رابط تأكيد جديد. افتحه ثم سجّل الدخول.",
   "Forgot password?": "نسيت كلمة المرور؟",
   "RESET YOUR PASSWORD": "استعادة كلمة المرور",
   "Forgot your password?": "نسيت كلمة المرور؟",

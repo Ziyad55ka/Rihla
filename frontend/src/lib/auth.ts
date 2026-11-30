@@ -79,3 +79,9 @@ export function rememberResetEmail(email: string) {
 export function readResetEmail(): string {
   try { return sessionStorage.getItem(RESET_EMAIL_KEY) ?? '' } catch { return '' }
 }
+
+/** A2: an unconfirmed account can ask for the confirmation email again. */
+export async function resendConfirmation(client: SupabaseClient, email: string, origin: string): Promise<void> {
+  const { error } = await client.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: origin } })
+  if (error) throw error
+}

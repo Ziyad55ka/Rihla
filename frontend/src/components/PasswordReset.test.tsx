@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { authErrorMessage, requestPasswordReset, setNewPassword } from '../lib/auth'
+import { authErrorMessage, requestPasswordReset, resendConfirmation, setNewPassword } from '../lib/auth'
 import { LanguageProvider } from '../lib/language'
 import { readRoute } from '../lib/navigation'
 import { ForgotPasswordForm, ResetPasswordForm } from './PasswordReset'
@@ -52,5 +52,13 @@ describe('A1 forgot password', () => {
     expect(expired).toContain('expired or was already used')
     expect(expired).toContain('Send reset link')
     expect(expired).not.toContain('Save new password')
+  })
+})
+
+describe('A2 unconfirmed email', () => {
+  it('sends the confirmation email again to the same address', async () => {
+    const resend = vi.fn().mockResolvedValue({ data: {}, error: null })
+    await resendConfirmation(client({ resend }), ' me@example.test ', 'http://localhost:5173')
+    expect(resend).toHaveBeenCalledWith({ type: 'signup', email: 'me@example.test', options: { emailRedirectTo: 'http://localhost:5173' } })
   })
 })

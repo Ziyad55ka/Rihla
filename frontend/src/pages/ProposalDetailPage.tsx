@@ -24,6 +24,7 @@ import { CostsSection } from '../components/proposal-details/CostsSection'
 import { CompatibilitySection } from '../components/proposal-details/CompatibilitySection'
 import { nightsLabel } from '../components/proposal-details/nights'
 import { placeName } from '../lib/places'
+import { durationLabel } from '../lib/proposals'
 import { getProposals } from '../lib/proposals'
 import { getTrip } from '../lib/trips'
 import type { StoredProposals } from '../types/proposal'
@@ -57,7 +58,8 @@ export function ProposalDetailView({ stored, proposalId, isAdmin, onBack, onChan
     const firstStay = proposal.cities[0]
     const nights = proposal.cities.reduce((sum, stay) => sum + stay.nights, 0)
     const total = costs?.scenarios.find((scenario) => scenario.rooms === 'single')?.per_person_total
-    const join = (parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(' · ')
+    // Each part keeps its own direction (airline names can be Arabic on an English page).
+    const join = (parts: (string | null | undefined | false)[]) => parts.filter(Boolean).map((part, index) => <span key={index}>{index > 0 && ' · '}<bdi>{part}</bdi></span>)
     return <article className={`proposal-details m-proposal-details${adminActions ? ' m-has-actions' : ''}`} ref={root}>
       {back}
       <MobileProposalHeader proposal={proposal} costs={costs} stale={stale} />
@@ -65,7 +67,7 @@ export function ProposalDetailView({ stored, proposalId, isAdmin, onBack, onChan
       <SmartSummary proposal={proposal} stale={stale} />
       <FlightPriceReview routes={proposal.flights} minutes={stored.price_review_minutes ?? 15} />
       {stale && <p className="proposals-review" role="status">{t(isAdmin ? 'The trip’s details changed after these proposals were generated. Generate them again to include the changes.' : 'The trip’s details changed after these proposals were generated. The administrator needs to generate them again.')}</p>}
-      <Collapsible defaultOpen title={t('Flights')} icon={<Plane size={20} />} summary={flight ? join([flight.airline.value, flight.duration.value]) : t('Not available')}>
+      <Collapsible defaultOpen title={t('Flights')} icon={<Plane size={20} />} summary={flight ? join([flight.airline.value, durationLabel(flight.duration.value, language, locale)]) : t('Not available')}>
         <FlightsSection key={proposal.revision} proposal={proposal} isAdmin={isAdmin} limits={limits} cooldownMinutes={stored.refresh_cooldown_minutes ?? 2} onChanged={onChanged} />
       </Collapsible>
       <Collapsible title={t('Stays')} icon={<BedDouble size={20} />} summary={join([firstStay?.hotel_stars ? `${firstStay.hotel_stars.toLocaleString(locale)}★` : null, firstStay?.area, nightsLabel(nights, language, t, locale)])}>
