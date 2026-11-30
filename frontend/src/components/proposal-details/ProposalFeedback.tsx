@@ -1,4 +1,5 @@
 import { failureStage, stageLabels, type FailureStage } from '../../lib/stages'
+import { Hint } from './Hint'
 import { useEffect, useId, useRef, useState } from 'react'
 import { clearDraft, readDraft, saveDraft } from '../../lib/drafts'
 import { History, MessageSquare, Sparkles } from 'lucide-react'
@@ -61,7 +62,7 @@ export function ProposalFeedback({ proposal, isAdmin, stale, onChanged, sheetOpe
     return <>
       {versions && <section className="proposal-feedback details-card m-feedback-versions">
         {saved > 0 && <p role="status">{t('Revision {number} saved.', { number: saved })}</p>}
-        {revision > 1 && <div className="feedback-versions"><span className="feedback-version-badge">{t('Current version: {number}', { number: revision })}</span><button type="button" className="trip-text-button" disabled={reading} aria-expanded={!!history} onClick={() => void toggleHistory()}><History size={16} aria-hidden="true" /> {t('Earlier versions')}</button></div>}
+        {revision > 1 && <div className="feedback-versions"><span className="feedback-version-badge">{t('Current version: {number}', { number: revision })}<Hint text={t('Each requested change saves a new version. Earlier versions stay readable.')} /></span><button type="button" className="trip-text-button" disabled={reading} aria-expanded={!!history} onClick={() => void toggleHistory()}><History size={16} aria-hidden="true" /> {t('Earlier versions')}</button></div>}
         {!sheetOpen && error && <p role="alert" className="trip-feedback trip-feedback--error">{t(error)}</p>}
         {history?.map(item => <details key={item.revision ?? 1} className="details-card"><summary>{t('Version {number}', { number: item.revision ?? 1 })} · {proposalTitle(item, language)}</summary>
           <p>{calendarDate(item.start_date, locale)} – {calendarDate(item.end_date, locale)}</p>
@@ -99,7 +100,7 @@ export function ProposalFeedback({ proposal, isAdmin, stale, onChanged, sheetOpe
     </form>}
     {saved > 0 && !open && <p role="status">{t('Revision {number} saved.', { number: saved })}</p>}
     {error && <p role="alert" className="trip-feedback trip-feedback--error">{stage && <>{t(stageLabels[stage])} </>}{t(error)}{stage && unchanged(error) && <> {t('Your proposal is unchanged.')}</>}</p>}
-    {revision > 1 && <div className="feedback-versions"><span className="feedback-version-badge">{t('Current version: {number}', { number: revision })}</span><button type="button" className="trip-text-button" disabled={reading} aria-expanded={!!history} onClick={() => void toggleHistory()}><History size={16} aria-hidden="true" /> {t('Earlier versions')}</button></div>}
+    {revision > 1 && <div className="feedback-versions"><span className="feedback-version-badge">{t('Current version: {number}', { number: revision })}<Hint text={t('Each requested change saves a new version. Earlier versions stay readable.')} /></span><button type="button" className="trip-text-button" disabled={reading} aria-expanded={!!history} onClick={() => void toggleHistory()}><History size={16} aria-hidden="true" /> {t('Earlier versions')}</button></div>}
     {history?.map(item => <details key={item.revision ?? 1} className="details-card"><summary>{t('Version {number}', { number: item.revision ?? 1 })} · {proposalTitle(item, language)}</summary>
       <p>{calendarDate(item.start_date, locale)} – {calendarDate(item.end_date, locale)}</p>
       <ol>{item.cities.map(city => <li key={city.order}>{(language === 'ar' && city.city_ar) || city.city} · {t('{count} nights', { count: city.nights })}{city.hotel_name.value && ` · ${city.hotel_name.value}`}</li>)}</ol>

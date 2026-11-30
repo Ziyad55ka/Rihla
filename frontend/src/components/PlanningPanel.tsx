@@ -12,6 +12,7 @@ import { navigate } from '../lib/navigation'
 import type { PlanningStatus } from '../types/planning'
 import type { TripDetail } from '../types/trips'
 import { InviteMembersControl } from './InviteMembersControl'
+import { Hint } from './proposal-details/Hint'
 import { ProposalsPanel } from './ProposalsPanel'
 import { useLanguage } from '../lib/language'
 import '../planning.css'
@@ -87,7 +88,7 @@ export function PlanningPanel({ trip, revision, onRefresh, onPreferences, sectio
           {waitingLine && <p className="planning-waiting"><UsersRound size={15} aria-hidden="true" /> {waitingLine}</p>}
           {current?.own_readiness.status === 'Incomplete' && <p className="planning-own-note">{t("For your readiness, add:")} {current.own_readiness.missing_fields.map((field) => t(missingFieldLabels[field])).join('، ')}{t('. Complete all required fields before saving.')}</p>}
           <button className="m-btn m-btn--primary" type="button" onClick={onPreferences}><SlidersHorizontal size={18} aria-hidden="true" />{hasSaved === true ? t('Edit preferences') : t('Enter preferences')}</button>
-          <span className="trip-role">{t(trip.role === 'administrator' ? 'You’re the administrator' : 'You’re a member')}</span>
+          <span className="trip-role">{t(trip.role === 'administrator' ? 'You’re the administrator' : 'You’re a member')}<Hint text={t(trip.role === 'administrator' ? 'You invite people, generate the proposals, request changes and approve the final plan.' : 'You add your preferences, compare the proposals and choose your activities. The administrator approves the final plan.')} /></span>
         </section>
         <p className="planning-privacy-note"><span aria-hidden="true">◇</span> {t('Everyone sees the shared dates and who is ready. Budgets and other preferences stay private.')}</p>
         <button type="button" className="m-btn m-btn--secondary m-refresh" disabled={busy} onClick={onRefresh}>{busy ? t("Checking…") : t("Refresh trip information")} <span aria-hidden="true">↻</span></button>
@@ -97,7 +98,7 @@ export function PlanningPanel({ trip, revision, onRefresh, onPreferences, sectio
     {!phone && <section className="planning-overview" aria-labelledby="trip-overview-title">
       <div className="planning-overview-top">
         <div className="planning-overview-title"><h1 id="trip-overview-title">{trip.title}</h1>{trip.description && <p>{trip.description}</p>}</div>
-        <div className="planning-overview-actions"><span className="trip-role">{t(trip.role === 'administrator' ? 'You’re the administrator' : 'You’re a member')}</span><button className="planning-preferences-button" type="button" onClick={onPreferences}><SlidersHorizontal size={17} aria-hidden="true" />{hasSaved === true ? t('Edit preferences') : hasSaved === false ? t('Enter preferences') : t('Your preferences')}<FlyIcon /></button></div>
+        <div className="planning-overview-actions"><span className="trip-role">{t(trip.role === 'administrator' ? 'You’re the administrator' : 'You’re a member')}<Hint text={t(trip.role === 'administrator' ? 'You invite people, generate the proposals, request changes and approve the final plan.' : 'You add your preferences, compare the proposals and choose your activities. The administrator approves the final plan.')} /></span><button className="planning-preferences-button" type="button" onClick={onPreferences}><SlidersHorizontal size={17} aria-hidden="true" />{hasSaved === true ? t('Edit preferences') : hasSaved === false ? t('Enter preferences') : t('Your preferences')}<FlyIcon /></button></div>
       </div>
       <div className="planning-overview-details">
         <div className="planning-people-summary">
