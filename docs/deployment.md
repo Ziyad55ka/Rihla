@@ -12,6 +12,9 @@ Both services redeploy automatically on every push to `main`.
 2. Fill the secret values Render asks for, copied from `backend/.env`.
    `CORS_ORIGINS` is a JSON array with the Vercel URL, e.g. `["https://rihla.vercel.app"]`.
 3. Check `https://<service>.onrender.com/health` returns `{"status":"ok"}`.
+4. Emails: set `GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD` (a Google app password) and
+   `TRIP_APP_URL` (the Vercel URL), then switch `TRIP_EMAILS_ENABLED` to `true`.
+   Every email already queued is sent then, including older ones.
 
 ## Frontend on Vercel
 
