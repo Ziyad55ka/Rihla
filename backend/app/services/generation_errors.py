@@ -97,11 +97,43 @@ class GenerationNeedsChanges(Exception):
     def detail(self) -> dict:
         return {
             "code": self.code,
+            "stage": failure_stage(self.code),
             "message": self.message,
             "places": self.places,
             "causes": [item.model_dump() for item in self.causes],
             "suggestions": [item.model_dump() for item in self.suggestions],
         }
+
+
+# A2: which step of generation or revision stopped, in words a person can follow.
+# None when nothing failed in a step (a limit or a request to change inputs).
+STAGES = {
+    "flights": {
+        "flight_source_unavailable",
+        "departure_airport_unknown",
+        "no_flights",
+        "no_link",
+    },
+    "research": {
+        "search_quota",
+        "search_unavailable",
+        "search_auth",
+        "no_results",
+    },
+    "planner": {
+        "model_quota",
+        "model_unavailable",
+        "model_invalid_output",
+        "generation_limit",
+        "not_configured",
+    },
+    "validation": {"no_proposals", "budget_limit", "blocked", "no_change"},
+    "save": {"unavailable", "revision_storage"},
+}
+
+
+def failure_stage(code: str | None) -> str | None:
+    return next((stage for stage, codes in STAGES.items() if code in codes), None)
 
 
 def earliest_departure(today: date, lead_days: int) -> date:

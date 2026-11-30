@@ -37,3 +37,13 @@ it('explains the daily regeneration limit and keeps the button waiting until tom
   expect(html).toContain('Come back tomorrow')
   expect(html).toMatch(/<button[^>]*disabled/)
 })
+
+it('says which step stopped and that nothing was lost (A2)', async () => {
+  const { generationIssue } = await import('../lib/proposals')
+  const issue = generationIssue({ code: 'search_quota', stage: 'research', message: "Today's search allowance has run out. Try again later.", suggestions: [] })
+  expect(issue?.stage).toBe('research')
+  expect(generationIssue({ code: 'x', stage: 'elsewhere', message: 'm', suggestions: [] })?.stage).toBeNull()
+  const html = renderToStaticMarkup(<LanguageProvider><GenerationIssueCard issue={issue!} isAdmin onAction={() => undefined} /></LanguageProvider>)
+  expect(html).toContain('Stopped while searching hotels, places and prices.')
+  expect(html).toContain('Your preferences and current proposals are unchanged.')
+})

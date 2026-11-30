@@ -1,3 +1,4 @@
+import { stageLabels } from '../lib/stages'
 import { useLanguage } from '../lib/language'
 import { useGenerationRetry } from '../lib/useGenerationRetry'
 import { calendarDate } from '../lib/planning'
@@ -72,6 +73,7 @@ export function GenerationIssueCard({ issue, isAdmin, onAction }: { issue: Gener
       : issue.code === 'no_flights' && places
       ? <p>{t('Rihla checked live flights to {places}, but none could be booked for the group’s dates.', { places })}</p>
       : <p>{t(issue.message)}</p>}
+    {issue.stage && <p className="generation-issue-stage">{t(stageLabels[issue.stage])} {t('Your preferences and current proposals are unchanged.')}</p>}
     {(issue.causes ?? []).length > 0 && <>
       <p className="generation-issue-lead">{t('Why:')}</p>
       <ul className="generation-causes">

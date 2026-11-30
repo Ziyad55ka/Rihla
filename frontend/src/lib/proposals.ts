@@ -1,3 +1,4 @@
+import { readStage } from './stages'
 import { authenticatedRequest } from './http'
 import { longRequest } from './proposalsHttp'
 import type { Language } from './language'
@@ -32,6 +33,7 @@ export function generationIssue(detail: unknown): GenerationIssue | null {
   return {
     code: value.code,
     message: value.message,
+    stage: readStage(value.stage),
     places: Array.isArray(value.places) ? value.places.filter((item): item is string => typeof item === 'string') : [],
     causes: Array.isArray(value.causes) ? value.causes.filter((item) => typeof item === 'object' && item !== null && typeof item.kind === 'string' && typeof item.text === 'string') : [],
     suggestions: value.suggestions.filter((item) => typeof item === 'object' && item !== null && typeof item.action === 'string' && typeof item.kind === 'string')
