@@ -2,6 +2,7 @@ import { useLanguage } from './lib/language'
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
 import { AuthProvider, useAuth } from './components/AuthProvider'
 import { Brand } from './components/Brand'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { PageMotion } from './components/PageMotion'
 import { AuthPage } from './pages/AuthPage'
 import { LandingPage } from './pages/LandingPage'
@@ -71,5 +72,5 @@ function CurrentPage() {
 }
 
 export default function App() {
-  return <LanguageProvider><AuthProvider><CurrentPage /><PageMotion /></AuthProvider></LanguageProvider>
+  return <LanguageProvider><ErrorBoundary><AuthProvider><CurrentPage /><PageMotion /></AuthProvider></ErrorBoundary></LanguageProvider>
 }

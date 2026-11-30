@@ -192,3 +192,5 @@
   .trip-account-page .account-card { padding:16px; border-radius:var(--rihla-card-radius); background:#fff; }
   .m-account-sign-out { display:flex !important; width:100%; margin-top:16px; }
 }
+
+.route-message-actions { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:16px; }
