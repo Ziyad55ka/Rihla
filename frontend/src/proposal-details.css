@@ -445,6 +445,9 @@ html[dir='rtl'] .proposal-details :is(h1,h2,h3), html[dir='rtl'] .proposals-pane
   .proposal-details .m-feedback-submit { width:100%; }
   .proposal-details .m-feedback-note { margin:0; text-align:center; color:var(--rihla-muted); font-size:13px; }
   .m-proposal-details .m-sticky-actions > .m-btn { flex:1 1 0; }
+  /* Info tips: a 44px tap area, and the text shows as a card above the bottom bar so it never leaves the screen. */
+  .proposal-details .details-tip > button { width:44px; height:44px; margin:-10px; }
+  .proposal-details .details-tip-text { position:fixed; inset-inline:var(--rihla-gutter); inset-block:auto calc(var(--m-actions-h) + var(--rihla-safe-bottom) + 12px); z-index:60; width:auto; max-width:none; font-size:14px; }
 }
 @media (prefers-reduced-motion: no-preference) and (max-width:767.98px) {
   .proposal-details .trip-approval-dialog[open] { animation:m-sheet-rise 260ms cubic-bezier(.2,.8,.2,1) both; }
