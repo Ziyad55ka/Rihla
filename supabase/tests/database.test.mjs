@@ -106,7 +106,8 @@ test('all trip members see each other’s dates, including unsaved members, with
   await savePreferences(other.id, { ...inputs, available_start: '2027-01-01', available_end: '2027-01-05' })
   await role(BOB); await rpc('rihla_join_trip', [invitation.token])
   let result = await planning(created.id)
-  assert.equal(result.member_readiness, null)
+  // Every member sees who is ready (A3), status only.
+  assert.deepEqual(result.member_readiness, [{ user_id: ALICE, status: 'Ready' }, { user_id: BOB, status: 'Incomplete' }])
   assert.deepEqual(result.member_dates, [
     { user_id: ALICE, available_start: '2026-11-10', available_end: '2026-11-15' },
     { user_id: BOB, available_start: null, available_end: null },
@@ -127,20 +128,23 @@ test('group intersection uses latest start and earliest end, including administr
   await savePreferences(created.id, { ...inputs, available_start: '2026-11-12', available_end: '2026-11-20' })
   const result = await planning(created.id)
   assert.deepEqual(result.shared_dates, { status: 'available', start: '2026-11-12', end: '2026-11-15', duration_days: 4 })
-  assert.equal(result.member_readiness, null)
+  assert.deepEqual(result.member_readiness, [{ user_id: ALICE, status: 'Ready' }, { user_id: BOB, status: 'Ready' }])
   await role(ALICE)
   const administrator = await planning(created.id)
   assert.deepEqual(administrator.member_readiness, [{ user_id: ALICE, status: 'Ready' }, { user_id: BOB, status: 'Ready' }])
   assert.deepEqual(administrator.shared_dates, result.shared_dates)
 })
 
-test('administrator sees only status for other members; ordinary members get no readiness roster', async () => {
+test('every member sees only the status of other members, never their values', async () => {
   const { created, invitation } = await invitedTrip()
   await role(BOB); await rpc('rihla_join_trip', [invitation.token])
   await savePreferences(created.id, { ...inputs, departure_city: 'Private city', max_budget_sar: '5432.10', interests: { value: 'Private interests', importance: 'Essential' } })
   const own = await planning(created.id)
   assert.deepEqual(own.own_readiness.missing_fields, [])
-  assert.equal(own.member_readiness, null)
+  // A member sees each member's status (A3), never anyone's values.
+  assert.deepEqual(own.member_readiness, [{ user_id: ALICE, status: 'Incomplete' }, { user_id: BOB, status: 'Ready' }])
+  assert.equal(JSON.stringify(own.member_readiness).includes('Private'), false)
+  assert.equal(JSON.stringify(own.member_readiness).includes('5432'), false)
   await role(ALICE)
   const administrator = await planning(created.id)
   assert.deepEqual(administrator.member_readiness.find((member) => member.user_id === BOB), { user_id: BOB, status: 'Ready' })
@@ -230,13 +234,13 @@ test('members receive a group readiness flag, shared dates and their own saved-i
   let result = await planning(created.id)
   assert.equal(result.own_readiness.has_saved_preferences, false)
   assert.equal(result.all_members_ready, false)
-  assert.equal(result.member_readiness, null)
+  assert.deepEqual(result.member_readiness.map((m) => m.status), ['Incomplete', 'Incomplete'])
   await savePreferences(created.id)
   await role(ALICE); await savePreferences(created.id)
   await role(BOB)
   result = await planning(created.id)
   assert.equal(result.all_members_ready, true)
-  assert.equal(result.member_readiness, null)
+  assert.deepEqual(result.member_readiness.map((m) => m.status), ['Ready', 'Ready'])
   assert.deepEqual(Object.keys(result).sort(), ['all_members_ready', 'member_dates', 'member_readiness', 'own_readiness', 'shared_dates'])
   await role(CAROL); await rpc('rihla_join_trip', [invitation.token])
   await role(BOB)

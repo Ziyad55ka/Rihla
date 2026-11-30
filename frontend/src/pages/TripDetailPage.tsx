@@ -51,7 +51,7 @@ export function TripDetailPage({ tripId, notice, onBack, onPreferences }: { trip
       : <>{notice && <p className="trip-feedback trip-feedback--success" role="status">{t(notice)}</p>}
         {error && <p className="trip-feedback trip-feedback--error" role="alert">{t("Could not refresh the group.")} {t(error)}</p>}
         {finalized && !phone && finalCard}
-        <PlanningPanel key={`planning-${trip.id}`} trip={trip} revision={attempt} onRefresh={() => setAttempt((value) => value + 1)} onPreferences={onPreferences}
+        <PlanningPanel key={`planning-${trip.id}`} finalized={finalized} trip={trip} revision={attempt} onRefresh={() => setAttempt((value) => value + 1)} onPreferences={onPreferences}
           section={section ?? (finalized ? 'final' : 'proposals')} onSection={setSection}
           finalPanel={finalized ? finalCard : <div className="trip-state-panel"><h3>{t('No final plan yet')}</h3><p>{t('When the group agrees, the administrator finalizes one proposal. It will appear here.')}</p></div>}
           membersExtra={!finalized && <LeaveTrip trip={trip} onLeft={onBack} />} />

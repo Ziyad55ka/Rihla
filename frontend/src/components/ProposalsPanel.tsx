@@ -13,6 +13,7 @@ import { TakeoffIcon } from './FlightIcons'
 import { AiStatus } from './AiStatus'
 import { ProposalComparison } from './ProposalComparison'
 import { GenerationIssueCard } from './GenerationIssueCard'
+import type { ProposalsState } from '../lib/trip-stage'
 import { GenerationProgressView } from './GenerationProgress'
 import { FlightPriceReview } from './FlightPriceReview'
 import { PlacePhoto } from './proposal-details/PlacePhoto'
@@ -68,7 +69,7 @@ export function ProposalsView({ isAdmin, conflicts, stored, busy, error, notice,
   const comparing = mode === 'compare' && !generating && selected.length >= 2 && (phone || choosing)
   const toggle = (id: string) => setSelectedIds(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id])
   const Chevron = language === 'ar' ? ChevronLeft : ChevronRight
-  return <section className="proposals-panel" aria-labelledby="proposals-title">
+  return <section id="trip-proposals" className="proposals-panel" aria-labelledby="proposals-title">
     <div className="proposals-heading">
       <div className="proposals-heading-copy"><span className="proposals-kicker"><MapPinned size={16} aria-hidden="true" />{t('TRIP PROPOSALS')}</span><h2 id="proposals-title">{t(proposals.length ? 'Your trip options' : 'Find a trip that fits everyone')}</h2><p>{t('Your group’s dates. Your lowest budget. One plan together.')}</p></div>
       <div className="proposals-actions">
@@ -175,7 +176,7 @@ export function ProposalsView({ isAdmin, conflicts, stored, busy, error, notice,
   </section>
 }
 
-export function ProposalsPanel({ tripId, isAdmin, revision, sharedDays = null }: { tripId: string; isAdmin: boolean; revision: number; sharedDays?: number | null }) {
+export function ProposalsPanel({ tripId, isAdmin, revision, sharedDays = null, onState }: { tripId: string; isAdmin: boolean; revision: number; sharedDays?: number | null; onState?: (state: ProposalsState) => void }) {
   const [conflicts, setConflicts] = useState<GroupConflicts | null>(null)
   const [stored, setStored] = useState<StoredProposals | null>(null)
   const [busy, setBusy] = useState(false)
@@ -187,6 +188,10 @@ export function ProposalsPanel({ tripId, isAdmin, revision, sharedDays = null }:
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const generating = busy || stored?.generating === true
+  // A3: the trip status at the top says what happens next.
+  const count = stored?.proposals.length ?? null
+  const stale = stored?.needs_regeneration === true
+  useEffect(() => { if (count !== null) onState?.({ count, stale, generating }) }, [count, stale, generating, onState])
   useEffect(() => {
     const controller = new AbortController()
     Promise.all([getConflicts(tripId, controller.signal), getProposals(tripId, controller.signal)])
