@@ -138,6 +138,24 @@ def test_all_trip_routes_require_authentication(client, method, path):
             {"exists": True, "expires_at": "2026-10-23T12:00:00Z", "revoked": True},
             200,
         ),
+        (
+            "POST",
+            f"/api/trips/{TRIP_ID}/leave",
+            None,
+            "rihla_leave_trip",
+            {"p_trip_id": TRIP_ID, "p_new_admin": None},
+            {"left": True, "archived": False, "new_admin_id": None},
+            200,
+        ),
+        (
+            "POST",
+            f"/api/trips/{TRIP_ID}/leave",
+            {"new_admin_id": USER},
+            "rihla_leave_trip",
+            {"p_trip_id": TRIP_ID, "p_new_admin": USER},
+            {"left": True, "archived": False, "new_admin_id": USER},
+            200,
+        ),
     ],
 )
 def test_trip_routes_preserve_user_context_and_exact_rpc_arguments(
@@ -657,3 +675,28 @@ def test_preferences_errors_do_not_expose_database_details(
     assert "private input" not in response.text
     if expected == 503:
         assert "preferences migration" in response.json()["detail"]
+
+
+@pytest.mark.parametrize(
+    ("message", "status"),
+    [("trip_approved", 409), ("invalid_new_admin", 422), ("trip_access_denied", 403)],
+)
+def test_leaving_explains_why_it_was_refused(trip_client, message, status):
+    code = "42501" if message == "trip_access_denied" else "P0001"
+    response = trip_client(
+        lambda _: httpx.Response(400, json={"code": code, "message": message})
+    ).post(
+        f"/api/trips/{TRIP_ID}/leave",
+        json={},
+        headers={"Authorization": "Bearer current-user"},
+    )
+    assert response.status_code == status
+
+
+def test_leave_cannot_name_someone_else_as_the_leaver(trip_client):
+    response = trip_client(lambda _: pytest.fail("reached database")).post(
+        f"/api/trips/{TRIP_ID}/leave",
+        json={"user_id": USER},
+        headers={"Authorization": "Bearer current-user"},
+    )
+    assert response.status_code == 422

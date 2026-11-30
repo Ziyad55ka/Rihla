@@ -104,7 +104,7 @@ export function stayDates(proposal: Proposal): { start: string; end: string }[] 
 }
 
 export type BookLeg = 'outbound' | 'inbound' | 'round_trip'
-export type FlightFallback = 'not_available' | 'limit' | 'demo' | 'check_failed' | 'no_link'
+export type FlightFallback = 'not_available' | 'limit' | 'demo' | 'check_failed' | 'no_link' | 'past_dates'
 
 interface FlightSummary {
   direction: 'outbound' | 'return'

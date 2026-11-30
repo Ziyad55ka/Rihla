@@ -176,3 +176,36 @@ def test_enabled_lifespan_claims_and_acknowledges_delivery(monkeypatch):
         assert received == [(job.id, job.lease, "sent")]
 
     asyncio.run(exercise())
+
+
+def test_final_plan_email_links_to_the_final_plan(monkeypatch):
+    job = TripEmail(
+        id=uuid4(),
+        lease=uuid4(),
+        email="member@example.test",
+        trip_id=uuid4(),
+        proposal_id=None,
+        kind="final",
+    )
+    settings = Settings(
+        _env_file=None,
+        trip_email_provider="gmail",
+        gmail_address="sender@gmail.com",
+        gmail_app_password="abcd efgh ijkl mnop",
+        trip_app_url="https://rihla.example",
+    )
+    sent = []
+    monkeypatch.setattr(
+        trip_emails,
+        "send_gmail",
+        lambda job, settings, subject, text: sent.append((subject, text)) or "sent",
+    )
+
+    async def exercise():
+        async with httpx.AsyncClient() as client:
+            return await send_trip_email(job, settings, client)
+
+    assert asyncio.run(exercise()) == "sent"
+    subject, text = sent[0]
+    assert "final" in subject.casefold()
+    assert f"https://rihla.example/trips/{job.trip_id}/final-plan" in text

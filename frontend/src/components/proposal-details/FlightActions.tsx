@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { checkMessages } from '../../lib/aiStatus'
 import { airlineName } from '../../lib/airlines'
 import { useLanguage } from '../../lib/language'
+import { navigate } from '../../lib/navigation'
 import type { AirlineFareNote } from '../../types/proposal'
 import { bookFlight, checkAndReload, type BookLeg, type FlightCheckResult, type FlightFacts, type FlightFallback, linkFractionLeft, linkMinutesLeft, localTime, priceChange, refreshFlights, reportFlightNotOffered, safeLink, sourceLabel } from '../../lib/proposals'
 import { AiStatus } from '../AiStatus'
@@ -16,7 +17,10 @@ const fallbackMessages: Record<FlightFallback, string> = {
   demo: 'Demo mode: no flight was checked.',
   check_failed: 'We could not reach the flight sources just now. Try again in a few minutes.',
   no_link: 'We could not confirm outbound and return on one booking just now. Try again in a few minutes, or change the dates.',
+  past_dates: 'These dates have passed. Update your available dates; the administrator then generates new proposals.',
 }
+
+const tripFromPath = () => /\/trips\/([0-9a-f-]{36})/.exec(window.location.pathname)?.[1] ?? null
 
 /** Why there is no booking page, when to try again and, after a second failure,
  * the search on Google Flights as the last resort. */
@@ -29,7 +33,8 @@ function FallbackNote({ result, failures, onRetry }: { result: FlightCheckResult
   const link = (failures >= 2 || fallback === 'demo') ? safeLink(result.url) : null
   return <div className="details-fallback details-reveal" role="status">
     <p className="details-note">{t(fallbackMessages[fallback])}{fallback === 'limit' && time && <> {t('Try again after {time}.', { time })}</>}</p>
-    {fallback !== 'limit' && fallback !== 'demo' && onRetry && <button type="button" className="trip-secondary" onClick={onRetry}>{t('Check again')}</button>}
+    {fallback === 'past_dates' && tripFromPath() && <a className="trip-primary" href={`/trips/${tripFromPath()}/preferences`} onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return; event.preventDefault(); navigate(`/trips/${tripFromPath()}/preferences`) }}>{t('Update my dates')}</a>}
+    {fallback !== 'limit' && fallback !== 'demo' && fallback !== 'past_dates' && onRetry && <button type="button" className="trip-secondary" onClick={onRetry}>{t('Check again')}</button>}
     {link && <a className="details-text-link" href={link} target="_blank" rel="noopener noreferrer">{t('Still not working? Search these dates on Google Flights')} <ExternalIcon /></a>}
   </div>
 }
@@ -56,8 +61,8 @@ export function ExtraFeesNote({ checkedBags }: { checkedBags?: number | null }) 
     ? t('This fare does not include a checked bag.')
     : checkedBags && checkedBags > 0
       ? t('This fare includes {count} checked bags.', { count: checkedBags.toLocaleString(locale) })
-      : t('The price is for the cheapest fare, which may not include a checked bag.')
-  return <p className="details-fees" role="note"><InfoIcon /> <span>{bag} {t('The airline may charge extra for bags, seat choice or other options. Check them on the airline’s site before paying: Rihla gives the link and the price only.')}</span></p>
+      : t('Cheapest fare, bag may not be included.')
+  return <p className="details-fees" role="note"><InfoIcon /> <span>{bag} {t('Estimated price; it may be higher on other days. Confirm extras on the airline’s site.')}</span></p>
 }
 
 /** The source's own fare and bag first, then what is generally known of the airline. */

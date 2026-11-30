@@ -45,9 +45,9 @@ function ActivityPriceLine({ activity }: { activity: Activity }) {
   return <div className="activity-info activity-price"><dt>{t('Price per person')}</dt><dd>{amount === null ? t('Not available') : amount.toLocaleString(locale, { style: 'currency', currency: 'SAR' })}{amount !== null && <small>{t('Estimated · check final fees and availability')}</small>}</dd></div>
 }
 
-export function ActivityCard({ activity, index, city, proposal, selected, disabled, onToggle, readOnly = false }: { activity: Activity; index: number; city: CityStay; proposal: Proposal; selected: boolean; disabled: boolean; onToggle: () => void; readOnly?: boolean }) {
+export function ActivityCard({ activity, index, city, proposal, selected, disabled, onToggle, readOnly = false, photoOptional = false }: { activity: Activity; index: number; city: CityStay; proposal: Proposal; selected: boolean; disabled: boolean; onToggle: () => void; readOnly?: boolean; photoOptional?: boolean }) {
   const { t, language } = useLanguage()
-  const booking = safeUrl(activity.booking_url), image = safeUrl(activity.image_url)
+  const image = safeUrl(activity.image_url)
   const suitable = isActivitySuitable(proposal, city, activity)
   const name = (language === 'ar' ? activity.name_ar : activity.name_en) || activity.name.value || ''
   const description = (language === 'ar' ? activity.description_ar : activity.description_en) || (language === 'en' ? activity.description.value : null)
@@ -56,8 +56,9 @@ export function ActivityCard({ activity, index, city, proposal, selected, disabl
   const shownDescription = description && !expanded && description.length > 320 ? `${description.slice(0,320)}…` : description
   const evidence = [...activity.name.evidence,...activity.description.evidence,...activity.price_per_person.evidence]
   const links = [...new Set([...evidence.map(item => proposal.sources.find(source => source.id === item.source_id)?.url),...(activity.content_urls ?? [])])].filter((url): url is string => !!safeUrl(url ?? null))
-  // A suggestion is shown only with a photo of it. A saved choice stays visible.
-  if (!selected && (photoFailed || !hasActivityPhoto(activity))) return null
+  // A suggestion is shown only with a photo of it. A saved choice stays visible,
+  // and so does a city's category where no suggestion has a photo at all.
+  if (!selected && !photoOptional && (photoFailed || !hasActivityPhoto(activity))) return null
   return <article className={`planning-member-card activity-card${selected ? ' activity-card--selected' : ''}`}>
     {activity.image ? <PlacePhoto key={activity.image.url} image={activity.image} place={name} onUnavailable={() => setPhotoFailed(true)} /> : image ? <ActivityImage key={image} url={image} name={name} onUnavailable={() => setPhotoFailed(true)} /> : <div className={`activity-card-art activity-card-art--${index % 3}`}>
       <span>{String(index + 1).padStart(2, '0')}</span>
@@ -65,7 +66,7 @@ export function ActivityCard({ activity, index, city, proposal, selected, disabl
         {index % 3 === 0 ? <g><path d="m29 36 41-21 41 21H29Zm5 48h72M39 41v37m20-37v37m22-37v37m20-37v37M26 90h88" /><circle cx="70" cy="28" r="3" /></g> : index % 3 === 1 ? <g><path d="M20 80c20 0 18-24 38-24s22-25 42-25h20" strokeDasharray="4 5" /><path d="m36 54 8-22 8 22m-8-11v19m53-7 8-22 8 22m-8-11v19" /><circle cx="20" cy="80" r="4" /><circle cx="120" cy="31" r="4" /></g> : <g><path d="M70 15c1 28 9 35 34 35-25 1-33 8-34 35-1-27-9-34-34-35 25 0 33-7 34-35Z" /><path d="m108 14 2 8 8 2-8 2-2 8-2-8-8-2 8-2 2-8Z" /><circle cx="32" cy="76" r="3" /></g>}
       </svg><span>{t('Image not available')}</span>
     </div>}
-    <p className="activity-category-label">{t(categoryLabels[activity.category ?? 'activity'])}</p>
+    <p className="activity-category-label">{t(categoryLabels[activity.category ?? 'activity'])}{activity.requested && <span className="activity-requested">{t('You asked for this')}</span>}</p>
     <h6><bdi>{name || t('Not available')}</bdi></h6>
     {activity.fits && activity.fits.length > 0 && <p className="activity-fits">{t('Matches the group’s interests:')} {activity.fits.map((tag) => <span key={tag} className="activity-fit">{t(focusLabels[tag])}</span>)}</p>}
     <dl>
@@ -76,7 +77,6 @@ export function ActivityCard({ activity, index, city, proposal, selected, disabl
       <ActivityPriceLine activity={activity} />
     </dl>
     {!suitable && <p className="activity-unsuitable" role="status">{t('Outside this city stay — unsuitable for this proposal.')}</p>}
-    {booking && <a className="activity-availability-link" href={booking} target="_blank" rel="noreferrer">{t('Check availability and tickets')}</a>}
     {links.length > 0 && <details className="activity-references"><summary>{t('Information and credits')}</summary>{links.map((url,index) => <a key={url} href={url} target="_blank" rel="noreferrer">{t('Reference {number}', {number:index+1})}</a>)}</details>}
     {!readOnly && <label className="activity-choice"><input type="checkbox" aria-label={t('Select {name}', { name: name || t('Not available') })} checked={selected} disabled={disabled || (!suitable && !selected)} onChange={onToggle} />{t('Select activity')}</label>}
   </article>
@@ -91,7 +91,7 @@ function writeConfirmed(proposal: Proposal, ids: string[] | null) {
   try { if (ids !== null) localStorage.setItem(confirmKey(proposal), selectionFingerprint(ids)); else localStorage.removeItem(confirmKey(proposal)) } catch { /* storage unavailable */ }
 }
 
-export function ActivitiesPanel({ proposal, store = activityApi, onSaved, showEstimate = true }: { proposal: Proposal; store?: SelectionStore; onSaved?: () => void; showEstimate?: boolean }) {
+export function ActivitiesPanel({ proposal, store = activityApi, onSaved, showEstimate = true, locked = false }: { proposal: Proposal; store?: SelectionStore; onSaved?: () => void; showEstimate?: boolean; locked?: boolean }) {
   const detailId = useDetailId()
   const { t, locale, language } = useLanguage()
   const [ids, setIds] = useState<string[]>([])
@@ -108,7 +108,9 @@ export function ActivitiesPanel({ proposal, store = activityApi, onSaved, showEs
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [attempt, setAttempt] = useState(0)
-  const [mode, setMode] = useState<Mode>('choose')
+  const [chosenMode, setMode] = useState<Mode>('choose')
+  // After final approval the saved plan is shown and nothing can be changed.
+  const mode: Mode = locked ? 'confirmed' : chosenMode
   useEffect(() => {
     const controller = new AbortController()
     setLoading(true); setError(''); setNotice(''); setIds([]); setSaved([]); setEstimate(null)
@@ -153,7 +155,7 @@ export function ActivitiesPanel({ proposal, store = activityApi, onSaved, showEs
       </button></li>)}
     </ol></nav>}
     {mode === 'review' && <p className="activity-selection-note">{t('These are the activities you saved. Confirm them, or edit your choice.')}</p>}
-    {mode === 'confirmed' && <p className="activity-confirmed" role="status">{t('Your activities are confirmed and counted in your costs.')}</p>}
+    {mode === 'confirmed' && <p className="activity-confirmed" role="status">{locked ? t('The trip is approved. Activities can no longer be changed.') : <>{t('Your activities are confirmed and counted in your costs.')} {t('You can still edit them until the trip is finally approved.')}</>}</p>}
     {listing && <div className="activity-autoplan">
       <div><strong>{t('Want us to plan your activities day by day?')}</strong><p>{t('We pick the best matches for your group for each day. You can change any of them before saving.')}</p></div>
       <button type="button" className="trip-secondary" disabled={loading || busy || loadFailed} onClick={() => { setNotice(''); setIds(current => suggestDailyPlan(proposal, current, hasActivityPhoto)); setStep(3) }}>{t('Yes, plan my days')}</button>
@@ -164,11 +166,15 @@ export function ActivitiesPanel({ proposal, store = activityApi, onSaved, showEs
     {notice && <p role="status">{t(notice)}</p>}
     {listing && step < 3 ? proposal.cities.map(city => {
       const all = city.activities ?? []
-      const shown = all.filter(activity => (activity.category ?? 'activity') === sectionOrder[step] && (hasActivityPhoto(activity) || ids.includes(activity.id))).sort(byFit)
+      const inStep = all.filter(activity => (activity.category ?? 'activity') === sectionOrder[step])
+      const pictured = inStep.filter(activity => hasActivityPhoto(activity) || ids.includes(activity.id))
+      // Photos first; never an empty category only because no photo was found.
+      const photoOptional = pictured.length === 0
+      const shown = (photoOptional ? inStep : pictured).sort(byFit)
       return <section key={city.order} className="activities-city">
         <h5>{placeName(city.city, language, city.city_ar)}</h5>
         {shown.length === 0 && <p className="activity-empty-step">{t('No suggestions in this category for this city.')}</p>}
-        <div className="activities-grid">{shown.map((activity, index) => <ActivityCard key={activity.id} activity={activity} index={index} city={city} proposal={proposal}
+        <div className="activities-grid">{shown.map((activity, index) => <ActivityCard key={activity.id} activity={activity} index={index} city={city} proposal={proposal} photoOptional={photoOptional}
           selected={ids.includes(activity.id)} disabled={loading || busy || loadFailed}
           onToggle={() => { setNotice(''); setIds(current => current.includes(activity.id) ? current.filter(id => id !== activity.id) : [...current, activity.id]) }} />)}</div>
       </section>
@@ -186,6 +192,9 @@ export function ActivitiesPanel({ proposal, store = activityApi, onSaved, showEs
       {mode === 'review' && <div className="activities-actions">
         <button type="button" className="trip-secondary" onClick={edit}>{t('Edit activities')}</button>
         <button type="button" className="trip-primary" disabled={scheduleConflict} onClick={confirm}>{t('Confirm activities')}</button>
+      </div>}
+      {mode === 'confirmed' && !locked && <div className="activities-actions">
+        <button type="button" className="trip-secondary" onClick={edit}>{t('Edit activities')}</button>
       </div>}
     </div>
     {showEstimate && estimate && <ActivityEstimate estimate={estimate} dirty={dirty} />}

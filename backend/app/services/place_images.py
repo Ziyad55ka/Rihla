@@ -169,6 +169,11 @@ ACTIVITY_TIMEOUT_SECONDS = 9.0
 # Photo searches per pass. Every photo is cached, so later reads fill the rest.
 # Activities with no photo are not shown, so this covers a full city list.
 ACTIVITY_PHOTO_SEARCHES = 36
+# Right after activities are found, photos get longer: the list is shown with
+# only the suggestions that have one, and tours rarely have a Wikipedia photo.
+ACTIVITY_RESEARCH_TIMEOUT_SECONDS = 20.0
+# Tours and experiences first: landmarks usually have a Wikipedia photo anyway.
+CATEGORY_PRIORITY = {"activity": 0, "attraction": 1, "restaurant": 2}
 
 
 # Photos checked against the place's own Wikipedia article. An open photo search
@@ -230,19 +235,34 @@ def sanitize_activity_photos(proposals: list[Proposal]) -> list[Proposal]:
     ]
 
 
+def photo_order(proposals: list[Proposal]) -> list[tuple[str, str]]:
+    """Each place once, taking turns: the first tour, sight and restaurant of
+    every city before the second of any, so a limited pass never leaves one
+    category without photos."""
+    ranked: dict[tuple[str, str], tuple[int, int]] = {}
+    for item in proposals:
+        for stay in item.cities:
+            position: dict[str, int] = {}
+            for activity in stay.activities:
+                if not activity.name.value:
+                    continue
+                category = activity.category or "activity"
+                turn = position.get(category, 0)
+                position[category] = turn + 1
+                key = (activity.name.value, stay.city)
+                rank = (turn, CATEGORY_PRIORITY.get(category, 1))
+                ranked[key] = min(ranked.get(key, rank), rank)
+    return sorted(ranked, key=lambda key: (ranked[key], key))
+
+
 async def _with_activity_images(
-    proposals: list[Proposal], cache: ImageCache, settings: Settings
+    proposals: list[Proposal],
+    cache: ImageCache,
+    settings: Settings,
+    timeout: float = ACTIVITY_TIMEOUT_SECONDS,
 ) -> list[Proposal]:
     """Resolve actual landmarks, with city context and linked Arabic descriptions."""
-    names = sorted(
-        {
-            (activity.name.value, stay.city)
-            for item in proposals
-            for stay in item.cities
-            for activity in stay.activities
-            if activity.name.value
-        }
-    )
+    names = photo_order(proposals)
     if not names:
         return proposals
     gate = asyncio.Semaphore(ACTIVITY_LOOKUPS_AT_ONCE)
@@ -309,7 +329,7 @@ async def _with_activity_images(
             }
 
     tasks = [asyncio.ensure_future(one(name, city)) for name, city in names]
-    _, pending = await asyncio.wait(tasks, timeout=ACTIVITY_TIMEOUT_SECONDS)
+    _, pending = await asyncio.wait(tasks, timeout=timeout)
     for task in pending:
         task.cancel()
     await asyncio.gather(*tasks, return_exceptions=True)
@@ -354,6 +374,59 @@ async def _with_activity_images(
     ]
 
 
+HOTEL_PHOTO_SEARCHES = 6
+
+
+def _named_hotel(stay) -> str | None:
+    """A real hotel's name; never a market average or an empty field."""
+    name = (stay.hotel_name.value or "").strip()
+    if not name or name.casefold().startswith("comparable hotels"):
+        return None
+    return name
+
+
+async def _hotel_images(
+    proposals: list[Proposal], cache: ImageCache, settings: Settings
+) -> dict[tuple[str, str], PlaceImage]:
+    """A photo of each named hotel, cached like activity photos."""
+    from app.services.activity_images import fetch_activity_image
+
+    wanted = sorted(
+        {
+            (name, stay.city)
+            for item in proposals
+            for stay in item.cities
+            if (name := _named_hotel(stay))
+        }
+    )
+    found: dict[tuple[str, str], PlaceImage] = {}
+    searches = 0
+
+    async def one(name: str, city: str) -> None:
+        nonlocal searches
+        key = f"hotel-web-v1|{name}|{city}"
+        known, photo = cache.get(key)
+        if not known:
+            if not settings.serpapi_api_key or searches >= HOTEL_PHOTO_SEARCHES:
+                return
+            searches += 1
+            photo = await fetch_activity_image(
+                name, city, "hotel", settings.serpapi_api_key
+            )
+            cache.put(key, photo)
+        if photo:
+            found[(name, city)] = photo
+
+    try:
+        await asyncio.wait_for(
+            asyncio.gather(*(one(name, city) for name, city in wanted)),
+            READ_TIMEOUT_SECONDS,
+        )
+    except TimeoutError:
+        pass  # Photos are optional; the hotel still shows without one.
+    return found
+
+
 async def with_place_images(
     proposals: list[Proposal], settings: Settings
 ) -> list[Proposal]:
@@ -376,6 +449,24 @@ async def with_place_images(
         found = [None] * len(places)
     images = dict(zip(places, found, strict=True))
     proposals = await _with_activity_images(proposals, cache, settings)
+    hotels = await _hotel_images(proposals, cache, settings)
+    proposals = [
+        item.model_copy(
+            update={
+                "cities": [
+                    stay.model_copy(
+                        update={
+                            "hotel_image": hotels.get(
+                                (stay.hotel_name.value or "", stay.city)
+                            )
+                        }
+                    )
+                    for stay in item.cities
+                ]
+            }
+        )
+        for item in proposals
+    ]
     return [
         item.model_copy(
             update={

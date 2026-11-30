@@ -12,7 +12,7 @@ import { SectionTitle } from './SectionTitle'
  * ActivitiesPanel on the Ziyad branch can be called from here, reading
  * CityStay.activities. Show nothing until there is data. See docs/developer-2-handoff.md.
  */
-export function ActivitiesSection({ proposal, onChanged = () => undefined }: { proposal: Proposal; onChanged?: () => void }) {
+export function ActivitiesSection({ proposal, onChanged = () => undefined, locked = false }: { proposal: Proposal; onChanged?: () => void; locked?: boolean }) {
   const detailId = useDetailId()
   const { t } = useLanguage()
   const [busy, setBusy] = useState(false)
@@ -30,7 +30,7 @@ export function ActivitiesSection({ proposal, onChanged = () => undefined }: { p
   if (hasActivities) return <>
     {notes.includes('guide_search_unavailable') && <p className="trip-feedback" role="status">{t('Showing checked event listings only. Attraction and restaurant research is temporarily unavailable.')}</p>}
     {notes.includes('event_source_unavailable') && <p className="trip-feedback" role="status">{t('The event source could not be reached. These suggestions may not include dated events.')}</p>}
-    <ActivitiesPanel key={`${proposal.id}:${proposal.version}`} proposal={proposal} showEstimate={false} onSaved={onChanged} />
+    <ActivitiesPanel key={`${proposal.id}:${proposal.version}`} proposal={proposal} showEstimate={false} onSaved={onChanged} locked={locked} />
   </>
   return <section aria-labelledby={detailId('details-activities')}>
     <SectionTitle icon={<RouteTitleIcon />} id={detailId('details-activities')} title={t('Activities and places')} />

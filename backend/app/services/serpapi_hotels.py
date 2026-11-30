@@ -24,6 +24,10 @@ logger = logging.getLogger(__name__)
 
 SERPAPI_URL = "https://serpapi.com/search"
 PREFERRED_SELLER = "booking.com"
+# Well-known sellers whose listed price a member can book at. A small reseller
+# can undercut them on Google by 10-15% (Traveluro at 677 a night against
+# Booking.com's 783, Madrid, Dec 2026), so it is used only when none of these is.
+KNOWN_SELLERS = ("expedia", "hotels.com", "agoda", "trip.com", "priceline")
 GOOGLE_HOTELS = "Google Hotels"
 
 
@@ -38,13 +42,32 @@ def _sar(value: Any) -> Decimal | None:
     return rounded if rounded > 0 else None
 
 
-def _night_price(item: dict) -> Decimal | None:
-    rate = item.get("rate_per_night") or {}
-    if not isinstance(rate, dict):
+def _rate(value: Any) -> Decimal | None:
+    if not isinstance(value, dict):
         return None
-    return _sar(rate.get("extracted_after_taxes_fees")) or _sar(
-        rate.get("extracted_lowest")
+    return _sar(value.get("extracted_after_taxes_fees")) or _sar(
+        value.get("extracted_lowest")
     )
+
+
+def _night_price(item: dict, nights: int | None = None) -> Decimal | None:
+    """The stay's own total divided by its nights when Google gives one.
+
+    Google's per-night figure is rounded and is sometimes only the first
+    night, so a 4-night stay at "677 a night" was 2,708 here but 2,707 on
+    the seller's page. The total is what the seller charges for these dates.
+    """
+    if nights and nights > 0:
+        total = _rate(item.get("total_rate"))
+        if total is not None:
+            return _sar(total / nights)
+    return _rate(item.get("rate_per_night"))
+
+
+def _nights(query: HotelQuery | None) -> int | None:
+    if query is None:
+        return None
+    return (query.check_out - query.check_in).days or None
 
 
 def _https(url: Any) -> str | None:
@@ -73,21 +96,24 @@ def _https(url: Any) -> str | None:
 
 
 def pick_property(body: dict, query: HotelQuery | None = None) -> dict | None:
-    """The first hotel (not a rental) with a price; search order is Google's."""
-    for item in body.get("properties") or []:
+    """A hotel (not a rental) with a price for these dates. Among Google's first
+    results, prefer the requested class (3-4 stars by default, not a luxury pick)
+    and a hotel with photos; otherwise Google's order decides."""
+    candidates = []
+    for position, item in enumerate(body.get("properties") or []):
         if not isinstance(item, dict):
             continue
         if item.get("type", "hotel") != "hotel":
             continue
-        if (
-            query
-            and query.strict_stars
-            and item.get("extracted_hotel_class") not in query.stars
-        ):
+        in_class = not query or item.get("extracted_hotel_class") in query.stars
+        if query and query.strict_stars and not in_class:
             continue
-        if _night_price(item) is not None and item.get("name"):
-            return item
-    return None
+        if _night_price(item, _nights(query)) is None or not item.get("name"):
+            continue
+        candidates.append((not in_class, not item.get("images"), position, item))
+        if len(candidates) == 8:
+            break
+    return min(candidates, key=lambda entry: entry[:3])[3] if candidates else None
 
 
 def average_offer(body: dict, query: HotelQuery) -> HotelOffer | None:
@@ -101,7 +127,7 @@ def average_offer(body: dict, query: HotelQuery) -> HotelOffer | None:
         if isinstance(item, dict)
         if item.get("type", "hotel") == "hotel"
         and (not query.strict_stars or item.get("extracted_hotel_class") in query.stars)
-        if (price := _night_price(item)) is not None
+        if (price := _night_price(item, _nights(query))) is not None
     ]
     if len(prices) < 2:
         return None
@@ -118,15 +144,18 @@ def average_offer(body: dict, query: HotelQuery) -> HotelOffer | None:
     )
 
 
-def pick_seller(details: dict) -> tuple[str, Decimal, str] | None:
-    """Booking.com's own price and link when listed, otherwise the cheapest seller."""
+def pick_seller(
+    details: dict, nights: int | None = None, hotel: str | None = None
+) -> tuple[str, Decimal, str] | None:
+    """Booking.com's own price and link when listed, then the cheapest of the
+    hotel's own site and well-known sellers, otherwise the cheapest seller."""
     sellers = []
     for key in ("featured_prices", "prices"):
         for item in details.get(key) or []:
             if not isinstance(item, dict):
                 continue
             url = _https(item.get("link"))
-            price = _night_price(item)
+            price = _night_price(item, nights)
             name = str(item.get("source") or "").strip()
             if url and price is not None and name:
                 sellers.append((name, price, url))
@@ -135,7 +164,14 @@ def pick_seller(details: dict) -> tuple[str, Decimal, str] | None:
     for seller in sellers:
         if PREFERRED_SELLER in seller[0].casefold():
             return seller
-    return min(sellers, key=lambda item: item[1])
+    own = (hotel or "").strip().casefold()
+    known = [
+        seller
+        for seller in sellers
+        if any(name in seller[0].casefold() for name in KNOWN_SELLERS)
+        or (own and seller[0].strip().casefold() == own)
+    ]
+    return min(known or sellers, key=lambda item: item[1])
 
 
 class SerpApiHotels:
@@ -257,7 +293,7 @@ class SerpApiHotels:
 
         name = str(found["name"]).strip()[:150]
         observed_url = _google_source(body or {})
-        price = _night_price(found)
+        price = _night_price(found, _nights(query))
         url = _https(found.get("link"))
         source = GOOGLE_HOTELS
         exact = False
@@ -265,7 +301,7 @@ class SerpApiHotels:
         if self.details and token:
             details = await self._get({**common, "q": place, "property_token": token})
             observed_url = _google_source(details or {}) or observed_url
-            seller = pick_seller(details or {})
+            seller = pick_seller(details or {}, _nights(query), name)
             if seller is not None:
                 source, price, url = seller
                 exact = True

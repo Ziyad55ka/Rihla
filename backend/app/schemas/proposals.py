@@ -289,6 +289,7 @@ ActivityFocus = Literal[
     "adventure_sports",
     "wellness_spa",
     "events_festivals",
+    "sports_stadiums",
 ]
 ACTIVITY_FOCUS_TAGS: tuple[str, ...] = ActivityFocus.__args__  # type: ignore[attr-defined]
 
@@ -315,6 +316,8 @@ class Activity(StrictModel):
     image: PlaceImage | None = None
     # Which of the group's interests this suggestion matches. Empty on older ones.
     fits: list[ActivityFocus] = Field(default_factory=list, max_length=4)
+    # Found because the administrator asked for it in feedback.
+    requested: bool = False
     # Stored with activities by the existing research RPC, so partial-source
     # notices survive reloads without changing the database contract.
     research_notes: list[
@@ -361,6 +364,8 @@ class CityStay(StrictModel):
     # Who gave the hotel and price when it was a live source. Example: "Trip.com".
     hotel_source: str | None = Field(default=None, max_length=50)
     hotel_stars: int | None = Field(default=None, ge=1, le=5)
+    # A photo of the named hotel, found when the proposal is read; not saved.
+    hotel_image: PlaceImage | None = None
     # A photo of this city, or null.
     image: PlaceImage | None = None
 
@@ -401,11 +406,13 @@ class FlexibleAdjustment(StrictModel):
     # General text with no digits or member details.
     # Example: "A standard option is suggested."
     explanation: str = Field(min_length=1, max_length=300)
+    # The same sentence in Arabic, or null on older proposals.
+    explanation_ar: str | None = Field(default=None, max_length=300)
 
-    @field_validator("explanation")
+    @field_validator("explanation", "explanation_ar")
     @classmethod
-    def no_private_detail(cls, value: str) -> str:
-        if PRIVATE_DETAIL.search(value):
+    def no_private_detail(cls, value: str | None) -> str | None:
+        if value and PRIVATE_DETAIL.search(value):
             raise ValueError("Explanations must not mention budgets or members.")
         return value
 
@@ -502,6 +509,9 @@ class Proposal(StrictModel):
     # The group's interests as general tags, so activity search can match them
     # without reading any member's private preferences. Empty on older proposals.
     activity_focus: list[ActivityFocus] = Field(default_factory=list, max_length=5)
+    # Specific places or experiences the administrator asked for in feedback
+    # (for example "Winter Wonderland"), searched first by activity research.
+    activity_requests: list[str] = Field(default_factory=list, max_length=5)
     # US-15. Empty on proposals generated before this field existed.
     compatibility: list[CompatibilityCheck] = Field(default_factory=list)
     # US-15-AC03. Null on proposals generated before this field existed.

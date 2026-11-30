@@ -5,6 +5,8 @@ from pydantic import TypeAdapter, ValidationError
 from app.core.auth import Identity, invalid_token
 from app.services.supabase import supabase_request
 
+APPROVED_MESSAGE = "This trip has been approved and can no longer be changed."
+
 
 async def trip_rpc[T](
     client: httpx.AsyncClient, identity: Identity, name: str, args: dict, model: type[T]
@@ -22,6 +24,17 @@ async def trip_rpc[T](
             code = error.get("code") if isinstance(error, dict) else None
         except ValueError:
             code = None
+        message = error.get("message") if isinstance(error, dict) else None
+        if message == "trip_approved":
+            raise HTTPException(409, APPROVED_MESSAGE)
+        if message == "final_plan_not_found":
+            raise HTTPException(404, "This trip has no final plan yet.")
+        if message == "invalid_new_admin":
+            raise HTTPException(
+                422, "Choose a current member as the new administrator."
+            )
+        if message == "proposal_not_found":
+            raise HTTPException(404, "This proposal has been replaced.")
         if code == "P0001" and name == "rihla_join_trip":
             raise HTTPException(404, "This invitation is invalid, expired or revoked.")
         if response.status_code == 403 or code == "42501":

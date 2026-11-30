@@ -108,6 +108,7 @@ export const focusLabels: Record<ActivityFocus, string> = {
   adventure_sports: 'Adventure',
   wellness_spa: 'Wellness',
   events_festivals: 'Festivals and events',
+  sports_stadiums: 'Stadiums and sports',
 }
 
 export type Mode = 'choose' | 'review' | 'confirmed'

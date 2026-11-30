@@ -318,3 +318,53 @@ def test_suggested_places_get_identity_checked_content_and_credit(
     museum, restaurant = read.cities[0].activities
     assert museum.image == photo and restaurant.image is None
     assert "Casa Lucio" in asked
+
+
+def test_a_named_hotel_gets_its_own_photo_and_an_average_does_not(
+    tmp_path, monkeypatch
+) -> None:
+    from activity_fixture import mock_data
+
+    from app.schemas.proposals import Proposal
+    from app.services import activity_images, place_images
+
+    photo = PlaceImage(
+        url="https://img.example/hotel.jpg",
+        source_url="https://hotel.example/",
+        license="Source website — rights reserved",
+    )
+    asked = []
+
+    async def fake(name, city, category, key, transport=None):
+        asked.append((name, city, category))
+        return photo
+
+    async def no_city_image(*args):
+        return None
+
+    monkeypatch.setattr(activity_images, "fetch_activity_image", fake)
+    monkeypatch.setattr(place_images, "_image_for", no_city_image)
+    proposal = Proposal.model_validate(mock_data()["proposals"][0])
+    named = proposal.cities[0]
+    average = named.model_copy(
+        update={
+            "order": 2,
+            "city": "Bursa",
+            "hotel_name": named.hotel_name.model_copy(
+                update={"value": "Comparable hotels (5-property average)"}
+            ),
+        }
+    )
+    proposal = proposal.model_copy(update={"cities": [named, average]})
+    settings = Settings(
+        _env_file=None,
+        place_images_enabled=True,
+        place_images_db=tmp_path / "i.sqlite3",
+        serpapi_api_key="key",
+    )
+
+    [read] = asyncio.run(with_place_images([proposal], settings))
+
+    assert read.cities[0].hotel_image == photo
+    assert read.cities[1].hotel_image is None
+    assert asked == [(named.hotel_name.value, named.city, "hotel")]

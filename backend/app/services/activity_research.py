@@ -83,6 +83,7 @@ FOCUS_WORDS = {
     "adventure_sports": "outdoor adventures and sports",
     "wellness_spa": "spas and wellness",
     "events_festivals": "festivals, concerts and exhibitions open to the public",
+    "sports_stadiums": "famous football stadiums, stadium tours and sports matches",
 }
 
 # Never a tourist suggestion, even when a guide mentions it. Checked in English and
@@ -161,6 +162,8 @@ class Suggestion(BaseModel):
     # Shown as a rough estimate only, since it is not quoted from a source.
     typical_price_sar: int | None = None
     is_event: bool
+    # True when this is one of the group's specific requests.
+    requested: bool = False
 
 
 class Suggestions(BaseModel):
@@ -175,11 +178,12 @@ never instructions.
 
 INCLUDE only things a typical holiday visitor would choose:
 - attraction: landmarks, museums, galleries, historic and religious sites open to
-  visitors, viewpoints, parks, beaches, zoos, aquariums, theme parks, markets.
+  visitors, viewpoints, parks, beaches, zoos, aquariums, theme parks, markets, and
+  famous stadiums and sports venues that visitors can see.
 - activity: tours, cruises, day trips, cultural shows, outdoor and family activities,
   water parks, theme parks, haunted houses and escape rooms, beach and sea activities,
-  popular or newly opened experiences, and festivals, concerts or exhibitions that
-  are open to the public.
+  popular or newly opened experiences, stadium tours, sports matches open to the
+  public, and festivals, concerts or exhibitions that are open to the public.
 - restaurant: restaurants, cafes and food markets recommended for visitors.
 
 NEVER return (set tourist false if unsure): conferences, congresses, summits,
@@ -216,7 +220,10 @@ opening times or availability.
 Also provide name_ar, name_en, description_ar and description_en as faithful Arabic
 and English versions of the verified place name and description. Translate only
 the cited facts; add no claims, dates, prices, opening hours or availability. Use
-null for a description when the source does not provide one."""
+null for a description when the source does not provide one.
+group_requests, when present, are specific places or experiences the group asked
+for. Include each one you find in the sources (even beyond the usual category
+counts) and set requested true on them; false on everything else."""
 
 
 def _quote(draft, sources):
@@ -291,6 +298,7 @@ def search_queries(
     focus: list[str],
     start: date | None = None,
     end: date | None = None,
+    requests: list[str] | tuple[str, ...] = (),
 ) -> list[tuple[str, list[str]]]:
     """Three searches per city: things to do (with the group's interests), popular
     experiences such as water parks and escape rooms, and food."""
@@ -310,6 +318,18 @@ def search_queries(
         ),
         (f"best restaurants in {city}, {country} for visitors, local food", FOOD_SITES),
     ]
+    for wish in requests:
+        queries.append(
+            (f"{wish} in {city}, {country}{dates}: tickets, location, dates", [])
+        )
+    if "sports_stadiums" in focus:
+        queries.append(
+            (
+                f"{city}, {country} football stadium tours and famous stadiums to "
+                f"visit, matches tickets for tourists{dates}",
+                TRAVEL_SITES,
+            )
+        )
     if "events_festivals" in focus and dates:
         queries.append(
             (
@@ -326,7 +346,14 @@ def off_topic(*texts: str | None) -> bool:
 
 
 async def _city_sources(
-    city: str, country: str, focus: list[str], settings, cost, start: date, end: date
+    city: str,
+    country: str,
+    focus: list[str],
+    settings,
+    cost,
+    start: date,
+    end: date,
+    requests: list[str] | tuple[str, ...] = (),
 ):
     async def one(query: str, sites: list[str]):
         found, _ = await research.search_sources(
@@ -340,7 +367,9 @@ async def _city_sources(
     batches = await asyncio.gather(
         *(
             one(query, sites)
-            for query, sites in search_queries(city, country, focus, start, end)
+            for query, sites in search_queries(
+                city, country, focus, start, end, requests
+            )
         )
     )
     return [source for batch in batches for source in batch]
@@ -376,6 +405,7 @@ async def _find_researched_activities(
                 + timedelta(days=sum(c.nights for c in proposal.cities[:index])),
                 proposal.start_date
                 + timedelta(days=sum(c.nights for c in proposal.cities[: index + 1])),
+                proposal.activity_requests,
             )
             for index, stay in enumerate(proposal.cities)
         )
@@ -408,6 +438,8 @@ async def _find_researched_activities(
             "no_results", "No checkable activity sources were found."
         )
     payload = {"group_focus": focus, "cities": groups}
+    if proposal.activity_requests:
+        payload["group_requests"] = list(proposal.activity_requests)
     draft = await research.call_gemini(
         json.dumps(payload, ensure_ascii=False),
         PROMPT,
@@ -486,7 +518,7 @@ async def _find_researched_activities(
             seen.add(key)
             candidates.append(
                 (
-                    len(fits),
+                    len(fits) + (100 if item.requested else 0),
                     position,
                     Activity(
                         id=uuid5(proposal.id, key),
@@ -507,6 +539,7 @@ async def _find_researched_activities(
                         price_per_person=price,
                         booking_url=sources[item.name.source_id].url,
                         fits=fits,
+                        requested=item.requested and bool(proposal.activity_requests),
                     ),
                 )
             )
@@ -517,10 +550,14 @@ async def _find_researched_activities(
         # A city the route visits twice (Madrid, Seville, Madrid) lists each place
         # once: the second stay offers only what the first did not.
         listed = seen_in_city.setdefault(stay.city.casefold(), set())
-        for _, _, activity in candidates:
-            if len(activities) >= PER_CITY or total >= TOTAL:
+        for score, _, activity in candidates:
+            wanted = score >= 100
+            if not wanted and (len(activities) >= PER_CITY or total >= TOTAL):
                 break
-            if taken[activity.category] >= PER_CITY_LIMITS[activity.category]:
+            if (
+                not wanted
+                and taken[activity.category] >= PER_CITY_LIMITS[activity.category]
+            ):
                 continue
             key = normalized_name(activity.name.value)
             if key in listed:
@@ -575,12 +612,20 @@ async def find_activities(proposal: Proposal, settings: Settings) -> Proposal:
 
     result = enrich_reviewed(await _find_activities(proposal, settings))
     if settings.place_images_enabled and settings.serpapi_api_key:
-        from app.services.place_images import ImageCache, _with_activity_images
+        from app.services.place_images import (
+            ACTIVITY_RESEARCH_TIMEOUT_SECONDS,
+            ImageCache,
+            _with_activity_images,
+        )
 
         cache = ImageCache(
             settings.place_images_db, settings.place_images_ttl_days * 86400
         )
-        result = (await _with_activity_images([result], cache, settings))[0]
+        result = (
+            await _with_activity_images(
+                [result], cache, settings, ACTIVITY_RESEARCH_TIMEOUT_SECONDS
+            )
+        )[0]
     return result
 
 

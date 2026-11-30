@@ -236,12 +236,8 @@ html[dir='rtl'] .details-metro-icon { animation-name:details-travel-rtl; }
 .proposals-list .proposals-card:nth-child(2) { animation-delay:120ms; }
 .proposals-list .proposals-card:nth-child(3) { animation-delay:240ms; }
 /* The working state: a glowing dot and shimmering words. */
-/* The font, on these pages only. */
-.proposal-details, .proposals-panel { font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif; }
-html[dir] :is(.proposal-details,.proposals-panel) :is(h1,h2,h3,p,label,legend,button,input,a,li,span,bdi,figcaption) { font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif; }
-/* Arabic only: Thmanyah Sans first. English keeps the rules above. */
-html[dir='rtl'] :is(.proposal-details,.proposals-panel) { font-family:'Thmanyah Sans','IBM Plex Sans Arabic',Tahoma,Arial,sans-serif; }
-html[dir='rtl'] :is(.proposal-details,.proposals-panel) :is(h1,h2,h3,p,label,legend,button,input,a,li,span,bdi,figcaption) { font-family:'Thmanyah Sans','IBM Plex Sans Arabic',Tahoma,Arial,sans-serif; }
+/* The app font (Onest, with Alexandria for Arabic) on every element here. */
+:is(.proposal-details,.proposals-panel) :is(h1,h2,h3,p,label,legend,button,input,a,li,span,bdi,figcaption) { font-family:var(--rihla-font); }
 html[dir='rtl'] .proposal-details :is(h1,h2,h3), html[dir='rtl'] .proposals-panel :is(h2,h3) { letter-spacing:normal; }
 .proposal-details .details-hero h1 { font-weight:500; }
 .proposal-details h2 { font-weight:500; }
@@ -338,9 +334,72 @@ html[dir='rtl'] .proposal-details :is(h1,h2,h3), html[dir='rtl'] .proposals-pane
 .details-photo-credit a { color:#fff; text-decoration:underline; text-underline-offset:3px; }
 .details-photo-info::before { content:""; position:absolute; inset:-8px; }
 .details-activity-question { font-size:20px; font-weight:500; margin:0 0 8px; }
-.proposal-feedback { display:grid; gap:14px; }
-.proposal-feedback .feedback-toggle { width:100%; min-height:60px; display:flex; align-items:center; justify-content:center; gap:12px; font-size:1.1rem; }
 .proposal-feedback .feedback-form { display:grid; gap:12px; }
 .proposal-feedback label { font-weight:600; }
 .proposal-feedback textarea { width:100%; box-sizing:border-box; border:1px solid var(--rihla-line); border-radius:8px; padding:12px; resize:vertical; font:inherit; }
-.proposal-feedback .feedback-form button { justify-self:start; }
+
+.proposal-details .activity-requested { margin-inline-start: 0.5rem; padding: 0.1rem 0.5rem; border-radius: 999px; background: rgba(46, 125, 115, 0.12); font-size: 0.8em; }
+
+.proposal-feedback { display:grid; gap:16px; padding:22px; border-top:4px solid var(--rihla-teal); }
+.proposal-feedback .feedback-header { display:grid; grid-template-columns:auto 1fr auto; gap:14px; align-items:center; }
+.proposal-feedback .feedback-header h3 { margin:0 0 4px; font-size:1.15rem; }
+.proposal-feedback .feedback-header p { margin:0; }
+.proposal-feedback .feedback-icon, .proposal-details .trip-approval-icon { display:grid; place-items:center; width:48px; height:48px; border-radius:14px; background:color-mix(in srgb, var(--rihla-teal) 12%, transparent); color:var(--rihla-green-deep); }
+.proposal-feedback .feedback-ideas { display:flex; flex-wrap:wrap; gap:8px; }
+.proposal-feedback .feedback-idea { display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border:1px solid var(--rihla-line); border-radius:999px; background:var(--rihla-paper); color:var(--rihla-ink); cursor:pointer; font-size:.9rem; transition:border-color .15s, background .15s; }
+.proposal-feedback .feedback-idea:hover:not(:disabled) { border-color:var(--rihla-teal); background:color-mix(in srgb, var(--rihla-teal) 8%, var(--rihla-paper)); }
+.proposal-feedback textarea { min-height:110px; border-radius:12px; padding:14px; background:var(--rihla-paper); }
+.proposal-feedback textarea:focus { outline:2px solid var(--rihla-teal); outline-offset:1px; }
+.proposal-feedback .feedback-footer { display:flex; align-items:center; gap:10px; }
+.proposal-feedback .feedback-footer small { margin-inline-end:auto; color:var(--rihla-muted); }
+.proposal-feedback .feedback-versions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding-top:12px; border-top:1px solid var(--rihla-line); }
+.proposal-feedback .feedback-version-badge { padding:4px 12px; border-radius:999px; background:var(--rihla-cream); font-weight:600; font-size:.9rem; }
+.proposal-feedback .feedback-versions .trip-text-button { display:inline-flex; align-items:center; gap:6px; }
+@media (max-width:640px) {
+  .proposal-feedback .feedback-header { grid-template-columns:auto 1fr; }
+  .proposal-feedback .feedback-header > .trip-primary { grid-column:1 / -1; }
+  .proposal-feedback .feedback-footer { flex-wrap:wrap; }
+}
+.proposal-details .trip-approval { display:grid; grid-template-columns:auto 1fr auto; gap:16px; align-items:center; padding:22px; border-radius:16px; border:1px solid var(--rihla-line); background:linear-gradient(135deg, color-mix(in srgb, var(--rihla-teal) 7%, var(--rihla-paper)), var(--rihla-paper)); }
+.proposal-details .trip-approval h3 { margin:0 0 4px; font-size:1.15rem; }
+.proposal-details .trip-approval p { margin:0; color:var(--rihla-muted); }
+.proposal-details .trip-approval > .trip-feedback { grid-column:1 / -1; }
+.proposal-details .trip-approval--chosen { border-color:var(--rihla-teal); }
+.proposal-details .trip-approval--chosen .trip-approval-icon { background:var(--rihla-teal); color:#fff; }
+.proposal-details .trip-approval--done { grid-template-columns:auto 1fr; }
+.proposal-details .trip-approval-dialog { width:min(440px, calc(100vw - 32px)); border:none; border-radius:20px; padding:28px; text-align:center; box-shadow:0 24px 60px rgba(30,52,66,.25); background:var(--rihla-paper); color:var(--rihla-ink); }
+.proposal-details .trip-approval-dialog::backdrop { background:rgba(30,52,66,.45); backdrop-filter:blur(3px); }
+.proposal-details .trip-approval-dialog .trip-approval-icon { margin:0 auto 12px; width:60px; height:60px; border-radius:50%; }
+.proposal-details .trip-approval-icon--warn { background:color-mix(in srgb, var(--rihla-sand) 20%, transparent); color:#9a6224; }
+.proposal-details .trip-approval-dialog h3 { margin:0 0 8px; font-size:1.3rem; }
+.proposal-details .trip-approval-dialog ul { text-align:start; margin:14px 0; padding-inline-start:20px; color:var(--rihla-muted); display:grid; gap:6px; }
+.proposal-details .trip-approval-actions { display:flex; gap:10px; justify-content:center; margin-top:18px; }
+.proposal-details .trip-approval-actions button { flex:1; }
+@media (max-width:640px) {
+  .proposal-details .trip-approval { grid-template-columns:auto 1fr; }
+  .proposal-details .trip-approval > .trip-primary { grid-column:1 / -1; }
+}
+
+.proposal-details .trip-approval-missing { margin:8px 0 0; padding-inline-start:20px; text-align:start; }
+.proposal-details .trip-approval--done > .trip-secondary { grid-column:1 / -1; justify-self:start; }
+.proposal-details.final-plan { display:grid; gap:24px; }
+.proposal-details .final-plan-hero { display:grid; gap:8px; padding:28px; border-top:4px solid var(--rihla-teal); }
+.proposal-details .final-plan-hero h1 { margin:0; font-size:clamp(1.6rem, 4vw, 2.2rem); }
+.proposal-details .final-plan-hero p { margin:0; }
+.proposal-details .final-plan-badge { display:inline-flex; align-items:center; gap:6px; justify-self:start; padding:4px 12px; border-radius:999px; background:var(--rihla-teal); color:#fff; font-weight:600; font-size:.9rem; }
+.proposal-details .final-plan-members { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0 0; padding:0; list-style:none; color:var(--rihla-muted); }
+.proposal-details .final-plan-members li { padding:4px 10px; border-radius:999px; background:var(--rihla-cream); color:var(--rihla-ink); }
+.proposal-details .final-plan-section { display:grid; gap:12px; }
+.proposal-details .final-plan-flight h3 { margin:0 0 10px; }
+.proposal-details .final-plan-flight ul { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
+.proposal-details .final-plan-flight li { display:flex; flex-wrap:wrap; gap:6px 14px; padding:10px 12px; border-radius:10px; background:var(--rihla-cream); }
+.proposal-details .final-plan-price { margin:10px 0 0; }
+.proposal-details .final-plan-stays { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin:0; padding:0; list-style:none; }
+.proposal-details .final-plan-stays h3 { margin:0 0 4px; }
+.proposal-details .final-plan-stays p { margin:4px 0; }
+
+.proposal-details .trip-approval-status { grid-column:1 / -1; display:inline-flex; align-items:center; gap:6px; justify-self:start; margin:0; padding:4px 12px; border-radius:999px; font-size:.85rem; font-weight:600; background:color-mix(in srgb, var(--rihla-teal) 12%, transparent); color:var(--rihla-green-deep) !important; }
+.proposal-details .trip-approval-status--missing { background:#fdf0e3; color:#8a5420 !important; }
+.proposal-details .details-hotel-photo { margin:-4px 0 10px; border-radius:12px; overflow:hidden; aspect-ratio:16 / 9; }
+.proposal-details .details-hotel-photo img { width:100%; height:100%; object-fit:cover; }
+.proposal-details .final-plan-stays figure { margin:0 0 10px; border-radius:12px; overflow:hidden; aspect-ratio:16 / 9; }

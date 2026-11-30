@@ -45,10 +45,11 @@ from app.services.proposal_generation import (
     revise_proposal,
 )
 from app.services.proposal_store import SupabaseProposalStore
+from app.services.regeneration_limits import RegenerationLimits
 from app.services.source_policy import apply_source_policy
 from app.services.supabase import SupabaseHTTP
 from app.services.trip_research import ResearchError
-from app.services.trips import trip_rpc
+from app.services.trips import APPROVED_MESSAGE, trip_rpc
 
 router = APIRouter(prefix="/api/trips", tags=["proposals"])
 
@@ -75,6 +76,10 @@ INPUT_FAILURES = {
     "not_ready": (409, "Generation is waiting for all members to be ready."),
     "not_configured": (503, "Proposal generation is not set up on the backend."),
     "proposal_not_found": (404, "This proposal has been replaced."),
+    "trip_approved": (
+        409,
+        "This trip has been approved and can no longer be changed.",
+    ),
 }
 
 
@@ -113,6 +118,18 @@ class StoredProposals(BaseModel):
     # US-13: the caller's own cost breakdown for each proposal. Worked out on
     # reading and never saved. Empty when there are no proposals.
     costs: list[ProposalCosts] = []
+    # Final approval by the administrator; after it nothing can be changed.
+    approved_proposal_id: UUID | None = None
+    approved_at: datetime | None = None
+
+
+class TripApproval(BaseModel):
+    approved_proposal_id: UUID | None = None
+    approved_at: datetime | None = None
+
+
+class ApproveRequest(BaseModel):
+    proposal_id: UUID
 
 
 class GeneratedProposals(StoredProposals):
@@ -153,7 +170,10 @@ class FlightCheckResponse(FlightFacts):
     updated: bool
     # Set means url, if any, is a Google Flights search.
     fallback: (
-        Literal["not_available", "limit", "demo", "check_failed", "no_link"] | None
+        Literal[
+            "not_available", "limit", "demo", "check_failed", "no_link", "past_dates"
+        ]
+        | None
     )
     alternative: AlternativeResponse | None
     # Google Flights with both chosen flights selected for the group, or null when a
@@ -297,8 +317,21 @@ async def _read(trip_id: UUID, identity, client, settings) -> StoredProposals:
             # Before the US-12 migration is applied, retain the explicit
             # "activities not included" state rather than inventing a zero.
             pass
+    approval = TripApproval()
+    try:
+        approval = await trip_rpc(
+            client,
+            identity,
+            "rihla_get_trip_approval",
+            {"p_trip_id": str(trip_id)},
+            TripApproval,
+        )
+    except HTTPException:
+        pass  # Before the approval migration: nothing is approved.
     return stored.model_copy(
         update={
+            "approved_proposal_id": approval.approved_proposal_id,
+            "approved_at": approval.approved_at,
             "proposals": proposals,
             "needs_regeneration": stored.needs_regeneration
             or any(
@@ -381,6 +414,122 @@ async def read_proposals(
     trip_id: UUID, request: Request, identity: CurrentIdentity, client: SupabaseHTTP
 ):
     return await _read(trip_id, identity, client, request.app.state.settings)
+
+
+async def _ensure_not_approved(trip_id: UUID, identity, client) -> None:
+    """Refuse before any paid research; the database enforces it again on save."""
+    try:
+        approval = await trip_rpc(
+            client,
+            identity,
+            "rihla_get_trip_approval",
+            {"p_trip_id": str(trip_id)},
+            TripApproval,
+        )
+    except HTTPException:
+        return  # Before the approval migration, or unreadable: the database decides.
+    if approval.approved_at is not None:
+        raise HTTPException(409, APPROVED_MESSAGE)
+
+
+FINAL_MISSING = {
+    "dates_passed": "The trip dates have passed. Members update their dates first.",
+    "flight_dates": "Flights are not confirmed for these dates. Check them again.",
+    "flights": "Some flights have no confirmed price.",
+    "member_flights": "Some members have no flight from their departure city.",
+    "accommodation": "A city has no hotel or price yet.",
+    "activities": "Activities have not been suggested for this proposal yet.",
+    "compatibility": "The group compatibility check is missing. Generate again.",
+}
+
+
+class FinalPlan(BaseModel):
+    trip_id: UUID
+    proposal_id: UUID
+    finalized_at: datetime
+    proposal: Proposal
+    members: list[dict]
+    costs: ProposalCosts | None = None
+    activity_ids: list[UUID] = []
+
+
+@router.post("/{trip_id}/approval", response_model=TripApproval)
+async def approve_trip(
+    trip_id: UUID,
+    body: ApproveRequest,
+    request: Request,
+    identity: CurrentIdentity,
+):
+    """US-23: the administrator finalizes one proposal. The backend checks it is
+    complete and builds the frozen snapshot; the database re-checks the role, the
+    latest version and the current members, and saves both in one transaction."""
+    settings = request.app.state.settings
+    from app.services.final_plan import IncompletePlan, build_snapshot, finalize
+
+    try:
+        snapshot = await build_snapshot(
+            trip_id, body.proposal_id, identity.account.id, settings
+        )
+        return await finalize(
+            trip_id, body.proposal_id, identity.account.id, snapshot, settings
+        )
+    except IncompletePlan as missing:
+        raise HTTPException(
+            422,
+            {
+                "message": "This proposal is not complete enough to finalize.",
+                "missing": missing.missing,
+                "details": [FINAL_MISSING[code] for code in missing.missing],
+            },
+        ) from missing
+    except GenerationInputsError as exc:
+        if exc.code == "stale":
+            raise HTTPException(
+                409,
+                "The group changed after this proposal was generated. "
+                "Generate the proposals again before finalizing.",
+            ) from exc
+        status, message = INPUT_FAILURES.get(
+            exc.code, (503, "The final plan could not be saved. Try again later.")
+        )
+        raise HTTPException(status, message) from exc
+
+
+class FinalCheck(BaseModel):
+    missing: list[str]
+    details: list[str]
+
+
+@router.get("/{trip_id}/proposals/{proposal_id}/final-check", response_model=FinalCheck)
+async def check_final_plan(
+    trip_id: UUID, proposal_id: UUID, request: Request, identity: CurrentIdentity
+):
+    """US-23: what this proposal still needs before it can be finalized, so the
+    administrator sees it once instead of after every attempt."""
+    from app.services import final_plan
+
+    try:
+        missing = await final_plan.check(
+            trip_id, proposal_id, identity.account.id, request.app.state.settings
+        )
+    except GenerationInputsError as exc:
+        status, message = INPUT_FAILURES.get(
+            exc.code, (503, "The final plan check is unavailable. Try again later.")
+        )
+        raise HTTPException(status, message) from exc
+    return FinalCheck(
+        missing=missing, details=[FINAL_MISSING[code] for code in missing]
+    )
+
+
+@router.get("/{trip_id}/final-plan", response_model=FinalPlan)
+async def read_final_plan(
+    trip_id: UUID, identity: CurrentIdentity, client: SupabaseHTTP
+):
+    """US-24: the frozen plan, with only the caller's own flights and costs."""
+    return await trip_rpc(
+        client, identity, "rihla_get_final_plan", {"p_trip_id": str(trip_id)}, FinalPlan
+    )
 
 
 async def _flight_context(
@@ -517,8 +666,10 @@ async def revise_trip_proposal(
     body: RevisionRequest,
     request: Request,
     identity: CurrentIdentity,
+    client: SupabaseHTTP,
 ):
     settings = request.app.state.settings
+    await _ensure_not_approved(trip_id, identity, client)
     args = {
         "p_trip_id": str(trip_id),
         "p_proposal_id": str(proposal_id),
@@ -576,6 +727,7 @@ async def generate_trip_proposals(
     body: GenerateRequest | None = None,
 ):
     settings = request.app.state.settings
+    await _ensure_not_approved(trip_id, identity, client)
     args = {"p_trip_id": str(trip_id)}
     # Rejects anyone but the administrator, before the secret key or any quota is used.
     begun = await trip_rpc(
@@ -584,7 +736,18 @@ async def generate_trip_proposals(
     if not begun.started:
         raise HTTPException(409, "Proposals are already being generated for this trip.")
     progress = ProgressReporter(str(trip_id))
+    regenerate = bool(body and body.regenerate)
+    limits = RegenerationLimits(
+        settings.regeneration_limit_db, settings.regenerations_per_day
+    )
     try:
+        # Checked after the administrator check, before any search is paid for.
+        if regenerate:
+            try:
+                limits.check(trip_id)
+            except HTTPException:
+                progress.stage("failed")
+                raise
         conflicts = await trip_rpc(
             client, identity, "rihla_get_group_conflicts", args, GroupConflicts
         )
@@ -605,9 +768,11 @@ async def generate_trip_proposals(
             settings,
             store=SupabaseProposalStore(client, identity, settings, begun.version),
             version=begun.version,
-            regenerate=body.regenerate if body else False,
+            regenerate=regenerate,
             progress=progress,
         )
+        if regenerate and not result.reused and not result.demo:
+            limits.record(trip_id)
         progress.stage("done")
     except GenerationNeedsChanges as needs:
         progress.stage("failed")

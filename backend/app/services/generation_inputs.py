@@ -51,6 +51,10 @@ async def _secret_rpc(
         raise GenerationInputsError("unavailable") from error
     if response.status_code != 200:
         body = response.text
+        if "proposal_stale" in body:
+            raise GenerationInputsError("stale")
+        if "trip_approved" in body:
+            raise GenerationInputsError("trip_approved")
         if "revision_stale" in body:
             raise GenerationInputsError("revision_stale")
         if "generation_not_ready" in body:
@@ -69,6 +73,8 @@ class TripEmail(BaseModel):
     email: str
     trip_id: UUID
     proposal_id: UUID | None
+    # ready, revised or final; older databases send none.
+    kind: str | None = None
 
 
 async def claim_trip_email(settings: Settings) -> TripEmail | None:

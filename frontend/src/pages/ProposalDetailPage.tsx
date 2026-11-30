@@ -8,6 +8,7 @@ import { BackIcon } from '../components/proposal-details/icons'
 import { ProposalHeader } from '../components/proposal-details/ProposalHeader'
 import { SmartSummary } from '../components/proposal-details/SmartSummary'
 import { ProposalFeedback } from '../components/proposal-details/ProposalFeedback'
+import { TripApproval } from '../components/proposal-details/TripApproval'
 import { FlightPriceReview } from '../components/FlightPriceReview'
 import { TransfersSection } from '../components/proposal-details/TransfersSection'
 import { openingMessages } from '../lib/aiStatus'
@@ -19,7 +20,6 @@ import type { StoredProposals } from '../types/proposal'
 import '../planning.css'
 import '../proposals.css'
 import '../proposal-details.css'
-import '../proposal-fonts'
 
 export function ProposalDetailView({ stored, proposalId, isAdmin, onBack, onChanged = () => undefined }: { stored: StoredProposals; proposalId: string; isAdmin: boolean; onBack: () => void; onChanged?: () => void }) {
   const { t, language } = useLanguage()
@@ -30,6 +30,7 @@ export function ProposalDetailView({ stored, proposalId, isAdmin, onBack, onChan
   if (!proposal) return <section className="proposal-details">{back}
     <div className="trip-state-panel"><h3 role="status">{t('This proposal has been replaced.')}</h3><button type="button" className="trip-secondary" onClick={onBack}>{t('Back to the trip')}</button></div>
   </section>
+  const approved = Boolean(stored.approved_at)
   const limits = { freshHours: stored.price_fresh_hours ?? 3, staleHours: stored.price_stale_hours ?? 24, fallback: stored.generated_at }
   return <article className="proposal-details" ref={root}>
     {back}
@@ -40,9 +41,10 @@ export function ProposalDetailView({ stored, proposalId, isAdmin, onBack, onChan
     <FlightsSection key={proposal.revision} proposal={proposal} isAdmin={isAdmin} limits={limits} cooldownMinutes={stored.refresh_cooldown_minutes ?? 2} onChanged={onChanged} />
     <CityStaysSection proposal={proposal} limits={limits} />
     <TransfersSection proposal={proposal} />
-    <ActivitiesSection key={`${proposal.id}:${proposal.revision ?? 1}`} proposal={proposal} onChanged={onChanged} />
+    <ActivitiesSection key={`${proposal.id}:${proposal.revision ?? 1}`} proposal={proposal} onChanged={onChanged} locked={approved} />
     <CostsAndCompatibility proposal={proposal} costs={stored.costs?.find((item) => item.proposal_id === proposal.id)} stale={stored.needs_regeneration} />
-    <ProposalFeedback key={proposal.id} proposal={proposal} isAdmin={isAdmin} stale={stored.needs_regeneration || stored.generating} onChanged={onChanged} />
+    {!approved && <ProposalFeedback key={proposal.id} proposal={proposal} isAdmin={isAdmin} stale={stored.needs_regeneration || stored.generating} onChanged={onChanged} />}
+    <TripApproval stored={stored} proposal={proposal} isAdmin={isAdmin} onChanged={onChanged} />
   </article>
 }
 

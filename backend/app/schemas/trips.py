@@ -53,3 +53,17 @@ class InvitationCreated(BaseModel):
     token: str = Field(pattern=r"^[0-9a-f]{64}$")
     code: str = Field(pattern=r"^[0-9]{6}$")
     expires_at: datetime
+
+
+class LeaveTrip(BaseModel):
+    """US-21/22. new_admin_id is used only when the administrator leaves; empty picks
+    the member who joined first."""
+
+    model_config = ConfigDict(extra="forbid")
+    new_admin_id: UUID | None = None
+
+
+class LeaveResult(BaseModel):
+    left: bool
+    archived: bool
+    new_admin_id: UUID | None = None

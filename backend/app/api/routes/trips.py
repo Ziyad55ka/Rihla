@@ -12,6 +12,8 @@ from app.schemas.trips import (
     InvitationStatus,
     JoinResult,
     JoinTrip,
+    LeaveResult,
+    LeaveTrip,
     TripDetail,
     TripSummary,
 )
@@ -193,4 +195,25 @@ async def revoke_invitation(
         "rihla_revoke_invitation",
         {"p_trip_id": str(trip_id)},
         InvitationStatus,
+    )
+
+
+@router.post("/{trip_id}/leave", response_model=LeaveResult)
+async def leave_trip(
+    trip_id: UUID,
+    identity: CurrentIdentity,
+    client: SupabaseHTTP,
+    body: LeaveTrip | None = None,
+):
+    """US-21 and US-22 in one call: leave, and hand over the administrator role."""
+    new_admin = body.new_admin_id if body else None
+    return await trip_rpc(
+        client,
+        identity,
+        "rihla_leave_trip",
+        {
+            "p_trip_id": str(trip_id),
+            "p_new_admin": str(new_admin) if new_admin else None,
+        },
+        LeaveResult,
     )

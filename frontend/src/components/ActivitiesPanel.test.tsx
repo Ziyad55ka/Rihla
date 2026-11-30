@@ -40,6 +40,13 @@ describe('activity cards', () => {
     expect(html).toContain('Museum visit')
     expect(html).toContain('Image not available')
   })
+  it('still lists a city category when none of its suggestions has a photo', () => {
+    const fixture = structuredClone(proposal)
+    for (const city of fixture.cities) for (const activity of city.activities ?? []) Object.assign(activity, { image_url: null, image: null })
+    const html = render(fixture)
+    expect(html).toContain('Museum visit')
+    expect(html).toContain('activity-card-art')
+  })
   it('shows a free photo with its credit when one was found', () => {
     const fixture = structuredClone(proposal)
     fixture.cities[0].activities![0].image = { url: 'https://upload.wikimedia.org/a.jpg', source_url: 'https://commons.wikimedia.org/wiki/File:A.jpg', artist: 'A. Photographer', license: 'CC BY-SA 4.0' }

@@ -1,0 +1,43 @@
+# Render Blueprint for the Rihla API. Secrets use sync: false, so Render asks
+# for their values in the dashboard and they are never stored in Git.
+services:
+  - type: web
+    name: rihla-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install uv && uv sync --locked --no-dev
+    startCommand: uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.14
+      - key: APP_ENV
+        value: production
+      # JSON array, e.g. ["https://rihla.vercel.app"]
+      - key: CORS_ORIGINS
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: PROPOSALS_HASH_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
+        sync: false
+      - key: OPENROUTER_PROVIDER
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: IGNAV_API_KEY
+        sync: false
+      - key: SERPAPI_API_KEY
+        sync: false
