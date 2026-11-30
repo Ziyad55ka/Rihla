@@ -10,7 +10,7 @@ import { initialAuthLinkError, supabase } from '../lib/supabase'
 const RESEND_SECONDS = 60
 
 /** A1: ask for a reset link. The answer never says whether the email has an account. */
-export function ForgotPasswordForm({ intro }: { intro?: string }) {
+export function ForgotPasswordForm({ intro, heading = 'Forgot your password?' }: { intro?: string; heading?: string }) {
   const { t, locale } = useLanguage()
   const [email, setEmail] = useState(readResetEmail)
   const [busy, setBusy] = useState(false)
@@ -35,7 +35,7 @@ export function ForgotPasswordForm({ intro }: { intro?: string }) {
   return <div className="auth-form-view">
     <div className="auth-form-heading">
       <p className="auth-eyebrow">{t('RESET YOUR PASSWORD')}</p>
-      <h2 id="account-title">{t('Forgot your password?')}</h2>
+      <h2 id="account-title">{t(heading)}</h2>
       <p>{t(intro ?? 'Enter your email and we’ll send you a link to choose a new password.')}</p>
     </div>
     <form className="auth-form" onSubmit={(event) => void send(event)} aria-labelledby="account-title" aria-busy={busy}>
@@ -62,7 +62,7 @@ export function ResetPasswordForm() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   if (initialAuthLinkError || !session) {
-    return <ForgotPasswordForm intro="This reset link has expired or was already used. Send yourself a new one below." />
+    return <ForgotPasswordForm heading="This link no longer works" intro="This reset link has expired or was already used. Send yourself a new one below." />
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

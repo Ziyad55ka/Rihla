@@ -806,6 +806,7 @@ export const arabic: Record<string, string> = {
   "Your activities are confirmed and counted in your costs.": "تم تأكيد أنشطتك، وهي محسوبة في تكاليفك.",
   "Edit activities": "تعديل الأنشطة",
   "Confirm activities": "تأكيد الأنشطة",
+  "This link no longer works": "هذا الرابط لم يعد يعمل",
   "Taken from a live search or a booking site at the last check.": "مأخوذ من بحث مباشر أو موقع حجز وقت آخر تحقق.",
   "Worked out from similar prices. Check it on the booking site.": "محسوب من أسعار مشابهة. تأكد منه في موقع الحجز.",
   "A rough guide only. No source confirmed it.": "تقدير تقريبي فقط، ما أكده أي مصدر.",

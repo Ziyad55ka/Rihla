@@ -49,6 +49,7 @@ describe('A1 forgot password', () => {
   it('shows the email form, and on a dead link offers a new one instead of the password form', () => {
     expect(render(<ForgotPasswordForm />)).toContain('Send reset link')
     const expired = render(<ResetPasswordForm />)
+    expect(expired).toContain('This link no longer works')
     expect(expired).toContain('expired or was already used')
     expect(expired).toContain('Send reset link')
     expect(expired).not.toContain('Save new password')
