@@ -189,7 +189,7 @@ html[dir=rtl] .proposals-heading h2 { letter-spacing:normal; }
   .m-proposal-card-link:active { background:#0000000d; }
   .m-has-photo > .details-photo { position:absolute; inset:0; z-index:-1; border-radius:0; background:var(--rihla-slate); }
   .m-has-photo > .details-photo img { width:100%; height:100%; aspect-ratio:auto; }
-  .m-has-photo:has(> .details-photo)::after { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(180deg, #1e344210 0%, #1e3442b3 100%); }
+  .m-has-photo:has(> .details-photo)::after { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(180deg, transparent 40%, #1e344299 100%); }
   .m-has-photo > .details-photo .details-photo-info { inset-block-start:8px; inset-inline-end:8px; width:32px; height:32px; }
   .m-has-photo:has(> .details-photo) .m-proposal-card-link { padding-top:96px; }
   .m-proposal-card-place { font-size:20px; }
@@ -199,4 +199,11 @@ html[dir=rtl] .proposals-heading h2 { letter-spacing:normal; }
   .generation-length { padding:14px; }
   .generation-length label { font-size:15px; font-weight:500; flex-basis:100%; }
   .m-length-hint { display:block; flex-basis:100%; margin-top:-6px; color:var(--rihla-muted); font-size:13px; }
+}
+
+/* Phones: show the city photo clearly; only a light fade behind the text. */
+@media (max-width:767.98px) {
+  .m-has-photo > .details-photo--hero::after { display:none; }
+  .m-has-photo > .details-photo--hero { background:transparent; }
+  .m-has-photo :is(.m-proposal-card-option, .m-proposal-card-place, .m-proposal-card-sub, h3, span, .m-proposal-hero-place, .m-proposal-hero-summary) { text-shadow:0 1px 3px #0000008c; }
 }

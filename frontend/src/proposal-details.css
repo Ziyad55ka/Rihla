@@ -501,7 +501,7 @@ html[dir='rtl'] .proposal-details .details-progress-bar > span { animation-name:
   .proposal-details .m-proposal-hero-tiles > div { background:#ffffff2e; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
   .proposal-details .m-has-photo > .details-photo { position:absolute; inset:0; z-index:-1; border-radius:0; }
   .proposal-details .m-has-photo > .details-photo img { width:100%; height:100%; aspect-ratio:auto; }
-  .proposal-details .m-has-photo:has(> .details-photo)::after { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(180deg, #1e344220 0%, #1e3442d9 75%); }
+  .proposal-details .m-has-photo:has(> .details-photo)::after { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(180deg, transparent 40%, #1e344299 100%); }
   .proposal-details .details-notice { display:none; }
   .proposal-details .details-smart { font-size:14px; }
   .proposal-details .details-smart ul { font-size:14px; }
@@ -513,4 +513,9 @@ html[dir='rtl'] .proposal-details .details-progress-bar > span { animation-name:
   .proposal-details .activity-card h6 { font-size:17px; margin-bottom:10px; }
   .proposal-details .activity-card .activity-fits { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
   .proposal-details .activities-panel h4 { font-size:19px; }
+}
+@media (max-width:767.98px) {
+  .proposal-details .m-has-photo > .details-photo--hero::after { display:none; }
+  .proposal-details .m-has-photo > .details-photo--hero { background:transparent; }
+  .proposal-details .m-has-photo :is(.m-proposal-hero-place, .m-proposal-hero-summary) { text-shadow:0 1px 3px #0000008c; }
 }
