@@ -7,14 +7,14 @@ import type { Proposal, StoredProposals } from '../types/proposal'
 import { MobileTopBar } from './mobile/MobileTopBar'
 import { StickyActions } from './mobile/StickyActions'
 import { CityStaysSection } from './proposal-details/CityStaysSection'
-import { CompatibilitySection } from './proposal-details/CompatibilitySection'
 import { CostsSection } from './proposal-details/CostsSection'
 import { DetailScope } from './proposal-details/detailScope'
 import { FlightsSection } from './proposal-details/FlightsSection'
 import { nightsLabel } from './proposal-details/nights'
 import { visibleTradeOffs } from './proposal-details/tradeOffs'
+import { PlacePhoto } from './proposal-details/PlacePhoto'
 
-type Facet = 'overview' | 'flights' | 'stays' | 'costs' | 'fit'
+type Facet = 'overview' | 'flights' | 'stays' | 'costs'
 
 /**
  * Phones: one section at a time (chips), the proposals as a swipeable carousel with the next card
@@ -48,7 +48,7 @@ export function MobileComparison({ dialog, proposals, stored, isAdmin, onChanged
   }
   const facets: { value: Facet; label: string }[] = [
     { value: 'overview', label: t('Overview') }, { value: 'flights', label: t('Flights') }, { value: 'stays', label: t('Stays') },
-    { value: 'costs', label: t('Costs') }, { value: 'fit', label: t('Group fit') },
+    { value: 'costs', label: t('Costs') },
   ]
   const current = proposals[visible]
   const money = (amount: string | null | undefined) => amount != null ? Number(amount).toLocaleString(locale, { style: 'currency', currency: 'SAR', maximumFractionDigits: 0 }) : '—'
@@ -68,14 +68,14 @@ export function MobileComparison({ dialog, proposals, stored, isAdmin, onChanged
         const tradeOff = stored.needs_regeneration ? null : visibleTradeOffs(proposal)[0]
         const rows: [string, string | null][] = [
           [t('Per person'), stored.needs_regeneration ? '—' : money(total?.amount_sar)],
-          [t('Group fit'), proposal.fit && !stored.needs_regeneration ? (proposal.fit.group_percent / 100).toLocaleString(locale, { style: 'percent' }) : '—'],
           [t('Flights'), flight ? [flight.legs[0]?.stops === 0 ? t('Direct') : flight.airline.value, durationLabel(flight.duration.value, language, locale)].filter(Boolean).join(' · ') || '—' : '—'],
           [t('Stay'), [stay?.hotel_stars ? `${stay.hotel_stars.toLocaleString(locale)}★` : null, stay?.area ?? stay?.hotel_name.value].filter(Boolean).join(' · ') || '—'],
           [t('Nights'), nightsLabel(nights, language, t, locale)],
         ]
         return <DetailScope.Provider key={proposal.id} value={proposal.id}>
           <article className={`m-compare-card m-compare-card--${proposal.option_number}`} aria-label={t('Option {number}', { number: proposal.option_number.toLocaleString(locale) })} aria-current={index === visible ? 'true' : undefined}>
-            <header className="m-compare-card-head">
+            <header className={`m-compare-card-head${proposal.image ? ' m-has-photo' : ''}`}>
+              <PlacePhoto image={proposal.image} place={placeName(proposal.destination, language, proposal.destination_ar)} variant="hero" />
               <span>{t('Option {number}', { number: proposal.option_number.toLocaleString(locale) })}</span>
               <h3><bdi>{placeName(proposal.destination, language, proposal.destination_ar)}</bdi></h3>
             </header>
@@ -87,7 +87,6 @@ export function MobileComparison({ dialog, proposals, stored, isAdmin, onChanged
               {facet === 'flights' && <FlightsSection proposal={proposal} isAdmin={isAdmin} limits={limits} cooldownMinutes={stored.refresh_cooldown_minutes ?? 2} onChanged={onChanged} />}
               {facet === 'stays' && <CityStaysSection proposal={proposal} limits={limits} />}
               {facet === 'costs' && <CostsSection costs={costs} />}
-              {facet === 'fit' && (stored.needs_regeneration ? <p className="proposals-review">{t('Regenerate to recheck budget and preferences')}</p> : <CompatibilitySection proposal={proposal} />)}
             </div>
           </article>
         </DetailScope.Provider>

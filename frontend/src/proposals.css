@@ -178,3 +178,25 @@ html[dir=rtl] .proposals-heading h2 { letter-spacing:normal; }
   .m-compare-bar > .m-compare-count { flex:0 0 auto; color:var(--rihla-muted); font-size:15px; }
   .m-compare-bar > .m-btn { flex:0 1 auto; min-width:0; }
 }
+
+/* ---------- Phones: photo headers, calmer type, a short trip-length question ---------- */
+@media (max-width:767.98px) {
+  .trip-workspace .proposals-heading h2 { font-size:19px; }
+  .proposals-heading-copy > p { font-size:14px; }
+  .m-proposals-hint, .proposals-review, .proposals-conflicts, .proposals-note { font-size:13px; }
+  .m-proposal-card-head { position:relative; isolation:isolate; display:block; padding:0; overflow:hidden; }
+  .m-proposal-card-link { display:grid; gap:4px; padding:44px 16px 16px; color:#fff; text-decoration:none; }
+  .m-proposal-card-link:active { background:#0000000d; }
+  .m-has-photo > .details-photo { position:absolute; inset:0; z-index:-1; border-radius:0; background:var(--rihla-slate); }
+  .m-has-photo > .details-photo img { width:100%; height:100%; aspect-ratio:auto; }
+  .m-has-photo:has(> .details-photo)::after { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(180deg, #1e344210 0%, #1e3442b3 100%); }
+  .m-has-photo > .details-photo .details-photo-info { inset-block-start:8px; inset-inline-end:8px; width:32px; height:32px; }
+  .m-has-photo:has(> .details-photo) .m-proposal-card-link { padding-top:96px; }
+  .m-proposal-card-place { font-size:20px; }
+  .m-proposal-card-sub { font-size:12px; }
+  .m-proposal-card-figures strong { font-size:19px; }
+  .m-proposal-card-figures span { font-size:12px; }
+  .generation-length { padding:14px; }
+  .generation-length label { font-size:15px; font-weight:500; flex-basis:100%; }
+  .m-length-hint { display:block; flex-basis:100%; margin-top:-6px; color:var(--rihla-muted); font-size:13px; }
+}

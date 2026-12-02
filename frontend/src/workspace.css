@@ -216,3 +216,18 @@
   .trip-account-page .account-form input { font-size:16px; min-height:48px; border-radius:12px; }
   .trip-account-page .account-form label { font-size:15px; }
 }
+
+/* ---------- Phones: smaller headings and body text ---------- */
+@media (max-width:767.98px) {
+  .trip-workspace { font-size:14px; }
+  .trip-workspace h1 { font-size:24px; }
+  .trip-workspace h2 { font-size:18px; }
+  .m-page-title { font-size:26px !important; }
+  .m-page-lead { font-size:14px; margin-bottom:16px; }
+  .trip-intro-copy, .trip-field-note, .trip-feedback { font-size:14px; }
+  .m-trip-card-title { font-size:17px; }
+  .m-trip-card-meta { font-size:13px; }
+  .trip-workspace .trip-form-page h1 { font-size:24px; }
+  .trip-state-panel h3 { font-size:19px; }
+  .trip-state-panel > p:not(.trip-eyebrow) { font-size:14px; }
+}

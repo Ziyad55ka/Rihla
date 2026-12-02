@@ -181,11 +181,11 @@ html[dir=rtl] .planning-overview-title h1,html[dir=rtl] .planning-status-summary
   .planning-invite-button { min-height:52px; justify-content:center; gap:10px; font-size:15px; font-weight:600; }
   .planning-invite-button:active:not(:disabled) { color:#fff; background:var(--rihla-green); }
   .planning-member-grid { grid-template-columns:1fr; gap:12px; }
-  .planning-member-card { padding:16px; border-radius:var(--rihla-card-radius); background:#fff; box-shadow:none; display:grid; grid-template-columns:auto 1fr; column-gap:12px; align-items:center; }
+  .planning-member-card:not(.activity-card) { padding:16px; border-radius:var(--rihla-card-radius); background:#fff; box-shadow:none; display:grid; grid-template-columns:auto 1fr; column-gap:12px; align-items:center; }
   .planning-member-card-top { margin:0; grid-row:span 2; }
   .planning-member-number { display:none; }
   .planning-member-avatar { width:44px; height:44px; font-size:18px; }
-  .planning-member-card h3 { font-size:17px; font-weight:600; margin:0; }
+  .planning-member-card:not(.activity-card) h3 { font-size:17px; font-weight:600; margin:0; }
   .planning-member-card > p { font-size:13px; }
   .planning-member-dates, .planning-member-readiness { grid-column:1 / -1; margin-top:12px; padding-top:12px; }
   .planning-member-dates > span, .planning-member-readiness > span:first-child { font-size:13px; }
@@ -211,3 +211,13 @@ html[dir=rtl] .planning-overview-title h1,html[dir=rtl] .planning-status-summary
 
 /* The role tip sits at the row's far end, so it opens inward instead of past the screen edge. */
 .planning-overview-actions .details-tip-text { inset-inline-start:auto; inset-inline-end:0; }
+
+/* ---------- Phones: smaller type in the trip page ---------- */
+@media (max-width:767.98px) {
+  .m-stat-tiles dd { font-size:15px; }
+  .trip-workspace .m-prefs-card h2 { font-size:17px; }
+  .m-prefs-card > p, .planning-own-note, .planning-privacy-note { font-size:13px; }
+  .trip-workspace .planning-members-heading h2 { font-size:19px; }
+  .planning-members-heading p:not(.trip-eyebrow) { font-size:14px; }
+  .planning-member-card:not(.activity-card) h3 { font-size:16px; }
+}

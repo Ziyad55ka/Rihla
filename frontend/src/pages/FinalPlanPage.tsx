@@ -67,7 +67,7 @@ export function FinalPlanView({ plan }: { plan: FinalPlan }) {
         {(stay.hotel_image ?? stay.image) && <PlacePhoto image={stay.hotel_image ?? stay.image} place={stay.hotel_name.value ?? stay.city} />}
         <h3><span className="details-order">{stay.order}</span> <bdi>{placeName(stay.city, language, stay.city_ar)}</bdi></h3>
         <p className="details-hint">{t('{count} nights', { count: stay.nights })}</p>
-        <p><bdi>{stay.hotel_name.value ?? t('The hotel is not confirmed yet')}</bdi></p>
+        <p><bdi>{stay.hotel_name.value ?? t('Hotel to choose · estimated price')}</bdi></p>
         <p className="final-plan-price">{t('Per night')}: <strong>{sar(stay.hotel_price_per_night.amount_sar)}</strong></p>
         <p className="details-hint">{t('The price may be better when you book.')}</p>
         {(stay.hotel_url ?? stay.booking_url) && <a className="details-text-link" href={(stay.hotel_url ?? stay.booking_url) as string} target="_blank" rel="noopener noreferrer">{t('Open the hotel')}</a>}

@@ -139,3 +139,11 @@ html[dir=rtl] .preferences-heading h1 { letter-spacing:normal; }
 @media (prefers-reduced-motion: no-preference) and (max-width:767.98px) {
   .discovery-dialog[open] { animation:m-sheet-rise 260ms cubic-bezier(.2,.8,.2,1) both; }
 }
+
+/* iOS draws date fields wider than their box; keep them inside the card. */
+@media (max-width:767.98px) {
+  .preferences-form input[type='date'] { -webkit-appearance:none; appearance:none; display:block; width:100%; min-width:0; max-width:100%; min-height:52px; }
+  .preferences-form input[type='date']::-webkit-date-and-time-value { text-align:start; }
+  .preferences-fields > legend { font-size:17px; }
+  .trip-workspace .preferences-heading h1 { font-size:22px; }
+}

@@ -475,3 +475,42 @@ html[dir='rtl'] .proposal-details :is(h1,h2,h3), html[dir='rtl'] .proposals-pane
   .proposal-details.final-plan .activity-day > header { border-radius:var(--rihla-card-radius) var(--rihla-card-radius) 0 0; background:var(--rihla-mint); }
   .proposal-details.final-plan .activity-day-visit > .details-photo { width:64px; min-width:64px; height:64px; }
 }
+
+/* ---------- The booking steps as a short list ---------- */
+.proposal-details .details-guide-title { margin:0 0 6px; font-weight:600; }
+.proposal-details .details-guide ol { display:grid; gap:4px; margin:0; padding-inline-start:20px; }
+.proposal-details .details-guide strong { font-weight:600; margin-inline-end:6px; }
+
+/* ---------- Activities: a visible working state while the search runs ---------- */
+.proposal-details .details-activity-progress p { margin:0 0 12px; color:var(--rihla-muted); }
+.proposal-details .details-progress-bar { position:relative; display:block; height:6px; overflow:hidden; border-radius:999px; background:var(--rihla-mint); }
+.proposal-details .details-progress-bar > span { position:absolute; inset-block:0; inset-inline-start:0; width:40%; border-radius:inherit; background:var(--rihla-green); animation:details-progress 1.4s ease-in-out infinite; }
+html[dir='rtl'] .proposal-details .details-progress-bar > span { animation-name:details-progress-rtl; }
+@keyframes details-progress { from { transform:translateX(-100%); } to { transform:translateX(250%); } }
+@keyframes details-progress-rtl { from { transform:translateX(100%); } to { transform:translateX(-250%); } }
+@media (prefers-reduced-motion: reduce) { .proposal-details .details-progress-bar > span { animation:none; width:100%; opacity:.5; } }
+
+/* ---------- Phones: photo summary, calmer type, fewer side notes ---------- */
+@media (max-width:767.98px) {
+  .proposal-details .m-proposal-hero { position:relative; isolation:isolate; overflow:hidden; }
+  .proposal-details .m-proposal-hero.m-has-photo:has(> .details-photo) { padding-top:120px; }
+  .proposal-details .m-proposal-hero-place { font-size:22px; }
+  .proposal-details .m-proposal-hero-summary { font-size:13px; }
+  .proposal-details .m-proposal-hero-tiles { grid-template-columns:1fr; }
+  .proposal-details .m-proposal-hero-tiles dd { font-size:18px; }
+  .proposal-details .m-proposal-hero-tiles > div { background:#ffffff2e; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+  .proposal-details .m-has-photo > .details-photo { position:absolute; inset:0; z-index:-1; border-radius:0; }
+  .proposal-details .m-has-photo > .details-photo img { width:100%; height:100%; aspect-ratio:auto; }
+  .proposal-details .m-has-photo:has(> .details-photo)::after { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(180deg, #1e344220 0%, #1e3442d9 75%); }
+  .proposal-details .details-notice { display:none; }
+  .proposal-details .details-smart { font-size:14px; }
+  .proposal-details .details-smart ul { font-size:14px; }
+  .proposal-details .m-collapsible-body { font-size:14px; }
+  .proposal-details .m-collapsible-body h3 { font-size:17px; }
+  .proposal-details .m-collapsible-body h4 { font-size:16px; }
+  .proposal-details .details-activity-question { font-size:17px; }
+  .proposal-details .activity-card { display:flex; flex-direction:column; padding:14px; }
+  .proposal-details .activity-card h6 { font-size:17px; margin-bottom:10px; }
+  .proposal-details .activity-card .activity-fits { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .proposal-details .activities-panel h4 { font-size:19px; }
+}

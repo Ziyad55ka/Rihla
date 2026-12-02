@@ -41,7 +41,6 @@ export function WorkspacePage({ route, initialInvitation, onInvitationHandled }:
   // Deep pages keep their own sticky actions, so the tab bar steps aside there.
   const showTabs = !['proposal', 'final-plan', 'create', 'join', 'preferences'].includes(route.page)
   const activeTab: MobileTab | null = route.page === 'account' ? 'account' : route.page === 'trips' ? 'trips' : selected ? 'current' : null
-  const initial = (session?.user.email ?? '?').slice(0, 1).toUpperCase()
 
   useEffect(() => { mainRef.current?.focus({ preventScroll: true }); window.scrollTo(0, 0) }, [route.page, selected])
   useEffect(() => {
@@ -87,7 +86,7 @@ export function WorkspacePage({ route, initialInvitation, onInvitationHandled }:
         : route.page === 'proposal' ? <ProposalDetailPage key={route.proposalId} tripId={route.tripId} proposalId={route.proposalId} onBack={() => navigate(`/trips/${route.tripId}`)} />
         : route.page === 'account' ? <div className="trip-account-page"><MobileTopBar title={t('Your account')} /><button className="trip-back" type="button" onClick={back}>← {t('Back to your trips')}</button><AccountPanel /></div>
         : phone ? <section className="m-trips" aria-labelledby="trips-title">
-          <MobileTopBar leading={<Brand />} trailing={<button type="button" className="m-icon-btn m-avatar-btn" onClick={() => navigate('/account')} aria-label={t('Open your account')}>{initial}</button>} />
+          <MobileTopBar leading={<Brand />} />
           <h1 id="trips-title" className="m-page-title">{t('Your trips')}</h1>
           <p className="m-page-lead">{t('Bring everyone’s dates, budgets, and ideas together.')}</p>
           <div className="m-trips-actions"><button className="m-btn m-btn--primary" type="button" onClick={() => navigate('/trips/new')}>{t('Create a trip')}</button><button className="m-btn m-btn--secondary" type="button" onClick={() => navigate('/trips/join')}>{t('Join a trip')}</button></div>

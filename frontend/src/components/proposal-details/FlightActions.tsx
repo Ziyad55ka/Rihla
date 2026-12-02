@@ -136,7 +136,15 @@ function BookGuide({ result, leg }: { result: FlightCheckResult; leg: BookLeg })
   const outbound = flightText('outbound')
   const back = flightText('return')
   if (!price) return null
-  if (leg === 'round_trip' && outbound && back) return <p className="details-guide">{t(fare ? 'Choose the outbound {outbound}, then the return {back}, in the {fare} fare, and check the total is close to {price}.' : 'Choose the outbound {outbound}, then the return {back}, and check the total is close to {price}.', { outbound, back, price, fare: fare ?? '' })}</p>
+  if (leg === 'round_trip' && outbound && back) return <div className="details-guide">
+    <p className="details-guide-title">{t('On the booking page:')}</p>
+    <ol>
+      <li><strong>{t('Outbound')}</strong> <bdi dir="ltr">{outbound}</bdi></li>
+      <li><strong>{t('Return')}</strong> <bdi dir="ltr">{back}</bdi></li>
+      {fare && <li><strong>{t('Fare')}</strong> <bdi>{fare}</bdi></li>}
+      <li><strong>{t('Total about')}</strong> <bdi>{price}</bdi></li>
+    </ol>
+  </div>
   const flight = leg === 'inbound' ? back : outbound
   if (leg === 'round_trip' || !flight) return null
   return <p className="details-guide">{t('Choose flight {flight}, and check the price is close to {price}.', { flight, price })}</p>

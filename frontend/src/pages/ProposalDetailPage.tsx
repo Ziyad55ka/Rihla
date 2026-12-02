@@ -40,6 +40,8 @@ export function ProposalDetailView({ stored, proposalId, isAdmin, onBack, onChan
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [approvalRequest, setApprovalRequest] = useState(0)
   const [approvalBlocked, setApprovalBlocked] = useState(true)
+  // Opening Activities is the request: the search starts without asking again.
+  const [activitiesOpened, setActivitiesOpened] = useState(false)
   const proposal = stored.proposals.find((item) => item.id === proposalId)
   const revision = proposal?.revision ?? 1
   const back = <><MobileTopBar onBack={onBack} backLabel={t('Back to the trip')} title={proposal ? t('Option {number}', { number: proposal.option_number.toLocaleString(locale) }) : ''}
@@ -76,18 +78,18 @@ export function ProposalDetailView({ stored, proposalId, isAdmin, onBack, onChan
       {proposal.intercity_transport.length > 0 && <Collapsible title={t('Travel between cities')} icon={<Route size={20} />} summary={proposal.intercity_transport.map((leg) => `${placeName(leg.from_city, language)} → ${placeName(leg.to_city, language)}`).join(' · ')}>
         <TransfersSection proposal={proposal} />
       </Collapsible>}
-      <Collapsible title={t('Activities')} icon={<Compass size={20} />} summary={proposal.cities.map((stay) => (language === 'ar' && stay.city_ar) || placeName(stay.city, language)).join(' · ')}>
-        <ActivitiesSection key={`${proposal.id}:${proposal.revision ?? 1}`} proposal={proposal} onChanged={onChanged} locked={approved} />
+      <Collapsible title={t('Activities')} icon={<Compass size={20} />} onToggle={(open) => { if (open) setActivitiesOpened(true) }} summary={proposal.cities.map((stay) => (language === 'ar' && stay.city_ar) || placeName(stay.city, language)).join(' · ')}>
+        <ActivitiesSection key={`${proposal.id}:${proposal.revision ?? 1}`} proposal={proposal} onChanged={onChanged} locked={approved} autoStart={activitiesOpened && !approved} />
       </Collapsible>
       <Collapsible title={t('Costs per person')} icon={<CircleDollarSign size={20} />} summary={total?.amount_sar != null ? Number(total.amount_sar).toLocaleString(locale, { style: 'currency', currency: 'SAR', maximumFractionDigits: 0 }) : undefined}>
         <CostsSection costs={costs} />
       </Collapsible>
-      {!stale && <Collapsible title={t('Group fit')} icon={<UsersRound size={20} />} summary={proposal.fit ? t('Fits everyone: at least {percent}', { percent: (proposal.fit.least_satisfied_percent / 100).toLocaleString(locale, { style: 'percent' }) }) : undefined}>
-        <CompatibilitySection proposal={proposal} />
-      </Collapsible>}
       {!approved && <ProposalFeedback key={proposal.id} proposal={proposal} isAdmin={isAdmin} stale={stale || stored.generating} onChanged={onChanged}
         sheetOpen={feedbackOpen} onSheetClose={() => setFeedbackOpen(false)} />}
       <TripApproval stored={stored} proposal={proposal} isAdmin={isAdmin} onChanged={onChanged} approvalRequest={approvalRequest} onBlockedChange={setApprovalBlocked} />
+      {!stale && <Collapsible title={t('Group fit')} icon={<UsersRound size={20} />} summary={proposal.fit ? t('Fits everyone: at least {percent}', { percent: (proposal.fit.least_satisfied_percent / 100).toLocaleString(locale, { style: 'percent' }) }) : undefined}>
+        <CompatibilitySection proposal={proposal} />
+      </Collapsible>}
       {adminActions && <StickyActions>
         <button type="button" className="m-btn m-btn--secondary" disabled={stale || stored.generating} onClick={() => setFeedbackOpen(true)}>{t('Request changes')}</button>
         <button type="button" className="m-btn m-btn--primary" disabled={approvalBlocked} onClick={() => setApprovalRequest((value) => value + 1)}>{t('Finalize plan')}</button>

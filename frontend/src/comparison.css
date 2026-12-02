@@ -33,6 +33,7 @@ body:has(.comparison-screen[open]) { overflow:hidden; }
   .m-compare .m-topbar { margin-inline:calc(-1 * var(--rihla-gutter)); }
   .m-text-btn { min-height:44px; padding:0 4px; border:0; background:none; color:var(--rihla-green); font:600 15px/1 var(--rihla-font); cursor:pointer; }
   .m-text-btn:active { color:var(--rihla-green-deep); }
+  .m-compare-chips, .m-compare-track, .m-compare-dots, .m-compare .m-topbar { flex-shrink:0; }
   .m-compare-chips { margin-inline:calc(-1 * var(--rihla-gutter)); padding-inline:var(--rihla-gutter); }
   .m-compare-track {
     display:grid; grid-auto-flow:column; grid-auto-columns:84%; column-gap:12px; align-items:start;
@@ -68,3 +69,15 @@ body:has(.comparison-screen[open]) { overflow:hidden; }
   .m-compare-screen .m-sticky-actions > .m-btn { flex:1; }
 }
 @media (prefers-reduced-motion: reduce) { .m-compare-dots > button > span { transition:none; } }
+
+/* Photo headers on the compare cards. */
+@media (max-width:767.98px) {
+  .m-compare-card-head { position:relative; isolation:isolate; overflow:hidden; }
+  .m-compare-card-head.m-has-photo:has(> .details-photo) { padding-top:96px; }
+  .m-compare-card-head.m-has-photo > .details-photo { position:absolute; inset:0; z-index:-1; border-radius:0; }
+  .m-compare-card-head.m-has-photo > .details-photo img { width:100%; height:100%; aspect-ratio:auto; }
+  .m-compare-card-head.m-has-photo:has(> .details-photo)::after { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(180deg, #1e344210 0%, #1e3442c0 100%); }
+  .m-compare-card-head h3 { font-size:20px; }
+  .m-compare-rows > div { font-size:14px; padding:11px 0; }
+}
+@media (max-width:767.98px) { .m-compare-card-body .details-notice { display:none; } }

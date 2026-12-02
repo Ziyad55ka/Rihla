@@ -125,7 +125,7 @@ export function PlanningPanel({ trip, revision, onRefresh, onPreferences, sectio
       <button type="button" className="planning-refresh" disabled={busy} onClick={onRefresh}>{busy ? t("Checking…") : t("Refresh trip information")} <span aria-hidden="true">↻</span></button>
     </section>}
     {error && <p className="trip-feedback trip-feedback--error" role="alert">{t(error)} {t("Try Refresh planning.")}</p>}
-    <div {...panel('proposals')} className={phone ? 'm-trip-panel' : undefined}><ProposalsPanel onState={setProposals} tripId={trip.id} isAdmin={trip.role === 'administrator'} revision={revision} sharedDays={current?.shared_dates.status === 'available' ? current.shared_dates.duration_days : null} /></div>
+    <div {...panel('proposals')} className={phone ? 'm-trip-panel' : undefined}><ProposalsPanel onState={setProposals} memberCount={trip.member_count} tripId={trip.id} isAdmin={trip.role === 'administrator'} revision={revision} sharedDays={current?.shared_dates.status === 'available' ? current.shared_dates.duration_days : null} /></div>
     <section className={`planning-members${phone ? ' m-trip-panel' : ''}`} aria-labelledby="members-title" {...panel('members')}>
       <div className="planning-members-heading"><div><h2 id="members-title">{t('Your travel group')}</h2><p>{trip.member_count === 1 ? t('1 person making the plan together.') : t('{count} people making the plan together.', { count: trip.member_count.toLocaleString(locale) })}</p></div>
         <div className="planning-members-actions">{trip.role === 'administrator' && <InviteMembersControl tripId={trip.id} />}</div>

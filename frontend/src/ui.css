@@ -185,3 +185,15 @@
 @media (prefers-reduced-motion: reduce) {
   .m-sheet, .m-collapsible-chevron, .m-tab-icon { transition:none; }
 }
+
+/* ---------- Phones: a calmer type scale (feedback: text felt too big and too much) ---------- */
+@media (max-width:767.98px) {
+  html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  .m-topbar-title { font-size:17px !important; }
+  .m-btn { min-height:48px; font-size:15px; }
+  .m-segmented > button { font-size:14px; padding:10px 16px; }
+  .m-chip { font-size:13px; }
+  .m-collapsible-heading > button { min-height:64px; padding:14px; }
+  .m-collapsible-title { font-size:16px; }
+  .m-collapsible-icon { flex-basis:36px; height:36px; }
+}

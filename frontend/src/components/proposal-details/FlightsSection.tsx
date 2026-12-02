@@ -10,6 +10,7 @@ import { CheckIcon, FlightsTitleIcon, ForwardIcon, UsersIcon } from './icons'
 import { SectionTitle } from './SectionTitle'
 import { useSar } from './useSar'
 import { PriceAgeBadge, PriceNotice, PriceValue } from './values'
+import { usePhone } from '../mobile/usePhone'
 
 const tripTypeLabels: Partial<Record<TripType, string>> = {
   split: 'Two separate bookings',
@@ -29,6 +30,7 @@ function PriceParts({ route }: { route: Flights }) {
 function Route({ route, proposal, limits, cooldownMinutes, onChanged }: { route: Flights; proposal: Proposal; limits: PriceAgeLimits; cooldownMinutes: number; onChanged: () => void }) {
   const { t, language } = useLanguage()
   const sar = useSar()
+  const phone = usePhone()
   const jointBooking = route.trip_type === 'round_trip' && route.legs.length === 2
     && route.legs.some((leg) => leg.direction === 'outbound') && route.legs.some((leg) => leg.direction === 'return')
     && Boolean(route.legs[0].booking_url?.startsWith('https://')) && route.legs[0].booking_url === route.legs[1].booking_url
@@ -47,7 +49,7 @@ function Route({ route, proposal, limits, cooldownMinutes, onChanged }: { route:
       {route.schedule_confirmed && <span className="details-chip details-chip--confirmed"><CheckIcon /> {t('Also on sale on Google Flights')}<Hint text={t('A second source shows the same flight numbers on these dates, both ways, so the airline still sells them.')} /></span>}
     </div>
     {route.group_availability === 'not_found' && <p className="details-note" role="status">{t('We could not find one flight with room for all travellers from your city. You may need different flights.')}</p>}
-    {!route.schedule_confirmed && <p className="details-note" role="status">{t('This saved flight has no independent availability confirmation. Refresh it before choosing the trip.')}</p>}
+    {!route.schedule_confirmed && !phone && <p className="details-note" role="status">{t('This saved flight has no independent availability confirmation. Refresh it before choosing the trip.')}</p>}
     {route.legs.map((leg) => {
       const out = leg.direction === 'outbound'
       return <FlightLine key={leg.direction} leg={leg} from={out ? home : back} to={out ? away : home} fromCode={out ? route.origin_airport : (route.return_airport ?? route.destination_airport)} toCode={out ? route.destination_airport : route.origin_airport} />

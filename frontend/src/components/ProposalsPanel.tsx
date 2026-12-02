@@ -49,9 +49,11 @@ type ViewProps = {
   onIssueAction?: (action: SuggestionAction) => void
   preferencesHref?: string
   onChanged?: () => void
+  /** People in the trip; the shared-days hint only means something for a group. */
+  memberCount?: number
 }
 
-export function ProposalsView({ isAdmin, conflicts, stored, busy, error, notice, onGenerate, progress = null, elapsedSeconds = 0, issue = null, onIssueAction = () => undefined, preferencesHref, sharedDays = null, onChanged = () => undefined }: ViewProps) {
+export function ProposalsView({ isAdmin, conflicts, stored, busy, error, notice, onGenerate, progress = null, elapsedSeconds = 0, issue = null, onIssueAction = () => undefined, preferencesHref, sharedDays = null, onChanged = () => undefined, memberCount = 1 }: ViewProps) {
   const { t, locale, language } = useLanguage()
   // 0 lets the AI choose the length inside the shared dates.
   const [tripDays, setTripDays] = useState(0)
@@ -87,7 +89,8 @@ export function ProposalsView({ isAdmin, conflicts, stored, busy, error, notice,
       </div>
     </div>
     {isAdmin && !generating && lengths.length > 0 && <div className="generation-length">
-      <label htmlFor="generation-length">{t('Everyone is free for {count} days together. How long should the trip be?', { count: sharedDays!.toLocaleString(locale) })}</label>
+      <label htmlFor="generation-length">{phone ? t('How many days should the trip be?') : t('Everyone is free for {count} days together. How long should the trip be?', { count: sharedDays!.toLocaleString(locale) })}</label>
+      {phone && memberCount > 1 && <small className="m-length-hint">{t('Everyone is free for {count} days together.', { count: sharedDays!.toLocaleString(locale) })}</small>}
       <select id="generation-length" value={tripDays} onChange={(event) => setTripDays(Number(event.target.value))}>
         <option value={0}>{t('Let the AI choose')}</option>
         {lengths.map((days) => <option key={days} value={days}>{t('{count} days', { count: days.toLocaleString(locale) })}</option>)}
@@ -114,22 +117,20 @@ export function ProposalsView({ isAdmin, conflicts, stored, busy, error, notice,
         const activitiesPending = cost?.lines.some((line) => line.category === 'activities' && !line.counted)
         const checked = selectedIds.includes(proposal.id)
         if (phone) return <li className={`m-proposal-card m-proposal-card--${proposal.option_number}`} key={proposal.id}>
-          <a className="m-proposal-card-head" href={proposalPath(proposal)} onClick={(event) => openProposal(event, proposal)}>
+          <div className={`m-proposal-card-head${proposal.image ? ' m-has-photo' : ''}`}>
+            <PlacePhoto image={proposal.image} place={placeName(proposal.destination, language, proposal.destination_ar)} variant="hero" />
+            <a className="m-proposal-card-link" href={proposalPath(proposal)} onClick={(event) => openProposal(event, proposal)}>
             <span className="m-proposal-card-option">{t('Option {number}', { number: proposal.option_number.toLocaleString(locale) })}</span>
             <span className="m-proposal-card-place"><bdi>{placeName(proposal.destination, language, proposal.destination_ar)}</bdi></span>
             <span className="m-proposal-card-sub"><bdi>{proposalTitle(proposal, language)}</bdi> · <bdi>{dateRange(proposal.start_date, proposal.end_date, locale)}</bdi></span>
-          </a>
+            </a>
+          </div>
           <div className="m-proposal-card-body">
-            <span className={`m-badge${!stored?.needs_regeneration && proposal.budget_status === 'within_group_budget' ? '' : ' m-badge--waiting'}`}>{t(stored?.needs_regeneration ? 'Regenerate to recheck budget and preferences' : budgetStatusLabels[proposal.budget_status])}</span>
+            {(stored?.needs_regeneration || proposal.budget_status === 'over_group_budget') && <span className="m-badge m-badge--waiting">{t(stored?.needs_regeneration ? 'Regenerate to recheck budget and preferences' : budgetStatusLabels[proposal.budget_status])}</span>}
             <div className="m-proposal-card-figures">
               <div><span>{t(stored?.needs_regeneration ? 'Previous estimate per person' : total?.partial ? 'Known subtotal per person' : activitiesPending ? 'Base estimate per person' : 'Estimated per person')}</span>
                 <strong><bdi>{total?.amount_sar != null ? Number(total.amount_sar).toLocaleString(locale, { style: 'currency', currency: 'SAR', maximumFractionDigits: 0 }) : '—'}</bdi></strong></div>
-              {!stored?.needs_regeneration && proposal.fit && <div className="m-proposal-card-fit"><span>{t('Group fit')}</span><strong>{(proposal.fit.group_percent / 100).toLocaleString(locale, { style: 'percent' })}</strong></div>}
             </div>
-            {!stored?.needs_regeneration && proposal.fit && <>
-              <span className="m-progress" aria-hidden="true"><span style={{ width: `${Math.min(100, Math.max(0, proposal.fit.group_percent))}%` }} /></span>
-              <p className="m-proposal-card-note">{t('Fits everyone: at least {percent}', { percent: (proposal.fit.least_satisfied_percent / 100).toLocaleString(locale, { style: 'percent' }) })}</p>
-            </>}
             <FlightPriceReview routes={proposal.flights} minutes={stored?.price_review_minutes ?? 15} compact />
             <div className="m-proposal-card-actions">
               {proposals.length >= 2 && <label className="m-check"><input type="checkbox" checked={checked} onChange={() => toggle(proposal.id)} /><span>{t('Compare')}</span></label>}
@@ -176,7 +177,7 @@ export function ProposalsView({ isAdmin, conflicts, stored, busy, error, notice,
   </section>
 }
 
-export function ProposalsPanel({ tripId, isAdmin, revision, sharedDays = null, onState }: { tripId: string; isAdmin: boolean; revision: number; sharedDays?: number | null; onState?: (state: ProposalsState) => void }) {
+export function ProposalsPanel({ tripId, isAdmin, revision, sharedDays = null, onState, memberCount = 1 }: { tripId: string; isAdmin: boolean; revision: number; sharedDays?: number | null; onState?: (state: ProposalsState) => void; memberCount?: number }) {
   const [conflicts, setConflicts] = useState<GroupConflicts | null>(null)
   const [stored, setStored] = useState<StoredProposals | null>(null)
   const [busy, setBusy] = useState(false)
@@ -240,5 +241,5 @@ export function ProposalsPanel({ tripId, isAdmin, revision, sharedDays = null, o
   }
   const elapsedSeconds = startedAt ? Math.max(0, (now - startedAt) / 1000) : 0
   return <ProposalsView key={JSON.stringify(stored?.proposals.map(item => [item.id, item.version]))} isAdmin={isAdmin} conflicts={conflicts} stored={stored} busy={busy} error={error} notice={notice} onChanged={() => setGeneration(value => value + 1)}
-    onGenerate={(regenerate, tripDays) => { void generate(regenerate, tripDays) }} sharedDays={sharedDays} progress={progress} elapsedSeconds={elapsedSeconds} issue={issue} onIssueAction={act} preferencesHref={`/trips/${tripId}/preferences`} />
+    onGenerate={(regenerate, tripDays) => { void generate(regenerate, tripDays) }} sharedDays={sharedDays} memberCount={memberCount} progress={progress} elapsedSeconds={elapsedSeconds} issue={issue} onIssueAction={act} preferencesHref={`/trips/${tripId}/preferences`} />
 }
