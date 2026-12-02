@@ -12,7 +12,7 @@ import { SectionTitle } from './SectionTitle'
  * ActivitiesPanel on the Ziyad branch can be called from here, reading
  * CityStay.activities. Show nothing until there is data. See docs/developer-2-handoff.md.
  */
-export function ActivitiesSection({ proposal, onChanged = () => undefined, locked = false, autoStart = false }: { proposal: Proposal; onChanged?: () => void; locked?: boolean; autoStart?: boolean }) {
+export function ActivitiesSection({ proposal, onChanged = () => undefined, locked = false, autoStart = false, autoPlan = false }: { proposal: Proposal; onChanged?: () => void; locked?: boolean; autoStart?: boolean; autoPlan?: boolean }) {
   const detailId = useDetailId()
   const { t } = useLanguage()
   const [busy, setBusy] = useState(false)
@@ -26,7 +26,7 @@ export function ActivitiesSection({ proposal, onChanged = () => undefined, locke
     } catch (err) { setError(err instanceof Error ? err.message : 'Activity search is unavailable. Try again later.') }
     finally { setBusy(false) }
   }
-  // Phones start the search once, when the section is opened; the member already gave their interests.
+  // The search starts by itself once: on phones when the section is opened, and for members who asked us to suggest.
   const started = useRef(false)
   const research = proposal.activity_research_status
   useEffect(() => {
@@ -39,7 +39,7 @@ export function ActivitiesSection({ proposal, onChanged = () => undefined, locke
   if (hasActivities) return <>
     {notes.includes('guide_search_unavailable') && <p className="trip-feedback" role="status">{t('Showing checked event listings only. Attraction and restaurant research is temporarily unavailable.')}</p>}
     {notes.includes('event_source_unavailable') && <p className="trip-feedback" role="status">{t('The event source could not be reached. These suggestions may not include dated events.')}</p>}
-    <ActivitiesPanel key={`${proposal.id}:${proposal.version}`} proposal={proposal} showEstimate={false} onSaved={onChanged} locked={locked} />
+    <ActivitiesPanel key={`${proposal.id}:${proposal.version}`} proposal={proposal} showEstimate={false} onSaved={onChanged} locked={locked} autoPlan={autoPlan} />
   </>
   return <section aria-labelledby={detailId('details-activities')}>
     <SectionTitle icon={<RouteTitleIcon />} id={detailId('details-activities')} title={t('Activities and places')} />

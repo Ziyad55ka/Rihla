@@ -91,7 +91,7 @@ function writeConfirmed(proposal: Proposal, ids: string[] | null) {
   try { if (ids !== null) localStorage.setItem(confirmKey(proposal), selectionFingerprint(ids)); else localStorage.removeItem(confirmKey(proposal)) } catch { /* storage unavailable */ }
 }
 
-export function ActivitiesPanel({ proposal, store = activityApi, onSaved, showEstimate = true, locked = false }: { proposal: Proposal; store?: SelectionStore; onSaved?: () => void; showEstimate?: boolean; locked?: boolean }) {
+export function ActivitiesPanel({ proposal, store = activityApi, onSaved, showEstimate = true, locked = false, autoPlan = false }: { proposal: Proposal; store?: SelectionStore; onSaved?: () => void; showEstimate?: boolean; locked?: boolean; autoPlan?: boolean }) {
   const detailId = useDetailId()
   const { t, locale, language } = useLanguage()
   const [ids, setIds] = useState<string[]>([])
@@ -119,6 +119,11 @@ export function ActivitiesPanel({ proposal, store = activityApi, onSaved, showEs
         setIds(result.activity_ids); setSaved(result.activity_ids); setEstimate(result.estimate ?? activityProposalEstimate(proposal, result.activity_ids)); setLoading(false)
         // A saved choice opens as the member's own list, not the full catalogue.
         setMode(modeFor(result.activity_ids.length, readConfirmed(proposal, result.activity_ids)))
+        // Members who asked us to suggest get a ready day-by-day plan to review and save.
+        if (autoPlan && !locked && result.activity_ids.length === 0) {
+          const planned = suggestDailyPlan(proposal, [], hasActivityPhoto)
+          if (planned.length) { setIds(planned); setStep(3); setNotice('We planned your days from your answers. Change anything you like, then save.') }
+        }
       }
     }).catch(() => { if (!controller.signal.aborted) { setError('Could not load activity selections.'); setLoading(false) } })
     return () => controller.abort()

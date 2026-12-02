@@ -1279,4 +1279,5 @@ export const arabic: Record<string, string> = {
   "Sights, activities and places to eat in your cities. This usually takes about a minute.": "معالم وأنشطة ومطاعم في مدنكم. يأخذ عادةً حوالي دقيقة.",
   "How many days should the trip be?": "كم يوم تبي تكون الرحلة؟",
   "Everyone is free for {count} days together.": "الكل فاضي {count} أيام مع بعض.",
+  "We planned your days from your answers. Change anything you like, then save.": "خطّطنا أيامك من إجاباتك. عدّل اللي تبيه، ثم احفظ.",
 }
