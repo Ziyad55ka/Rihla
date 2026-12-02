@@ -4,6 +4,7 @@ import type { CompatibilityCheck, CompatibilityStatus, CompatibilityTopic, Propo
 import { Hint } from './Hint'
 import { MatchTitleIcon, MetIcon, UnmetIcon, UnverifiedIcon, WarningIcon } from './icons'
 import { SectionTitle } from './SectionTitle'
+import { visibleTradeOffs } from './tradeOffs'
 
 const topicLabels: Record<CompatibilityTopic, string> = {
   destinations: 'Destinations',
@@ -43,9 +44,7 @@ export function CompatibilitySection({ proposal }: { proposal: Proposal }) {
   const checks = sorted(proposal.compatibility ?? [])
   const essentialProblems = checks.filter((item) => item.importance === 'Essential' && item.status !== 'met')
   const metCount = checks.filter((item) => item.status === 'met').length
-  // A topic whose Flexible check was met has nothing given up, whatever the AI wrote.
-  const met = new Set(checks.filter((item) => item.importance === 'Flexible' && item.status === 'met' && !checks.some((other) => other.topic === item.topic && other.importance === 'Flexible' && other.status !== 'met')).map((item) => item.topic))
-  const tradeOffs = proposal.flexible_adjustments.filter((item) => !met.has(item.category))
+  const tradeOffs = visibleTradeOffs(proposal)
   // The score and trade-offs lead; each check stays one click away (US-15-AC01/02).
   return <section aria-labelledby={detailId('details-match')}>
     <SectionTitle id={detailId('details-match')} icon={<MatchTitleIcon />} title={t('How it matches the group')} hint={<Hint text={t('Grouped by topic. It never shows anyone’s own preferences or who asked for what.')} />} />
