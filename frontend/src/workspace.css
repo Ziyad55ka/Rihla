@@ -190,7 +190,29 @@
 
   .trip-account-page { max-width:none; }
   .trip-account-page .account-card { padding:16px; border-radius:var(--rihla-card-radius); background:#fff; }
-  .m-account-sign-out { display:flex !important; width:100%; margin-top:16px; }
 }
 
 .route-message-actions { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:16px; }
+
+/* ---------- Phones: create / join forms with the primary action in a sticky bottom bar ---------- */
+@media (max-width:767.98px) {
+  .trip-workspace .trip-form-page { max-width:none; padding:0 0 calc(var(--m-actions-h) + var(--rihla-safe-bottom)); background:transparent; border:0; box-shadow:none; }
+  .trip-form-page > .trip-eyebrow { display:none; }
+  .trip-workspace .trip-form-page h1 { font-size:28px; font-weight:600; letter-spacing:-.6px; margin:8px 0 8px; }
+  .trip-form { margin-top:16px; }
+  .trip-form label { font-size:15px; }
+  .trip-form label > span { font-size:13px; }
+  .trip-form input, .trip-form textarea { font-size:16px; border-radius:14px; background:#fff; }
+  .trip-form .trip-form-actions {
+    position:fixed; inset-inline:0; bottom:0; z-index:45; margin:0;
+    padding:12px calc(var(--rihla-gutter) + var(--rihla-safe-end)) calc(12px + var(--rihla-safe-bottom)) calc(var(--rihla-gutter) + var(--rihla-safe-start));
+    background:#fff; border-top:1px solid var(--rihla-line); box-shadow:0 -8px 24px #1e34420d;
+  }
+  .trip-form .trip-form-actions > .trip-primary { flex:1; }
+  .trip-form .trip-form-actions > .trip-text-button { display:none; }
+  .trip-code-switch { min-height:44px; }
+  .trip-account-page .account-heading { align-items:stretch; flex-direction:column; }
+  .trip-account-page :is(.primary-button, .secondary-button) { min-height:52px; border-radius:999px; font-size:15px; }
+  .trip-account-page .account-form input { font-size:16px; min-height:48px; border-radius:12px; }
+  .trip-account-page .account-form label { font-size:15px; }
+}

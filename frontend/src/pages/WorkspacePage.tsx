@@ -16,7 +16,6 @@ import { PreferencesPage } from './PreferencesPage'
 import { ProposalDetailPage } from './ProposalDetailPage'
 import '../workspace.css'
 import { FlyIcon } from '../components/FlightIcons'
-import { LogOut } from 'lucide-react'
 import { MobileTopBar } from '../components/mobile/MobileTopBar'
 import { BottomTabBar, type MobileTab } from '../components/mobile/BottomTabBar'
 import { useLastTrip } from '../components/mobile/useLastTrip'
@@ -86,8 +85,7 @@ export function WorkspacePage({ route, initialInvitation, onInvitationHandled }:
         : route.page === 'preferences' ? <PreferencesPage key={selected} tripId={selected} onBack={() => navigate(`/trips/${selected}`)} onSaved={() => { setNotice('Your preferences have been saved.'); navigate(`/trips/${selected}`) }} />
         : route.page === 'final-plan' ? <FinalPlanPage key={selected} tripId={selected} onBack={() => navigate(`/trips/${selected}`)} />
         : route.page === 'proposal' ? <ProposalDetailPage key={route.proposalId} tripId={route.tripId} proposalId={route.proposalId} onBack={() => navigate(`/trips/${route.tripId}`)} />
-        : route.page === 'account' ? <div className="trip-account-page"><MobileTopBar title={t('Your account')} /><button className="trip-back" type="button" onClick={back}>← {t('Back to your trips')}</button><AccountPanel />
-          <button type="button" className="m-btn m-btn--secondary m-only m-account-sign-out" disabled={signingOut} onClick={() => void signOut()}><LogOut size={18} aria-hidden="true" />{signingOut ? t('Signing out…') : t('Sign out')}</button></div>
+        : route.page === 'account' ? <div className="trip-account-page"><MobileTopBar title={t('Your account')} /><button className="trip-back" type="button" onClick={back}>← {t('Back to your trips')}</button><AccountPanel /></div>
         : phone ? <section className="m-trips" aria-labelledby="trips-title">
           <MobileTopBar leading={<Brand />} trailing={<button type="button" className="m-icon-btn m-avatar-btn" onClick={() => navigate('/account')} aria-label={t('Open your account')}>{initial}</button>} />
           <h1 id="trips-title" className="m-page-title">{t('Your trips')}</h1>
