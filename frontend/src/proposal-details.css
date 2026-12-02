@@ -445,6 +445,9 @@ html[dir='rtl'] .proposal-details :is(h1,h2,h3), html[dir='rtl'] .proposals-pane
   .proposal-details .m-feedback-submit { width:100%; }
   .proposal-details .m-feedback-note { margin:0; text-align:center; color:var(--rihla-muted); font-size:13px; }
   .m-proposal-details .m-sticky-actions > .m-btn { flex:1 1 0; }
+  .proposal-details :is(summary, .details-text-link, .details-text-button) { display:flex; align-items:center; min-height:44px; }
+  .proposal-details :is(input[type='checkbox'], input[type='radio']) { width:22px; height:22px; flex:none; }
+  .proposal-details label:has(> :is(input[type='checkbox'], input[type='radio'])) { min-height:44px; display:flex; align-items:center; gap:10px; }
   /* Info tips: a 44px tap area, and the text shows as a card above the bottom bar so it never leaves the screen. */
   .proposal-details .details-tip > button { width:44px; height:44px; margin:-10px; }
   .proposal-details .details-tip-text { position:fixed; inset-inline:var(--rihla-gutter); inset-block:auto calc(var(--m-actions-h) + var(--rihla-safe-bottom) + 12px); z-index:60; width:auto; max-width:none; font-size:14px; }
