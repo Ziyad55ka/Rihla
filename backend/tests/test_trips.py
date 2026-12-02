@@ -262,8 +262,21 @@ def test_join_reports_invalid_expired_or_revoked_invitation(trip_client):
     )
     assert response.status_code == 404
     assert response.json()["detail"] == (
-        "This invitation is invalid, expired or revoked."
+        "This invitation is invalid, expired or revoked. "
+        "Ask the trip administrator for a new one."
     )
+
+
+def test_joining_a_finalized_trip_explains_it_is_closed(trip_client):
+    response = trip_client(
+        lambda _: httpx.Response(400, json={"code": "P0001", "message": "trip_closed"})
+    ).post(
+        "/api/trips/join",
+        json={"token": TOKEN},
+        headers={"Authorization": "Bearer current-user"},
+    )
+    assert response.status_code == 409
+    assert "already final" in response.json()["detail"]
 
 
 def test_six_digit_code_joins_through_the_same_guarded_rpc(trip_client):

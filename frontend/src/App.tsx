@@ -2,6 +2,7 @@ import { useLanguage } from './lib/language'
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
 import { AuthProvider, useAuth } from './components/AuthProvider'
 import { Brand } from './components/Brand'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { PageMotion } from './components/PageMotion'
 import { AuthPage } from './pages/AuthPage'
 import { LandingPage } from './pages/LandingPage'
@@ -45,7 +46,7 @@ function CurrentPage() {
   useEffect(() => { rememberInvitation(pending) }, [pending])
   useEffect(() => {
     if (!loading && !session && isWorkspaceRoute(readRoute(path))) rememberReturnPath(path)
-    if (session && ['home', 'login', 'signup'].includes(readRoute(path).page)) {
+    if (session && ['home', 'login', 'signup', 'forgot'].includes(readRoute(path).page)) {
       navigate(pending ? '/trips/join' : readReturnPath() ?? '/trips', true)
     }
     if (session && isWorkspaceRoute(readRoute(path))) rememberReturnPath(null)
@@ -53,6 +54,8 @@ function CurrentPage() {
 
   if (route.page === 'setup') return <SetupPage />
   if (route.page === 'not-found') return <div className="route-message"><Brand /><main><p className="trip-eyebrow">{t("LET’S GET YOU BACK ON TRACK")}</p><h1>{t("This page took a detour.")}</h1><button className="trip-primary" onClick={() => navigate('/')}>{t("Back to Rihla")}</button></main></div>
+  // The recovery link signs the person in, so this page shows with a session too.
+  if (route.page === 'reset') return <AuthPage key="reset" view="reset" onBack={() => navigate('/')} />
   if (loading) return <div className="route-message"><Brand /><main><p role="status">{t("Opening your Rihla workspace…")}</p></main></div>
   if (session) {
     const destination = readRoute(pending && !isWorkspaceRoute(route) ? '/trips/join' : readReturnPath() ?? '/trips')
@@ -61,6 +64,7 @@ function CurrentPage() {
   if (route.page === 'home') return <LandingPage
     onAction={(action) => { const next = action === 'create' ? '/trips/new' : '/trips/join'; rememberReturnPath(next); navigate(next) }}
     onLogin={() => navigate('/login')} />
+  if (route.page === 'forgot') return <AuthPage key="forgot" view="forgot" onBack={() => navigate('/')} />
   return <AuthPage key={route.page === 'signup' ? 'signup' : 'signin'}
     hasPendingInvitation={!!pending} initialMode={route.page === 'signup' ? 'signup' : 'signin'}
     intent={route.page === 'create' ? 'create' : route.page === 'join' || pending ? 'join' : null}
@@ -68,5 +72,5 @@ function CurrentPage() {
 }
 
 export default function App() {
-  return <LanguageProvider><AuthProvider><CurrentPage /><PageMotion /></AuthProvider></LanguageProvider>
+  return <LanguageProvider><ErrorBoundary><AuthProvider><CurrentPage /><PageMotion /></AuthProvider></ErrorBoundary></LanguageProvider>
 }

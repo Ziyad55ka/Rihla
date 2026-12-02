@@ -13,9 +13,14 @@ import { TakeoffIcon } from './FlightIcons'
 import { AiStatus } from './AiStatus'
 import { ProposalComparison } from './ProposalComparison'
 import { GenerationIssueCard } from './GenerationIssueCard'
+import type { ProposalsState } from '../lib/trip-stage'
 import { GenerationProgressView } from './GenerationProgress'
 import { FlightPriceReview } from './FlightPriceReview'
 import { PlacePhoto } from './proposal-details/PlacePhoto'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { usePhone } from './mobile/usePhone'
+import { dateRange } from './mobile/format'
+import { StickyActions } from './mobile/StickyActions'
 import '../proposals.css'
 import '../proposal-details.css'
 
@@ -44,9 +49,11 @@ type ViewProps = {
   onIssueAction?: (action: SuggestionAction) => void
   preferencesHref?: string
   onChanged?: () => void
+  /** People in the trip; the shared-days hint only means something for a group. */
+  memberCount?: number
 }
 
-export function ProposalsView({ isAdmin, conflicts, stored, busy, error, notice, onGenerate, progress = null, elapsedSeconds = 0, issue = null, onIssueAction = () => undefined, preferencesHref, sharedDays = null, onChanged = () => undefined }: ViewProps) {
+export function ProposalsView({ isAdmin, conflicts, stored, busy, error, notice, onGenerate, progress = null, elapsedSeconds = 0, issue = null, onIssueAction = () => undefined, preferencesHref, sharedDays = null, onChanged = () => undefined, memberCount = 1 }: ViewProps) {
   const { t, locale, language } = useLanguage()
   // 0 lets the AI choose the length inside the shared dates.
   const [tripDays, setTripDays] = useState(0)
@@ -57,9 +64,14 @@ export function ProposalsView({ isAdmin, conflicts, stored, busy, error, notice,
   const proposals = stored?.proposals ?? []
   const [mode, setMode] = useState<'browse' | 'choose' | 'compare'>('browse')
   const [selectedIds, setSelectedIds] = useState<string[]>([])
-  const choosing = mode !== 'browse' && !generating && proposals.length >= 2
+  const phone = usePhone()
+  // Phones keep a Compare checkbox on every card instead of a separate choosing mode.
+  const choosing = !phone && mode !== 'browse' && !generating && proposals.length >= 2
   const selected = proposals.filter(proposal => selectedIds.includes(proposal.id))
-  return <section className="proposals-panel" aria-labelledby="proposals-title">
+  const comparing = mode === 'compare' && !generating && selected.length >= 2 && (phone || choosing)
+  const toggle = (id: string) => setSelectedIds(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id])
+  const Chevron = language === 'ar' ? ChevronLeft : ChevronRight
+  return <section id="trip-proposals" className="proposals-panel" aria-labelledby="proposals-title">
     <div className="proposals-heading">
       <div className="proposals-heading-copy"><span className="proposals-kicker"><MapPinned size={16} aria-hidden="true" />{t('TRIP PROPOSALS')}</span><h2 id="proposals-title">{t(proposals.length ? 'Your trip options' : 'Find a trip that fits everyone')}</h2><p>{t('Your group’s dates. Your lowest budget. One plan together.')}</p></div>
       <div className="proposals-actions">
@@ -68,7 +80,7 @@ export function ProposalsView({ isAdmin, conflicts, stored, busy, error, notice,
           {generating ? <AiStatus messages={progress ? ['Generating proposals…'] : generateMessages} stepMs={GENERATE_STEP_MS} /> : proposals.length > 0 ? t('Generate again') : t('Generate proposals')}
           {!generating && <TakeoffIcon />}
         </button>}
-        {proposals.length >= 2 && !generating && (choosing ? <>
+        {proposals.length >= 2 && !generating && !phone && (choosing ? <>
           <button type="button" className="trip-primary" disabled={selected.length < 2} onClick={() => setMode('compare')}>{t('Compare selected ({count})', { count: selected.length.toLocaleString(locale) })}</button>
           <button type="button" className="trip-secondary" onClick={() => setMode('browse')}>{t('Cancel')}</button>
         </> : <button type="button" className="trip-secondary compare-trigger" onClick={() => { setSelectedIds([]); setMode('choose') }}><Columns3 size={18} />{t('Compare proposals')}</button>)}
@@ -77,7 +89,8 @@ export function ProposalsView({ isAdmin, conflicts, stored, busy, error, notice,
       </div>
     </div>
     {isAdmin && !generating && lengths.length > 0 && <div className="generation-length">
-      <label htmlFor="generation-length">{t('Everyone is free for {count} days together. How long should the trip be?', { count: sharedDays!.toLocaleString(locale) })}</label>
+      <label htmlFor="generation-length">{phone ? t('How many days should the trip be?') : t('Everyone is free for {count} days together. How long should the trip be?', { count: sharedDays!.toLocaleString(locale) })}</label>
+      {phone && memberCount > 1 && <small className="m-length-hint">{t('Everyone is free for {count} days together.', { count: sharedDays!.toLocaleString(locale) })}</small>}
       <select id="generation-length" value={tripDays} onChange={(event) => setTripDays(Number(event.target.value))}>
         <option value={0}>{t('Let the AI choose')}</option>
         {lengths.map((days) => <option key={days} value={days}>{t('{count} days', { count: days.toLocaleString(locale) })}</option>)}
@@ -95,15 +108,38 @@ export function ProposalsView({ isAdmin, conflicts, stored, busy, error, notice,
     {stored?.needs_regeneration && !generating && <p className="proposals-review" role="status">{t(isAdmin ? 'The trip’s details changed after these proposals were generated. Generate them again to include the changes.' : 'The trip’s details changed after these proposals were generated. The administrator needs to generate them again.')}</p>}
     {stored && stored.version !== null && !stored.complete && <p className="proposals-note">{t('Some proposals could not pass the checks, so fewer than three are shown.')}</p>}
     {choosing && <p className="comparison-instruction">{t('Select at least two options to compare side by side.')}</p>}
-    {mode === 'compare' && choosing && selected.length >= 2 && stored && <ProposalComparison proposals={selected} stored={stored} isAdmin={isAdmin} onChanged={onChanged} onBack={() => setMode('choose')} />}
+    {comparing && stored && <ProposalComparison proposals={selected} stored={stored} isAdmin={isAdmin} onChanged={onChanged} onBack={() => setMode(phone ? 'browse' : 'choose')} />}
+    {phone && proposals.length >= 2 && !generating && <p className="m-proposals-hint">{t('Tick two or three to compare them side by side.')}</p>}
     {proposals.length > 0 ? <ol className="proposals-list">
       {proposals.map((proposal) => {
         const cost = stored?.costs?.find((item) => item.proposal_id === proposal.id)?.scenarios.find((scenario) => scenario.rooms === 'single')
         const total = cost?.per_person_total
         const activitiesPending = cost?.lines.some((line) => line.category === 'activities' && !line.counted)
         const checked = selectedIds.includes(proposal.id)
+        if (phone) return <li className={`m-proposal-card m-proposal-card--${proposal.option_number}`} key={proposal.id}>
+          <div className={`m-proposal-card-head${proposal.image ? ' m-has-photo' : ''}`}>
+            <PlacePhoto image={proposal.image} place={placeName(proposal.destination, language, proposal.destination_ar)} variant="hero" />
+            <a className="m-proposal-card-link" href={proposalPath(proposal)} onClick={(event) => openProposal(event, proposal)}>
+            <span className="m-proposal-card-option">{t('Option {number}', { number: proposal.option_number.toLocaleString(locale) })}</span>
+            <span className="m-proposal-card-place"><bdi>{placeName(proposal.destination, language, proposal.destination_ar)}</bdi></span>
+            <span className="m-proposal-card-sub"><bdi>{proposalTitle(proposal, language)}</bdi> · <bdi>{dateRange(proposal.start_date, proposal.end_date, locale)}</bdi></span>
+            </a>
+          </div>
+          <div className="m-proposal-card-body">
+            {(stored?.needs_regeneration || proposal.budget_status === 'over_group_budget') && <span className="m-badge m-badge--waiting">{t(stored?.needs_regeneration ? 'Regenerate to recheck budget and preferences' : budgetStatusLabels[proposal.budget_status])}</span>}
+            <div className="m-proposal-card-figures">
+              <div><span>{t(stored?.needs_regeneration ? 'Previous estimate per person' : total?.partial ? 'Known subtotal per person' : activitiesPending ? 'Base estimate per person' : 'Estimated per person')}</span>
+                <strong><bdi>{total?.amount_sar != null ? Number(total.amount_sar).toLocaleString(locale, { style: 'currency', currency: 'SAR', maximumFractionDigits: 0 }) : '—'}</bdi></strong></div>
+            </div>
+            <FlightPriceReview routes={proposal.flights} minutes={stored?.price_review_minutes ?? 15} compact />
+            <div className="m-proposal-card-actions">
+              {proposals.length >= 2 && <label className="m-check"><input type="checkbox" checked={checked} onChange={() => toggle(proposal.id)} /><span>{t('Compare')}</span></label>}
+              <a className="m-link" href={proposalPath(proposal)} onClick={(event) => openProposal(event, proposal)}>{t('View details')}<Chevron size={18} aria-hidden="true" /></a>
+            </div>
+          </div>
+        </li>
         return <li className={`proposals-card${choosing ? ' compare-pickable' : ''}${choosing && checked ? ' compare-picked' : ''}`} key={proposal.id}>
-        {choosing && <button type="button" className="compare-card-toggle" aria-label={proposalTitle(proposal, language)} aria-pressed={checked} onClick={() => setSelectedIds(current => current.includes(proposal.id) ? current.filter(id => id !== proposal.id) : [...current, proposal.id])}><span aria-hidden="true">{checked && <Check size={20} />}</span></button>}
+        {choosing && <button type="button" className="compare-card-toggle" aria-label={proposalTitle(proposal, language)} aria-pressed={checked} onClick={() => toggle(proposal.id)}><span aria-hidden="true">{checked && <Check size={20} />}</span></button>}
         <div inert={choosing} className="compare-card-content">
         <PlacePhoto image={proposal.image} place={placeName(proposal.destination, language, proposal.destination_ar)} />
         <div className="proposals-card-body">
@@ -132,12 +168,16 @@ export function ProposalsView({ isAdmin, conflicts, stored, busy, error, notice,
       </ul>
       <p className="proposals-note">{t(isAdmin ? 'Generate up to three options, then compare the details.' : 'The administrator generates the options when everyone is ready.')}</p>
     </div>}
+    {phone && !generating && selected.length >= 2 && !comparing && <StickyActions aboveTabs className="m-compare-bar">
+      <span className="m-compare-count" role="status">{t('{count} selected', { count: selected.length.toLocaleString(locale) })}</span>
+      <button type="button" className="m-btn m-btn--primary" onClick={() => setMode('compare')}>{t('Compare selected ({count})', { count: selected.length.toLocaleString(locale) })}</button>
+    </StickyActions>}
     {!generating && <details className="generation-explainer"><summary><CalendarCheck2 size={16} aria-hidden="true" />{t('How your plan is checked')}</summary><p>{t('Dates and every member’s budget stay as limits. Essential preferences must be respected; Flexible preferences may be adjusted with an explanation. Activity choices are added to the estimate later. Prices and availability must be checked before booking.')}</p></details>}
     {proposals.length > 0 && <p className="proposals-note proposals-ai-note">{t('AI can make mistakes. Check the details before you book.')}</p>}
   </section>
 }
 
-export function ProposalsPanel({ tripId, isAdmin, revision, sharedDays = null }: { tripId: string; isAdmin: boolean; revision: number; sharedDays?: number | null }) {
+export function ProposalsPanel({ tripId, isAdmin, revision, sharedDays = null, onState, memberCount = 1 }: { tripId: string; isAdmin: boolean; revision: number; sharedDays?: number | null; onState?: (state: ProposalsState) => void; memberCount?: number }) {
   const [conflicts, setConflicts] = useState<GroupConflicts | null>(null)
   const [stored, setStored] = useState<StoredProposals | null>(null)
   const [busy, setBusy] = useState(false)
@@ -149,6 +189,10 @@ export function ProposalsPanel({ tripId, isAdmin, revision, sharedDays = null }:
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const generating = busy || stored?.generating === true
+  // A3: the trip status at the top says what happens next.
+  const count = stored?.proposals.length ?? null
+  const stale = stored?.needs_regeneration === true
+  useEffect(() => { if (count !== null) onState?.({ count, stale, generating }) }, [count, stale, generating, onState])
   useEffect(() => {
     const controller = new AbortController()
     Promise.all([getConflicts(tripId, controller.signal), getProposals(tripId, controller.signal)])
@@ -197,5 +241,5 @@ export function ProposalsPanel({ tripId, isAdmin, revision, sharedDays = null }:
   }
   const elapsedSeconds = startedAt ? Math.max(0, (now - startedAt) / 1000) : 0
   return <ProposalsView key={JSON.stringify(stored?.proposals.map(item => [item.id, item.version]))} isAdmin={isAdmin} conflicts={conflicts} stored={stored} busy={busy} error={error} notice={notice} onChanged={() => setGeneration(value => value + 1)}
-    onGenerate={(regenerate, tripDays) => { void generate(regenerate, tripDays) }} sharedDays={sharedDays} progress={progress} elapsedSeconds={elapsedSeconds} issue={issue} onIssueAction={act} preferencesHref={`/trips/${tripId}/preferences`} />
+    onGenerate={(regenerate, tripDays) => { void generate(regenerate, tripDays) }} sharedDays={sharedDays} memberCount={memberCount} progress={progress} elapsedSeconds={elapsedSeconds} issue={issue} onIssueAction={act} preferencesHref={`/trips/${tripId}/preferences`} />
 }

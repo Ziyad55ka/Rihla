@@ -69,16 +69,16 @@ function SignedInAccount({ session }: { session: Session }) {
   return <div className="account-content">
     <div className="account-heading"><div><h3>{t("Your account")}</h3><p className="account-email">{session.user.email}</p></div>
       <button className="secondary-button" type="button" onClick={() => void signOut()} disabled={busy}>{t("Sign out")}</button></div>
-    <div className="account-checks" role="status" aria-live="polite">
+    {(!verified || !database) && <div className="account-checks" role="status" aria-live="polite">
       <StatusBadge tone={verified ? 'success' : 'neutral'}>{verified ? t("Backend identity verified") : checking ? t("Verifying account…") : t("Identity unverified")}</StatusBadge>
       <StatusBadge tone={database ? 'success' : 'neutral'}>{database ? t("Profile database reachable") : t("Profile database unverified")}</StatusBadge>
-    </div>
+    </div>}
     <form className="account-form" onSubmit={(event) => void save(event)}>
       <label htmlFor="display-name">{t("Display name")}</label>
       <input id="display-name" name="displayName" autoComplete="nickname" minLength={2} maxLength={80} required value={displayName} onChange={(event) => setDisplayName(event.target.value)} disabled={!database || busy || checking} />
       <p className="form-hint">{t("Your display name is visible to people in your trips. Only you can change it.")}</p>
       <div className="account-actions"><button className="primary-button" disabled={!database || busy || checking || displayName.trim().length < 2}>{busy ? t("Please wait…") : t("Save profile")}</button>
-        <button className="secondary-button" type="button" disabled={checking || busy} onClick={() => setAttempt((value) => value + 1)}>{t("Check again")}</button></div>
+        {!checking && (!verified || !database) && <button className="secondary-button" type="button" disabled={busy} onClick={() => setAttempt((value) => value + 1)}>{t("Try again")}</button>}</div>
     </form>
     {error && <p className="form-error" role="alert">{t(error)}</p>}
     {notice && <p className="form-notice" role="status">{t(notice)}</p>}

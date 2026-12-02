@@ -1,0 +1,1080 @@
+{
+  "proposals": [
+    {
+      "activity_allowance_per_person": null,
+      "id": "647c7fad-10bb-46aa-b5a0-9e4d27010116",
+      "trip_id": "00000000-0000-4000-8000-0000000000dd",
+      "version": 1,
+      "revision": 1,
+      "option_number": 1,
+      "title": "Nile Heritage Experience",
+      "title_ar": null,
+      "title_en": null,
+      "destination": "Cairo",
+      "destination_ar": null,
+      "start_date": "2026-12-13",
+      "end_date": "2026-12-17",
+      "cities": [
+        {
+          "order": 1,
+          "city": "Cairo",
+          "city_ar": null,
+          "nights": 4,
+          "hotel_name": {
+            "value": null,
+            "status": "Not available",
+            "evidence": []
+          },
+          "hotel_price_per_night": {
+            "amount_sar": "375.00",
+            "status": "Unconfirmed",
+            "evidence": []
+          },
+          "booking_url": "https://www.booking.com/searchresults.html?ss=Cairo%2C+Egypt&checkin=2026-12-13&checkout=2026-12-17&group_adults=2",
+          "area": null,
+          "priced_at": null,
+          "hotel_url": null,
+          "hotel_source": null,
+          "hotel_stars": null,
+          "hotel_image": null,
+          "image": null,
+          "activities": [
+            {
+              "id": "fbf40b50-6b4d-5d54-8090-11a83f04de82",
+              "category": "attraction",
+              "name": {
+                "value": "Cairo old town walk",
+                "status": "Unconfirmed",
+                "evidence": []
+              },
+              "description": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "name_en": "Cairo old town walk",
+              "name_ar": "Cairo old town walk",
+              "description_en": null,
+              "description_ar": null,
+              "content_urls": [],
+              "location": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "duration": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "scheduled_date": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "price_per_person": {
+                "amount_sar": "0",
+                "status": "Unconfirmed",
+                "evidence": []
+              },
+              "booking_url": null,
+              "image_url": null,
+              "image": null,
+              "fits": [],
+              "requested": false,
+              "research_notes": []
+            },
+            {
+              "id": "3a542d49-aa8c-5399-803c-98b4c65f3ebc",
+              "category": "restaurant",
+              "name": {
+                "value": "Cairo food market",
+                "status": "Unconfirmed",
+                "evidence": []
+              },
+              "description": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "name_en": "Cairo food market",
+              "name_ar": "Cairo food market",
+              "description_en": null,
+              "description_ar": null,
+              "content_urls": [],
+              "location": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "duration": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "scheduled_date": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "price_per_person": {
+                "amount_sar": "60",
+                "status": "Unconfirmed",
+                "evidence": []
+              },
+              "booking_url": null,
+              "image_url": null,
+              "image": null,
+              "fits": [],
+              "requested": false,
+              "research_notes": []
+            }
+          ]
+        }
+      ],
+      "flights": [
+        {
+          "origin": "Riyadh",
+          "trip_type": "split",
+          "legs": [
+            {
+              "direction": "outbound",
+              "date": "2026-12-13",
+              "airline": {
+                "value": "طيران ناس",
+                "status": "Sourced",
+                "evidence": [
+                  {
+                    "source_id": 1,
+                    "quote": "طيران ناس: 729.0 SAR round trip, RUH-CAI, 2026-12-13 to 2026-12-17, via Ignav."
+                  }
+                ]
+              },
+              "duration": {
+                "value": "3h 0m",
+                "status": "Sourced",
+                "evidence": [
+                  {
+                    "source_id": 1,
+                    "quote": "طيران ناس: 729.0 SAR round trip, RUH-CAI, 2026-12-13 to 2026-12-17, via Ignav."
+                  }
+                ]
+              },
+              "price": {
+                "amount_sar": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "booking_url": "https://booking.flynas.com/#/booking/search-redirect?origin=RUH&destination=CAI&origin1=&destination1=&currency=SAR&departureDate=12%2F13%2F2026&returnDate=12%2F13%2F2026&flightMode=oneway&adultCount=1&childCount=0&infantCount=0&promoCode=&culture=en-GB&reference=GOOGLE",
+              "flight_number": null,
+              "departure_time": null,
+              "arrival_time": null,
+              "stops": null,
+              "stop_airports": [],
+              "seller": null,
+              "segments": []
+            },
+            {
+              "direction": "return",
+              "date": "2026-12-17",
+              "airline": {
+                "value": "النيل للطيران",
+                "status": "Unconfirmed",
+                "evidence": []
+              },
+              "duration": {
+                "value": "2h 35m",
+                "status": "Unconfirmed",
+                "evidence": []
+              },
+              "price": {
+                "amount_sar": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "booking_url": null,
+              "flight_number": null,
+              "departure_time": null,
+              "arrival_time": null,
+              "stops": null,
+              "stop_airports": [],
+              "seller": null,
+              "segments": []
+            }
+          ],
+          "airline": {
+            "value": "طيران ناس",
+            "status": "Sourced",
+            "evidence": [
+              {
+                "source_id": 1,
+                "quote": "طيران ناس: 729.0 SAR round trip, RUH-CAI, 2026-12-13 to 2026-12-17, via Ignav."
+              }
+            ]
+          },
+          "duration": {
+            "value": "3h 0m",
+            "status": "Sourced",
+            "evidence": [
+              {
+                "source_id": 1,
+                "quote": "طيران ناس: 729.0 SAR round trip, RUH-CAI, 2026-12-13 to 2026-12-17, via Ignav."
+              }
+            ]
+          },
+          "price_per_person": {
+            "amount_sar": "729.00",
+            "status": "Estimated",
+            "evidence": [
+              {
+                "source_id": 1,
+                "quote": "طيران ناس: 729.0 SAR round trip, RUH-CAI, 2026-12-13 to 2026-12-17, via Ignav."
+              }
+            ]
+          },
+          "priced_at": null,
+          "origin_airport": null,
+          "destination_airport": null,
+          "return_airport": null,
+          "schedule_confirmed": true,
+          "group_availability": "available",
+          "fare_basis": null,
+          "solo_saving_sar": null,
+          "provider": null,
+          "seller_type": null,
+          "price_source": null,
+          "cabin_class": null,
+          "fare_name": null,
+          "checked_bags": null,
+          "carry_on_bags": null,
+          "airline_fares": []
+        }
+      ],
+      "intercity_transport": [],
+      "flexible_adjustments": [],
+      "budget_status": "includes_unconfirmed",
+      "sources": [
+        {
+          "id": 1,
+          "title": "Ignav booking link: طيران ناس",
+          "url": "https://booking.flynas.com/#/booking/search-redirect?origin=RUH&destination=CAI&origin1=&destination1=&currency=SAR&departureDate=12%2F13%2F2026&returnDate=12%2F13%2F2026&flightMode=oneway&adultCount=1&childCount=0&infantCount=0&promoCode=&culture=en-GB&reference=GOOGLE",
+          "kind": null,
+          "retrieved_at": "2026-11-02T00:00:00Z"
+        }
+      ],
+      "image": null,
+      "activity_research_status": "ready",
+      "activity_focus": [],
+      "activity_requests": [],
+      "compatibility": [
+        {
+          "topic": "destinations",
+          "importance": "Flexible",
+          "status": "met"
+        },
+        {
+          "topic": "interests",
+          "importance": "Flexible",
+          "status": "unverified"
+        },
+        {
+          "topic": "dates",
+          "importance": "Required",
+          "status": "met"
+        },
+        {
+          "topic": "budget",
+          "importance": "Required",
+          "status": "unverified"
+        }
+      ],
+      "fit": null
+    },
+    {
+      "activity_allowance_per_person": null,
+      "id": "d7061010-5d20-4ab2-9421-d36f82592d2d",
+      "trip_id": "00000000-0000-4000-8000-0000000000dd",
+      "version": 1,
+      "revision": 1,
+      "option_number": 2,
+      "title": "Bosphorus Cultural Gateway",
+      "title_ar": null,
+      "title_en": null,
+      "destination": "Istanbul",
+      "destination_ar": null,
+      "start_date": "2026-12-13",
+      "end_date": "2026-12-17",
+      "cities": [
+        {
+          "order": 1,
+          "city": "Istanbul",
+          "city_ar": null,
+          "nights": 4,
+          "hotel_name": {
+            "value": "Seres Hotel",
+            "status": "Sourced",
+            "evidence": [
+              {
+                "source_id": 4,
+                "quote": "It is part of the Seres Hotel which was how we discovered it."
+              }
+            ]
+          },
+          "hotel_price_per_night": {
+            "amount_sar": "472.50",
+            "status": "Estimated",
+            "evidence": [
+              {
+                "source_id": 4,
+                "quote": "Price: $126 per night"
+              }
+            ]
+          },
+          "booking_url": "https://www.booking.com/searchresults.html?ss=Seres+Hotel%2C+Istanbul%2C+Turkey&checkin=2026-12-13&checkout=2026-12-17&group_adults=2",
+          "area": null,
+          "priced_at": null,
+          "hotel_url": null,
+          "hotel_source": null,
+          "hotel_stars": null,
+          "hotel_image": null,
+          "image": null,
+          "activities": [
+            {
+              "id": "87cb96ae-f8c4-56ac-abe9-f8322efd05cb",
+              "category": "attraction",
+              "name": {
+                "value": "Istanbul old town walk",
+                "status": "Unconfirmed",
+                "evidence": []
+              },
+              "description": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "name_en": "Istanbul old town walk",
+              "name_ar": "Istanbul old town walk",
+              "description_en": null,
+              "description_ar": null,
+              "content_urls": [],
+              "location": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "duration": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "scheduled_date": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "price_per_person": {
+                "amount_sar": "0",
+                "status": "Unconfirmed",
+                "evidence": []
+              },
+              "booking_url": null,
+              "image_url": null,
+              "image": null,
+              "fits": [],
+              "requested": false,
+              "research_notes": []
+            },
+            {
+              "id": "fea7ac2e-983f-5eb4-a36d-b8937bca8bf6",
+              "category": "restaurant",
+              "name": {
+                "value": "Istanbul food market",
+                "status": "Unconfirmed",
+                "evidence": []
+              },
+              "description": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "name_en": "Istanbul food market",
+              "name_ar": "Istanbul food market",
+              "description_en": null,
+              "description_ar": null,
+              "content_urls": [],
+              "location": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "duration": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "scheduled_date": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "price_per_person": {
+                "amount_sar": "60",
+                "status": "Unconfirmed",
+                "evidence": []
+              },
+              "booking_url": null,
+              "image_url": null,
+              "image": null,
+              "fits": [],
+              "requested": false,
+              "research_notes": []
+            }
+          ]
+        }
+      ],
+      "flights": [
+        {
+          "origin": "Riyadh",
+          "trip_type": "round_trip",
+          "legs": [
+            {
+              "direction": "outbound",
+              "date": "2026-12-13",
+              "airline": {
+                "value": "طيران ناس",
+                "status": "Sourced",
+                "evidence": [
+                  {
+                    "source_id": 1,
+                    "quote": "طيران ناس: 918.0 SAR round trip, RUH-IST, 2026-12-13 to 2026-12-17, via Ignav."
+                  }
+                ]
+              },
+              "duration": {
+                "value": "4h 15m",
+                "status": "Sourced",
+                "evidence": [
+                  {
+                    "source_id": 1,
+                    "quote": "طيران ناس: 918.0 SAR round trip, RUH-IST, 2026-12-13 to 2026-12-17, via Ignav."
+                  }
+                ]
+              },
+              "price": {
+                "amount_sar": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "booking_url": "https://booking.flynas.com/#/booking/search-redirect?origin=RUH&destination=IST&origin1=&destination1=&currency=SAR&departureDate=12%2F13%2F2026&returnDate=12%2F17%2F2026&flightMode=round&adultCount=1&childCount=0&infantCount=0&promoCode=&culture=en-GB&reference=GOOGLE",
+              "flight_number": null,
+              "departure_time": null,
+              "arrival_time": null,
+              "stops": null,
+              "stop_airports": [],
+              "seller": null,
+              "segments": []
+            },
+            {
+              "direction": "return",
+              "date": "2026-12-17",
+              "airline": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "duration": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "price": {
+                "amount_sar": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "booking_url": "https://booking.flynas.com/#/booking/search-redirect?origin=RUH&destination=IST&origin1=&destination1=&currency=SAR&departureDate=12%2F13%2F2026&returnDate=12%2F17%2F2026&flightMode=round&adultCount=1&childCount=0&infantCount=0&promoCode=&culture=en-GB&reference=GOOGLE",
+              "flight_number": null,
+              "departure_time": null,
+              "arrival_time": null,
+              "stops": null,
+              "stop_airports": [],
+              "seller": null,
+              "segments": []
+            }
+          ],
+          "airline": {
+            "value": "طيران ناس",
+            "status": "Sourced",
+            "evidence": [
+              {
+                "source_id": 1,
+                "quote": "طيران ناس: 918.0 SAR round trip, RUH-IST, 2026-12-13 to 2026-12-17, via Ignav."
+              }
+            ]
+          },
+          "duration": {
+            "value": "4h 15m",
+            "status": "Sourced",
+            "evidence": [
+              {
+                "source_id": 1,
+                "quote": "طيران ناس: 918.0 SAR round trip, RUH-IST, 2026-12-13 to 2026-12-17, via Ignav."
+              }
+            ]
+          },
+          "price_per_person": {
+            "amount_sar": "918.00",
+            "status": "Sourced",
+            "evidence": [
+              {
+                "source_id": 1,
+                "quote": "طيران ناس: 918.0 SAR round trip, RUH-IST, 2026-12-13 to 2026-12-17, via Ignav."
+              }
+            ]
+          },
+          "priced_at": null,
+          "origin_airport": null,
+          "destination_airport": null,
+          "return_airport": null,
+          "schedule_confirmed": true,
+          "group_availability": "available",
+          "fare_basis": null,
+          "solo_saving_sar": null,
+          "provider": null,
+          "seller_type": null,
+          "price_source": null,
+          "cabin_class": null,
+          "fare_name": null,
+          "checked_bags": null,
+          "carry_on_bags": null,
+          "airline_fares": []
+        }
+      ],
+      "intercity_transport": [],
+      "flexible_adjustments": [],
+      "budget_status": "within_group_budget",
+      "sources": [
+        {
+          "id": 1,
+          "title": "Ignav booking link: طيران ناس",
+          "url": "https://booking.flynas.com/#/booking/search-redirect?origin=RUH&destination=IST&origin1=&destination1=&currency=SAR&departureDate=12%2F13%2F2026&returnDate=12%2F17%2F2026&flightMode=round&adultCount=1&childCount=0&infantCount=0&promoCode=&culture=en-GB&reference=GOOGLE",
+          "kind": null,
+          "retrieved_at": "2026-11-02T00:00:00Z"
+        },
+        {
+          "id": 4,
+          "title": "Where To Stay In Istanbul in 2026 - Best Areas & Hotels - GlobeTrove",
+          "url": "https://www.globetrove.com/where-to-stay-in-istanbul-turkey",
+          "kind": null,
+          "retrieved_at": "2026-11-02T00:00:00Z"
+        }
+      ],
+      "image": null,
+      "activity_research_status": "ready",
+      "activity_focus": [],
+      "activity_requests": [],
+      "compatibility": [
+        {
+          "topic": "destinations",
+          "importance": "Flexible",
+          "status": "met"
+        },
+        {
+          "topic": "accommodation",
+          "importance": "Essential",
+          "status": "unverified"
+        },
+        {
+          "topic": "dates",
+          "importance": "Required",
+          "status": "met"
+        },
+        {
+          "topic": "budget",
+          "importance": "Required",
+          "status": "met"
+        }
+      ],
+      "fit": null
+    },
+    {
+      "activity_allowance_per_person": null,
+      "id": "8b6d99ca-bde2-4928-abfa-9ed5892b4a1b",
+      "trip_id": "00000000-0000-4000-8000-0000000000dd",
+      "version": 1,
+      "revision": 1,
+      "option_number": 3,
+      "title": "Jordanian Landmark Expedition",
+      "title_ar": null,
+      "title_en": null,
+      "destination": "Amman and the Dead Sea",
+      "destination_ar": null,
+      "start_date": "2026-12-13",
+      "end_date": "2026-12-17",
+      "cities": [
+        {
+          "order": 1,
+          "city": "Amman",
+          "city_ar": null,
+          "nights": 2,
+          "hotel_name": {
+            "value": "InterContinental Amman",
+            "status": "Sourced",
+            "evidence": [
+              {
+                "source_id": 2,
+                "quote": "Around the Third Circle, prices begin with 116 € at the InterContinental Amman and 141 € at the Grand Hyatt Amman."
+              }
+            ]
+          },
+          "hotel_price_per_night": {
+            "amount_sar": "486.04",
+            "status": "Estimated",
+            "evidence": [
+              {
+                "source_id": 2,
+                "quote": "Around the Third Circle, prices begin with 116 € at the InterContinental Amman and 141 € at the Grand Hyatt Amman."
+              }
+            ]
+          },
+          "booking_url": "https://www.booking.com/searchresults.html?ss=InterContinental+Amman%2C+Amman%2C+Jordan&checkin=2026-12-13&checkout=2026-12-15&group_adults=2",
+          "area": null,
+          "priced_at": null,
+          "hotel_url": null,
+          "hotel_source": null,
+          "hotel_stars": null,
+          "hotel_image": null,
+          "image": null,
+          "activities": [
+            {
+              "id": "994069d3-1a90-5eb5-acb5-89b013fddb7e",
+              "category": "attraction",
+              "name": {
+                "value": "Amman old town walk",
+                "status": "Unconfirmed",
+                "evidence": []
+              },
+              "description": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "name_en": "Amman old town walk",
+              "name_ar": "Amman old town walk",
+              "description_en": null,
+              "description_ar": null,
+              "content_urls": [],
+              "location": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "duration": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "scheduled_date": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "price_per_person": {
+                "amount_sar": "0",
+                "status": "Unconfirmed",
+                "evidence": []
+              },
+              "booking_url": null,
+              "image_url": null,
+              "image": null,
+              "fits": [],
+              "requested": false,
+              "research_notes": []
+            },
+            {
+              "id": "4d3b31a4-8115-5692-ae61-0bf85c2be090",
+              "category": "restaurant",
+              "name": {
+                "value": "Amman food market",
+                "status": "Unconfirmed",
+                "evidence": []
+              },
+              "description": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "name_en": "Amman food market",
+              "name_ar": "Amman food market",
+              "description_en": null,
+              "description_ar": null,
+              "content_urls": [],
+              "location": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "duration": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "scheduled_date": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "price_per_person": {
+                "amount_sar": "60",
+                "status": "Unconfirmed",
+                "evidence": []
+              },
+              "booking_url": null,
+              "image_url": null,
+              "image": null,
+              "fits": [],
+              "requested": false,
+              "research_notes": []
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "city": "Dead Sea",
+          "city_ar": null,
+          "nights": 2,
+          "hotel_name": {
+            "value": "Hilton Dead Sea Resort & Spa",
+            "status": "Sourced",
+            "evidence": [
+              {
+                "source_id": 10,
+                "quote": "From $126 per night Hilton Dead Sea Resort & Spa"
+              }
+            ]
+          },
+          "hotel_price_per_night": {
+            "amount_sar": "472.50",
+            "status": "Estimated",
+            "evidence": [
+              {
+                "source_id": 10,
+                "quote": "From $126 per night Hilton Dead Sea Resort & Spa"
+              }
+            ]
+          },
+          "booking_url": "https://www.booking.com/searchresults.html?ss=Hilton+Dead+Sea+Resort+%26+Spa%2C+Dead+Sea%2C+Jordan&checkin=2026-12-15&checkout=2026-12-17&group_adults=2",
+          "area": null,
+          "priced_at": null,
+          "hotel_url": null,
+          "hotel_source": null,
+          "hotel_stars": null,
+          "hotel_image": null,
+          "image": null,
+          "activities": [
+            {
+              "id": "0d59199a-622b-5fb3-9efd-5de77e1c64de",
+              "category": "attraction",
+              "name": {
+                "value": "Dead Sea old town walk",
+                "status": "Unconfirmed",
+                "evidence": []
+              },
+              "description": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "name_en": "Dead Sea old town walk",
+              "name_ar": "Dead Sea old town walk",
+              "description_en": null,
+              "description_ar": null,
+              "content_urls": [],
+              "location": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "duration": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "scheduled_date": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "price_per_person": {
+                "amount_sar": "0",
+                "status": "Unconfirmed",
+                "evidence": []
+              },
+              "booking_url": null,
+              "image_url": null,
+              "image": null,
+              "fits": [],
+              "requested": false,
+              "research_notes": []
+            },
+            {
+              "id": "bc3e4ba4-100a-568a-89be-72048df3b9d8",
+              "category": "restaurant",
+              "name": {
+                "value": "Dead Sea food market",
+                "status": "Unconfirmed",
+                "evidence": []
+              },
+              "description": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "name_en": "Dead Sea food market",
+              "name_ar": "Dead Sea food market",
+              "description_en": null,
+              "description_ar": null,
+              "content_urls": [],
+              "location": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "duration": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "scheduled_date": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "price_per_person": {
+                "amount_sar": "60",
+                "status": "Unconfirmed",
+                "evidence": []
+              },
+              "booking_url": null,
+              "image_url": null,
+              "image": null,
+              "fits": [],
+              "requested": false,
+              "research_notes": []
+            }
+          ]
+        }
+      ],
+      "flights": [
+        {
+          "origin": "Riyadh",
+          "trip_type": "round_trip",
+          "legs": [
+            {
+              "direction": "outbound",
+              "date": "2026-12-13",
+              "airline": {
+                "value": "طيران ناس",
+                "status": "Sourced",
+                "evidence": [
+                  {
+                    "source_id": 1,
+                    "quote": "طيران ناس: 818.0 SAR round trip, RUH-AMM, 2026-12-13 to 2026-12-17, via Ignav."
+                  }
+                ]
+              },
+              "duration": {
+                "value": "2h 30m",
+                "status": "Sourced",
+                "evidence": [
+                  {
+                    "source_id": 1,
+                    "quote": "طيران ناس: 818.0 SAR round trip, RUH-AMM, 2026-12-13 to 2026-12-17, via Ignav."
+                  }
+                ]
+              },
+              "price": {
+                "amount_sar": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "booking_url": "https://booking.flynas.com/#/booking/search-redirect?origin=RUH&destination=AMM&origin1=&destination1=&currency=SAR&departureDate=12%2F13%2F2026&returnDate=12%2F17%2F2026&flightMode=round&adultCount=1&childCount=0&infantCount=0&promoCode=&culture=en-GB&reference=GOOGLE",
+              "flight_number": null,
+              "departure_time": null,
+              "arrival_time": null,
+              "stops": null,
+              "stop_airports": [],
+              "seller": null,
+              "segments": []
+            },
+            {
+              "direction": "return",
+              "date": "2026-12-17",
+              "airline": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "duration": {
+                "value": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "price": {
+                "amount_sar": null,
+                "status": "Not available",
+                "evidence": []
+              },
+              "booking_url": "https://booking.flynas.com/#/booking/search-redirect?origin=RUH&destination=AMM&origin1=&destination1=&currency=SAR&departureDate=12%2F13%2F2026&returnDate=12%2F17%2F2026&flightMode=round&adultCount=1&childCount=0&infantCount=0&promoCode=&culture=en-GB&reference=GOOGLE",
+              "flight_number": null,
+              "departure_time": null,
+              "arrival_time": null,
+              "stops": null,
+              "stop_airports": [],
+              "seller": null,
+              "segments": []
+            }
+          ],
+          "airline": {
+            "value": "طيران ناس",
+            "status": "Sourced",
+            "evidence": [
+              {
+                "source_id": 1,
+                "quote": "طيران ناس: 818.0 SAR round trip, RUH-AMM, 2026-12-13 to 2026-12-17, via Ignav."
+              }
+            ]
+          },
+          "duration": {
+            "value": "2h 30m",
+            "status": "Sourced",
+            "evidence": [
+              {
+                "source_id": 1,
+                "quote": "طيران ناس: 818.0 SAR round trip, RUH-AMM, 2026-12-13 to 2026-12-17, via Ignav."
+              }
+            ]
+          },
+          "price_per_person": {
+            "amount_sar": "818.00",
+            "status": "Sourced",
+            "evidence": [
+              {
+                "source_id": 1,
+                "quote": "طيران ناس: 818.0 SAR round trip, RUH-AMM, 2026-12-13 to 2026-12-17, via Ignav."
+              }
+            ]
+          },
+          "priced_at": null,
+          "origin_airport": null,
+          "destination_airport": null,
+          "return_airport": null,
+          "schedule_confirmed": true,
+          "group_availability": "available",
+          "fare_basis": null,
+          "solo_saving_sar": null,
+          "provider": null,
+          "seller_type": null,
+          "price_source": null,
+          "cabin_class": null,
+          "fare_name": null,
+          "checked_bags": null,
+          "carry_on_bags": null,
+          "airline_fares": []
+        }
+      ],
+      "intercity_transport": [
+        {
+          "from_city": "Amman",
+          "to_city": "Dead Sea",
+          "mode": {
+            "value": "JETT Bus",
+            "status": "Sourced",
+            "evidence": [
+              {
+                "source_id": 12,
+                "quote": "JETT Bus (Amman) | 1.5 hours | 10 JOD (one way) / 15 JOD (return) | Budget travelers, day-trippers"
+              }
+            ]
+          },
+          "duration": {
+            "value": "1.5 hours",
+            "status": "Sourced",
+            "evidence": [
+              {
+                "source_id": 12,
+                "quote": "JETT Bus (Amman) | 1.5 hours | 10 JOD (one way) / 15 JOD (return) | Budget travelers, day-trippers"
+              }
+            ]
+          },
+          "price_per_person": {
+            "amount_sar": "53.00",
+            "status": "Unconfirmed",
+            "evidence": []
+          },
+          "from_station": null,
+          "to_station": null
+        }
+      ],
+      "flexible_adjustments": [],
+      "budget_status": "includes_unconfirmed",
+      "sources": [
+        {
+          "id": 1,
+          "title": "Ignav booking link: طيران ناس",
+          "url": "https://booking.flynas.com/#/booking/search-redirect?origin=RUH&destination=AMM&origin1=&destination1=&currency=SAR&departureDate=12%2F13%2F2026&returnDate=12%2F17%2F2026&flightMode=round&adultCount=1&childCount=0&infantCount=0&promoCode=&culture=en-GB&reference=GOOGLE",
+          "kind": null,
+          "retrieved_at": "2026-11-02T00:00:00Z"
+        },
+        {
+          "id": 2,
+          "title": "The 7 Best Luxury Hotels in Amman – 5-Star Hotels (2026)",
+          "url": "https://suitespot.com/en-US/luxury-hotels/jordan/amman",
+          "kind": null,
+          "retrieved_at": "2026-11-02T00:00:00Z"
+        },
+        {
+          "id": 10,
+          "title": "Dead Sea Travel Guide: Places to Visit, Things to Do & Hotels | Destina Holidays",
+          "url": "https://www.destinaholidays.com/destinations/jordan/dead-sea",
+          "kind": null,
+          "retrieved_at": "2026-11-02T00:00:00Z"
+        },
+        {
+          "id": 12,
+          "title": "Getting to the Dead Sea: Routes from Amman, Petra & Aqaba - Travel Tour Shop",
+          "url": "https://traveltourshop.com/blog/dead-sea-jordan-transport-guide",
+          "kind": null,
+          "retrieved_at": "2026-11-02T00:00:00Z"
+        }
+      ],
+      "image": null,
+      "activity_research_status": "ready",
+      "activity_focus": [],
+      "activity_requests": [],
+      "compatibility": [
+        {
+          "topic": "destinations",
+          "importance": "Flexible",
+          "status": "met"
+        },
+        {
+          "topic": "interests",
+          "importance": "Flexible",
+          "status": "unverified"
+        },
+        {
+          "topic": "dates",
+          "importance": "Required",
+          "status": "met"
+        },
+        {
+          "topic": "budget",
+          "importance": "Required",
+          "status": "unverified"
+        }
+      ],
+      "fit": null
+    }
+  ]
+}

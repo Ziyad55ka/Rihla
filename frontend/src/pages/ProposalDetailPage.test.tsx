@@ -43,6 +43,8 @@ function page(item: Proposal = proposal(), isAdmin = true, proposalId = 'p1', ex
   return renderToStaticMarkup(<LanguageProvider><ProposalDetailView stored={stored(item, extra)} proposalId={proposalId} isAdmin={isAdmin} onBack={() => undefined} /></LanguageProvider>)
 }
 const count = (html: string, text: string) => html.split(text).length - 1
+// The language switch is meant to show the other language ("ع" / "EN").
+const withoutSwitch = (html: string) => html.replace(/<button class="rihla-language-switch"[^>]*>.*?<\/button>/g, '')
 
 const detailsCss = readFileSync('src/proposal-details.css', 'utf8')
 const saved = new Map<string, string>()
@@ -216,7 +218,7 @@ describe('ProposalDetailView', () => {
     expect(direct).toContain('href="https://air.example/new"')
     expect(direct).toContain('This link requests both flights for your group')
     expect(direct).not.toContain('google.com/travel')
-    expect(direct).not.toContain('Choose the outbound')
+    expect(direct).not.toContain('On the booking page:')
     const results = pure(<BookResultView result={checked({ exact_flight: false, itinerary_url: itinerary })} />)
     expect(results).toContain('Open the booking page')
     expect(results).toContain('See these exact flights on Google Flights')
@@ -251,12 +253,13 @@ describe('ProposalDetailView', () => {
     const both = checked({ exact_flight: false, price_sar: '1614', flights: [checked().flights[0], back], airline_fares: [note] })
     const html = pure(<BookResultView result={both} />)
     expect(html).toContain('This is a results page')
-    expect(html).toContain('Choose the outbound GF 162 at 06:50, then the return GF 163 at 09:35, in the Economy Light fare, and check the total is close to 1,614 SAR.')
-    expect(pure(<BookResultView result={{ ...both, airline_fares: [] }} />)).toContain('then the return GF 163 at 09:35, and check the total')
+    expect(html).toContain('GF 162 at 06:50</bdi></li><li><strong>Return</strong> <bdi dir="ltr">GF 163 at 09:35</bdi></li><li><strong>Fare</strong> <bdi>Economy Light</bdi></li><li><strong>Total about</strong> <bdi>1,614')
+    expect(pure(<BookResultView result={{ ...both, airline_fares: [] }} />)).toContain('<strong>Return</strong> <bdi dir="ltr">GF 163 at 09:35</bdi></li><li><strong>Total about</strong>')
     localStorage.setItem('rihla-language', 'ar')
     const arabic = pure(<BookResultView result={both} />)
-    expect(arabic).toContain('اختر الذهاب GF 162 الساعة ٠٦:٥٠')
-    expect(arabic).toContain('بفئة السياحية الخفيفة')
+    expect(arabic).toContain('GF 162 الساعة ٠٦:٥٠')
+    expect(arabic).toContain('<bdi>السياحية الخفيفة</bdi>')
+    expect(arabic).toContain('في صفحة الحجز:')
     localStorage.clear?.()
   })
   it('guides one direction of separate bookings', () => {
@@ -466,10 +469,10 @@ describe('ProposalDetailView', () => {
   })
   it('shows one line for a city with no hotel, not a repeated label', () => {
     const html = page(proposal({ flights: [], sources: [], cities: [{ ...stay, hotel_name: { value: null, status: 'Not available', evidence: [] }, hotel_price_per_night: none }] }))
-    expect(html).toContain('We did not find a confirmed hotel in Cairo')
+    expect(html).toContain('Choose a hotel in Cairo that suits you')
     expect(html).toContain('Search for hotels in Cairo')
     expect(html).not.toContain('—')
-    expect(html).not.toContain('The hotel is not confirmed yet')
+    expect(html).not.toContain('Hotel to choose · estimated price')
   })
   it('offers a direct hotel page first and Booking as the comparison', () => {
     const html = page(proposal({ cities: [{ ...stay, hotel_url: 'https://www.trip.com/hotels/x', hotel_source: 'Trip.com' }] }))
@@ -526,7 +529,7 @@ describe('ProposalDetailView', () => {
     localStorage.setItem('rihla-language', 'ar')
     const gulf = flights({ legs: [{ ...leg('outbound', null), airline: info('Gulf Air'), flight_number: 'GF 162', departure_time: '2026-12-13T06:50:00', arrival_time: '2026-12-13T08:10:00', stops: 0, duration: info('1h 25m') }, { ...leg('return', null), airline: info('Gulf Air'), duration: info('1h 25m') }], duration: info('1h 25m') })
     const html = page({ ...twoCities({ from_station: "Paris Gare de l'Est", to_station: 'Strasbourg' }), title: 'رحلة', destination: 'France', flights: [gulf], sources: [] })
-    const visible = html.replace(/<(style|script)[^>]*>.*?<\/\1>/gs, '').replace(/<[^>]+>/g, ' ').replace(/GF \d+/g, ' ').replace(/Booking(\.com)?/g, ' ').replace(/Mock Hotel/g, ' ').replace(/Rihla/g, ' ')
+    const visible = withoutSwitch(html).replace(/<(style|script)[^>]*>.*?<\/\1>/gs, '').replace(/<[^>]+>/g, ' ').replace(/GF \d+/g, ' ').replace(/Booking(\.com)?/g, ' ').replace(/Mock Hotel/g, ' ').replace(/Rihla/g, ' ')
     expect(visible.match(/[A-Za-z]{2,}/g) ?? []).toEqual([])
     expect(html).toContain('الرياض')
     expect(html).toContain('٠٦:٥٠')
@@ -534,7 +537,7 @@ describe('ProposalDetailView', () => {
   it('keeps unknown names isolated, and everything English on an English page', () => {
     const html = page(proposal({ cities: [{ ...stay, city: 'Nowhere', hotel_name: info('Hotel Mock') }] }))
     expect(html).toContain('<bdi>Hotel Mock</bdi>')
-    expect(html).not.toMatch(/[\u0600-\u06FF]/)
+    expect(withoutSwitch(html)).not.toMatch(/[\u0600-\u06FF]/)
     expect(durationLabel('2h 5m', 'ar', 'ar-SA-u-ca-gregory')).toContain('س')
     expect(durationLabel('about five hours', 'ar', 'ar-SA-u-ca-gregory')).toBe('about five hours')
   })

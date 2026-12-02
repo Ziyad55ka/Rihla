@@ -1,3 +1,4 @@
+import { sessionExpired } from './session'
 import { API_BASE_URL } from './api'
 import { ApiError } from './http'
 import { supabase } from './supabase'
@@ -6,7 +7,7 @@ import { supabase } from './supabase'
 export async function longRequest<T>(path: `/api/${string}`, { body, timeoutMs }: { body?: unknown; timeoutMs: number }): Promise<T> {
   if (!supabase) throw new Error('Supabase is not configured.')
   const { data, error } = await supabase.auth.getSession()
-  if (error || !data.session) throw new ApiError('Your session has ended. Please sign in again.', 401)
+  if (error || !data.session) { sessionExpired(); throw new ApiError('Your session has ended. Please sign in again.', 401) }
   let response: Response
   try {
     response = await fetch(`${API_BASE_URL.replace(/\/+$/, '')}${path}`, {
@@ -20,7 +21,7 @@ export async function longRequest<T>(path: `/api/${string}`, { body, timeoutMs }
     throw new ApiError('Could not reach the backend. Check your connection and try again.', 0)
   }
   if (!response.ok) {
-    if (response.status === 401) throw new ApiError('Your session is invalid or expired. Sign out and sign in again.', 401)
+    if (response.status === 401) { sessionExpired(); throw new ApiError('Your session has ended. Please sign in again.', 401) }
     const payload: unknown = await response.json().catch(() => null)
     const detail = typeof payload === 'object' && payload !== null && 'detail' in payload ? payload.detail : null
     const message = typeof detail === 'string' ? detail

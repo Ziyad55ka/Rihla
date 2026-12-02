@@ -37,3 +37,9 @@ Thumbs.db
 # Thmanyah Sans: its license forbids uploading, hosting or redistributing the font
 # files, so they stay on each developer's machine and are never committed.
 frontend/public/fonts/thmanyah/
+
+# Part B/C: E2E output and the record of created test data (has test passwords)
+frontend/e2e-report/
+frontend/e2e-results/
+backend/evals/created-data.json
+backend/evals/results/**/raw/

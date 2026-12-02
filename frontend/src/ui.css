@@ -1,0 +1,199 @@
+/*
+ * Shared mobile building blocks (Figma "Rihla — Mobile UI").
+ * Logical properties only, so Arabic mirrors without extra rules.
+ * Breakpoints: 480 / 768 / 1024. The phone layout is everything under 768px.
+ */
+:root {
+  --m-topbar-h:64px;
+  --m-tabbar-h:64px;
+  --m-tabbar-space:calc(var(--m-tabbar-h) + var(--rihla-safe-bottom));
+  --m-actions-h:84px;
+}
+
+/* ---------- Buttons ---------- */
+.m-btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:52px; padding:12px 22px; border-radius:999px;
+  font:600 15px/1.2 var(--rihla-font); text-align:center; text-decoration:none;
+  cursor:pointer; border:1px solid transparent; touch-action:manipulation;
+}
+.m-btn--primary { background:var(--rihla-green); border-color:var(--rihla-green); color:#fff; }
+.m-btn--primary:hover:not(:disabled), .m-btn--primary:active:not(:disabled) { background:var(--rihla-green-deep); border-color:var(--rihla-green-deep); }
+.m-btn--secondary { background:#fff; border-color:var(--rihla-line); color:var(--rihla-ink); }
+.m-btn--secondary:hover:not(:disabled), .m-btn--secondary:active:not(:disabled) { background:#f4f8f8; border-color:#a9bfbe; }
+.m-btn:disabled { opacity:.55; cursor:not-allowed; }
+
+.m-icon-btn {
+  display:inline-grid; place-items:center; flex:0 0 auto;
+  width:44px; height:44px; padding:0; border-radius:50%;
+  border:1px solid var(--rihla-line); background:#fff; color:var(--rihla-ink); cursor:pointer;
+}
+.m-icon-btn:hover, .m-icon-btn:active { background:#f1f6f6; }
+
+/* ---------- Badges ---------- */
+.m-badge {
+  display:inline-flex; align-items:center; gap:6px; max-width:100%;
+  padding:4px 10px; border-radius:999px;
+  font:500 12px/1.4 var(--rihla-font); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  background:var(--rihla-mint); color:var(--rihla-green-deep);
+}
+.m-badge--waiting { background:var(--rihla-sand-soft); color:var(--rihla-slate); }
+.m-badge--alert { background:#fbe4dc; color:#8c371d; }
+
+/* ---------- Cards and progress ---------- */
+.m-card { background:#fff; border:1px solid var(--rihla-line); border-radius:var(--rihla-card-radius); padding:16px; }
+.m-progress { position:relative; height:6px; border-radius:999px; background:var(--rihla-mint); overflow:hidden; }
+/* inset-inline-start makes the fill grow from the right in Arabic. */
+.m-progress > span { position:absolute; inset-block:0; inset-inline-start:0; border-radius:inherit; background:var(--rihla-green); }
+
+/* ---------- Mobile-only chrome: hidden on tablets and desktop ---------- */
+.m-topbar, .m-tabbar, .m-only { display:none; }
+
+/* ---------- Segmented control ---------- */
+.m-segmented {
+  display:flex; gap:4px; padding:4px; overflow-x:auto; overscroll-behavior-x:contain;
+  scroll-snap-type:x proximity; scrollbar-width:none;
+  background:#fff; border:1px solid var(--rihla-line); border-radius:999px;
+}
+.m-segmented::-webkit-scrollbar { display:none; }
+.m-segmented > button {
+  flex:0 0 auto; min-height:44px; padding:10px 18px; border:0; border-radius:999px;
+  background:transparent; color:var(--rihla-ink); font:500 15px/1.2 var(--rihla-font);
+  white-space:nowrap; cursor:pointer; scroll-snap-align:start;
+}
+.m-segmented > button:hover, .m-segmented > button:active { background:#f1f6f6; }
+.m-segmented > button[aria-selected='true'] { background:var(--rihla-green); color:#fff; font-weight:600; }
+
+/* ---------- Scrollable chips ---------- */
+.m-chips { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding-block:2px; }
+.m-chips::-webkit-scrollbar { display:none; }
+.m-chip {
+  flex:0 0 auto; min-height:44px; padding:10px 16px; border-radius:999px;
+  border:1px solid var(--rihla-line); background:#fff; color:var(--rihla-ink);
+  font:500 14px/1.2 var(--rihla-font); white-space:nowrap; cursor:pointer;
+}
+.m-chip:hover, .m-chip:active { background:#f1f6f6; }
+.m-chip[aria-pressed='true'], .m-chip[aria-selected='true'] { background:var(--rihla-ink); border-color:var(--rihla-ink); color:#fff; }
+.m-chip--soft { background:#edf2f1; border-color:transparent; }
+
+/* ---------- Collapsible section (phones only render it) ---------- */
+.m-collapsible { background:#fff; border:1px solid var(--rihla-line); border-radius:var(--rihla-card-radius); overflow:hidden; }
+.m-collapsible-heading { margin:0; font:inherit; }
+.m-collapsible-heading > button {
+  display:flex; align-items:center; gap:12px; width:100%; min-height:72px; padding:16px;
+  border:0; background:transparent; color:var(--rihla-ink); text-align:start; cursor:pointer;
+}
+.m-collapsible-heading > button:active { background:#f6f9f9; }
+.m-collapsible-icon { display:grid; place-items:center; flex:0 0 40px; height:40px; border-radius:50%; background:var(--rihla-mint); color:var(--rihla-green-deep); }
+.m-collapsible-text { display:grid; flex:1; min-width:0; }
+.m-collapsible-title { font:600 17px/1.3 var(--rihla-font); }
+.m-collapsible-summary { color:var(--rihla-muted); font-size:13px; line-height:1.4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.m-collapsible-chevron { flex:0 0 auto; color:var(--rihla-ink); transition:rotate 180ms ease; }
+.m-collapsible.is-open .m-collapsible-chevron { rotate:180deg; }
+.m-collapsible-body { padding:0 16px 16px; }
+
+/* ---------- Bottom sheet (a centred dialog on wider screens) ---------- */
+.m-sheet {
+  width:min(560px, calc(100% - 32px)); max-height:calc(100dvh - 48px); padding:0; overflow:auto;
+  border:0; border-radius:24px; background:#fff; color:var(--rihla-ink);
+  box-shadow:0 24px 60px #1e344233;
+}
+.m-sheet::backdrop { background:#1e344280; }
+.m-sheet-handle { display:none; }
+.m-sheet-body { padding:24px; }
+.m-sheet-body > h2 { margin:0 0 8px; font:600 22px/1.3 var(--rihla-font); letter-spacing:-.3px; }
+.m-sheet-body > p { margin:0 0 16px; color:var(--rihla-muted); font-size:15px; line-height:1.5; }
+
+/* ---------- Sticky action bar: in the flow on wider screens ---------- */
+.m-sticky-actions { display:flex; gap:12px; flex-wrap:wrap; }
+
+/* ---------- Phones ---------- */
+@media (max-width:767.98px) {
+  .m-only { display:revert; }
+  .m-desktop-only { display:none !important; }
+
+  .m-topbar {
+    position:sticky; top:0; z-index:40;
+    display:flex; align-items:center; gap:12px;
+    min-height:calc(var(--m-topbar-h) + var(--rihla-safe-top));
+    margin-inline:calc(-1 * var(--rihla-gutter));
+    padding:calc(10px + var(--rihla-safe-top)) calc(var(--rihla-gutter) + var(--rihla-safe-end)) 10px calc(var(--rihla-gutter) + var(--rihla-safe-start));
+    background:color-mix(in srgb, var(--rihla-bg) 92%, transparent);
+    -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  }
+  .m-topbar-title {
+    flex:1; min-width:0; margin:0 !important;
+    font:600 18px/1.3 var(--rihla-font) !important; letter-spacing:-.2px !important; color:var(--rihla-ink);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    /* User-entered names keep their own direction, so the ellipsis lands at their end. */
+    unicode-bidi:plaintext;
+  }
+  .m-topbar-end { display:flex; align-items:center; gap:8px; margin-inline-start:auto; }
+  .m-topbar .rihla-language-switch { width:44px; height:44px; min-width:44px; min-height:44px; background:#fff; border-color:var(--rihla-line); font-size:15px; }
+
+  .m-tabbar {
+    position:fixed; inset-inline:0; bottom:0; z-index:50;
+    display:grid; grid-template-columns:repeat(3, 1fr);
+    padding:6px calc(8px + var(--rihla-safe-end)) calc(6px + var(--rihla-safe-bottom)) calc(8px + var(--rihla-safe-start));
+    background:#fff; border-top:1px solid var(--rihla-line);
+  }
+  .m-tab {
+    display:grid; justify-items:center; align-content:center; gap:2px; min-height:52px; padding:4px 2px;
+    border:0; background:transparent; color:var(--rihla-muted); font:500 12px/1.2 var(--rihla-font); cursor:pointer;
+  }
+  .m-tab-icon { display:grid; place-items:center; width:58px; height:30px; border-radius:999px; transition:background-color 160ms ease; }
+  .m-tab:active:not(:disabled) .m-tab-icon { background:#eef4f3; }
+  .m-tab[aria-current='page'] { color:var(--rihla-green-deep); font-weight:600; }
+  .m-tab[aria-current='page'] .m-tab-icon { background:var(--rihla-mint); }
+  .m-tab:disabled { opacity:.4; cursor:not-allowed; }
+  .m-tab-label { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  .m-sticky-actions {
+    position:fixed; inset-inline:0; bottom:0; z-index:45;
+    display:flex; align-items:center; gap:12px; flex-wrap:nowrap;
+    padding:12px calc(var(--rihla-gutter) + var(--rihla-safe-end)) calc(12px + var(--rihla-safe-bottom)) calc(var(--rihla-gutter) + var(--rihla-safe-start));
+    background:#fff; border-top:1px solid var(--rihla-line);
+    box-shadow:0 -8px 24px #1e34420d;
+  }
+  .m-sticky-actions--above-tabs { bottom:var(--m-tabbar-space); padding-bottom:12px; }
+  .m-sticky-actions > :is(button, a) { flex:1 1 0; min-width:0; }
+  .m-sticky-actions > .m-btn { padding-inline:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  .m-sheet {
+    width:100%; max-width:none; max-height:calc(100dvh - 56px - var(--rihla-safe-top));
+    margin:auto 0 0; inset-inline:0; border-radius:24px 24px 0 0;
+    transition:translate 160ms ease;
+  }
+  .m-sheet-handle { display:grid; place-items:center; height:28px; cursor:grab; touch-action:none; }
+  .m-sheet-handle > span { width:40px; height:5px; border-radius:999px; background:#d0dcdb; }
+  .m-sheet-body { padding:4px var(--rihla-gutter) calc(20px + var(--rihla-safe-bottom)); }
+  .m-sheet-body > h2 { font-size:22px; }
+
+  /* Info tips anywhere: a 44px tap area, and the text as a card above the bottom bars so it stays on screen. */
+  body .details-tip > button { width:44px; height:44px; margin:-10px; }
+  body .details-tip-text { position:fixed; inset-inline:var(--rihla-gutter); inset-block:auto calc(var(--m-actions-h) + var(--rihla-safe-bottom) + 12px); z-index:60; width:auto; max-width:none; font-size:14px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @media (max-width:767.98px) {
+    .m-sheet[open] { animation:m-sheet-rise 260ms cubic-bezier(.2,.8,.2,1) both; }
+    .m-sheet[open]::backdrop { animation:m-fade 200ms ease both; }
+  }
+  @keyframes m-sheet-rise { from { transform:translateY(100%); } to { transform:none; } }
+  @keyframes m-fade { from { opacity:0; } to { opacity:1; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-sheet, .m-collapsible-chevron, .m-tab-icon { transition:none; }
+}
+
+/* ---------- Phones: a calmer type scale (feedback: text felt too big and too much) ---------- */
+@media (max-width:767.98px) {
+  html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  .m-topbar-title { font-size:17px !important; }
+  .m-btn { min-height:48px; font-size:15px; }
+  .m-segmented > button { font-size:14px; padding:10px 16px; }
+  .m-chip { font-size:13px; }
+  .m-collapsible-heading > button { min-height:64px; padding:14px; }
+  .m-collapsible-title { font-size:16px; }
+  .m-collapsible-icon { flex-basis:36px; height:36px; }
+}

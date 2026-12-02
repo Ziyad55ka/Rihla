@@ -4,9 +4,17 @@ import type { InfoStatus, SarPrice } from '../../types/proposal'
 import { ClockIcon, InfoIcon } from './icons'
 import { useSar } from './useSar'
 
+// A3: what each label means, for anyone who has not seen it before.
+const statusMeaning: Record<InfoStatus, string> = {
+  Sourced: 'Taken from a live search or a booking site at the last check.',
+  Estimated: 'Worked out from similar prices. Check it on the booking site.',
+  Unconfirmed: 'A rough guide only. No source confirmed it.',
+  'Not available': 'No reliable price was found.',
+}
+
 export function StatusBadge({ status }: { status: InfoStatus }) {
   const { t } = useLanguage()
-  return <span className={`planning-badge${status === 'Sourced' ? ' planning-badge--ready' : status === 'Unconfirmed' ? ' planning-badge--conflict' : ' details-badge--neutral'}`}>{t(statusLabels[status])}</span>
+  return <span title={t(statusMeaning[status])} className={`planning-badge${status === 'Sourced' ? ' planning-badge--ready' : status === 'Unconfirmed' ? ' planning-badge--conflict' : ' details-badge--neutral'}`}>{t(statusLabels[status])}<span className="sr-only"> ({t(statusMeaning[status])})</span></span>
 }
 
 /** Said once, above the flights. */

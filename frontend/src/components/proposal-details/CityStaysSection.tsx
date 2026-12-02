@@ -26,19 +26,19 @@ function Hotel({ stay, city, limits }: { stay: CityStay; city: string; limits: P
     {search
       ? <a className="trip-primary" href={search} target="_blank" rel="noopener noreferrer">{t('Search for hotels in {city}', { city })} <ExternalIcon /></a>
       : <p className="details-hint">{t('No booking link')}</p>}
-    <p className="details-hint details-inline">{t('We did not find a confirmed hotel in {city}', { city })}{roomsHint}</p>
-    <p className="details-hint" role="status">{t('No reliable hotel price was available. Open the booking search to check live prices for your dates and group.')}</p>
+    <p className="details-hint details-inline">{t('Choose a hotel in {city} that suits you', { city })}{roomsHint}</p>
+    <p className="details-hint" role="status">{t('Check live prices for your dates and group.')}</p>
   </div>
   return <div className="details-hotel">
     {average && <p className="details-hint">{t('Average for comparable hotels, per room per night. Not a quote for a particular hotel.')}</p>}
-    {nearby && <p className="details-hint" role="status">{t('Reference average from nearby dates. Hotel availability and the final price for your trip are not confirmed; search Booking for your dates.')}</p>}
+    {nearby && <p className="details-hint" role="status">{t('Estimated from nearby dates. Check live prices for your dates.')}</p>}
     {stay.hotel_stars && <p className="details-hint">{t('{stars} stars', { stars: stay.hotel_stars })}</p>}
     {name && stay.hotel_image && <div className="details-hotel-photo"><PlacePhoto key={stay.hotel_image.url} image={stay.hotel_image} place={name} /></div>}
-    {name ? <h4 className="details-hotel-name"><bdi>{name}</bdi>{stay.hotel_name.status === 'Unconfirmed' && <StatusBadge status="Unconfirmed" />}</h4> : <p className="details-no-hotel">{t('The hotel is not confirmed yet')}</p>}
+    {name ? <h4 className="details-hotel-name"><bdi>{name}</bdi>{stay.hotel_name.status === 'Unconfirmed' && <StatusBadge status="Unconfirmed" />}</h4> : <p className="details-no-hotel">{t('Hotel to choose · estimated price')}</p>}
     {stay.area && <p className="details-hint">{t('Suggested area:')} <bdi>{stay.area}</bdi></p>}
     {price.amount_sar
       ? <><div className="details-value details-share"><PriceValue price={price} unit="per night" /><PriceAgeBadge pricedAt={stay.priced_at} limits={limits} />{stay.hotel_source && <Hint text={`${t('Source:')} ${stay.hotel_source}`} />}</div></>
-      : <p className="details-hint" role="status">{t('No reliable hotel price was available. Open the booking search to check live prices for your dates and group.')}</p>}
+      : <p className="details-hint" role="status">{t('Check live prices for your dates and group.')}</p>}
     <div className="details-hotel-actions">
       {direct
         ? <>

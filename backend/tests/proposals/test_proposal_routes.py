@@ -521,3 +521,31 @@ def test_final_check_lists_what_is_missing_once(api, monkeypatch) -> None:
     body = api().get(f"/api/trips/{TRIP}/proposals/{TRIP}/final-check").json()
     assert body["missing"] == ["activities"]
     assert "Activities" in body["details"][0]
+
+
+@pytest.mark.parametrize(
+    ("code", "stage"),
+    [
+        ("flight_source_unavailable", "flights"),
+        ("search_quota", "research"),
+        ("model_invalid_output", "planner"),
+        ("no_proposals", "validation"),
+        ("regeneration_limit", None),
+    ],
+)
+def test_every_generation_failure_names_its_stage(code, stage) -> None:
+    from app.services.generation_errors import failure_stage
+
+    assert failure_stage(code) == stage
+
+
+def test_a_failed_revision_says_where_it_stopped_and_that_nothing_changed() -> None:
+    from app.api.routes.proposals import _revision_failure
+
+    detail = _revision_failure("search_quota", "research", "Today's allowance ran out.")
+    assert detail == {
+        "code": "search_quota",
+        "stage": "research",
+        "unchanged": True,
+        "message": "Today's allowance ran out.",
+    }

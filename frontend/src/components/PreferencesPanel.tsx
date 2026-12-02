@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { clearDraft, readDraft, saveDraft } from '../lib/drafts'
 import { BedDouble, Check, CheckCircle2, ChevronDown, LockKeyhole, MapPin, Mountain, Palmtree, Landmark, Tickets, Utensils, Trees, Users, ShieldCheck, CircleAlert, Minus, Plus } from 'lucide-react'
 import { editablePreferences, formatInterestPreference, getPreferences, INTEREST_FOCUS, parseInterestPreference, preferenceError, preferencesForForm, savePreferences, type InterestFocus } from '../lib/preferences'
 import { checkTravelDates } from '../lib/date-check'
@@ -10,6 +11,8 @@ import { DestinationDiscovery } from './DestinationDiscovery'
 import { formatAccommodation, parseAccommodation, toggleHotelClass } from '../lib/accommodation'
 import { stepBudget } from '../lib/budget'
 import { FlyIcon } from './FlightIcons'
+import { usePhone } from './mobile/usePhone'
+import { StickyActions } from './mobile/StickyActions'
 
 const interestLabels: Record<InterestFocus, string> = {
   adventure_sports: 'Adventure',
@@ -45,15 +48,30 @@ function PreferenceImportance({ id, value, onChange }: { id: string; value: Impo
 
 export function PreferencesForm({ tripId, initial, onSaved }: { tripId: string; initial: SavedPreferences; onSaved: () => void }) {
   const { t, locale } = useLanguage()
-  const [values, setValues] = useState<MemberPreferences>(() => preferencesForForm(initial))
+  const draftKey = `preferences:${tripId}`
+  const draft = readDraft<MemberPreferences>(draftKey)
+  const [values, setValues] = useState<MemberPreferences>(() => draft ?? preferencesForForm(initial))
   const [savedAt, setSavedAt] = useState(initial.updated_at)
-  const [dirty, setDirty] = useState(false)
+  const [dirty, setDirty] = useState(draft !== null)
+  useEffect(() => { if (dirty) saveDraft(draftKey, values) }, [dirty, draftKey, values])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [dateCheck, setDateCheck] = useState<{ range: string; state: DateCheck['status'] | 'checking' | 'error' } | null>(null)
   const [checkAttempt, setCheckAttempt] = useState(0)
   const feedback = useRef<HTMLParagraphElement>(null)
+  // Phones fill one section at a time, with Back / Next in a sticky bar.
+  const phone = usePhone()
+  const [step, setStep] = useState(0)
+  const form = useRef<HTMLFormElement>(null)
+  const stepTitles = ['Where would you like to go?', 'Your travel essentials', 'Make it your kind of trip']
+  const goTo = (next: number) => { setStep(next); window.scrollTo({ top: 0 }) }
+  const nextStep = () => {
+    // Only the visible section is checked, so required fields are filled before moving on.
+    const invalid = form.current?.querySelectorAll<HTMLFieldSetElement>('fieldset.preferences-fields')[step]?.querySelector<HTMLInputElement>(':invalid')
+    if (invalid) { invalid.reportValidity(); return }
+    goTo(Math.min(step + 1, 2))
+  }
   useEffect(() => { if (error) feedback.current?.focus() }, [error])
   const interests = parseInterestPreference(values.interests.value)
   const hotel = parseAccommodation(values.accommodation.value)
@@ -92,7 +110,7 @@ export function PreferencesForm({ tripId, initial, onSaved }: { tripId: string; 
         destinations: { ...values.destinations, importance: 'Flexible' },
         flights: { ...values.flights, importance: 'Flexible' },
       })
-      setValues(editablePreferences(result)); setSavedAt(result.updated_at); setDirty(false)
+      setValues(editablePreferences(result)); setSavedAt(result.updated_at); setDirty(false); clearDraft(draftKey)
       setNotice('Your preferences have been saved. You can edit them throughout planning.')
       onSaved()
     } catch (err) { setError(err instanceof Error ? err.message : 'Could not save your preferences. Your edits are still here.') }
@@ -104,14 +122,18 @@ export function PreferencesForm({ tripId, initial, onSaved }: { tripId: string; 
     if (nextValue.length > 500) { setError('Your interest notes are too long to add these answers. Shorten them and try again.'); return }
     change('interests', { ...values.interests, value: nextValue })
   }
-  return <form className="trip-form preferences-form" onSubmit={(event) => void submit(event)}>
-    <fieldset disabled={busy} tabIndex={-1} className="preferences-fields preferences-destination" id="preferences-destination">
+  return <form ref={form} className="trip-form preferences-form" onSubmit={(event) => void submit(event)}>
+    {phone && <div className="m-steps" aria-live="polite">
+      <p>{t('Step {current} of {total}', { current: (step + 1).toLocaleString(locale), total: (3).toLocaleString(locale) })} · {t(stepTitles[step])}</p>
+      <span className="m-progress" aria-hidden="true"><span style={{ width: `${(step + 1) / 3 * 100}%` }} /></span>
+    </div>}
+    <fieldset disabled={busy} tabIndex={-1} className="preferences-fields preferences-destination" id="preferences-destination" hidden={phone && step !== 0}>
       <legend><span className="preferences-section-number">01</span><span>{t('Where would you like to go?')}</span><span className="preferences-optional-label">{t('Optional')}</span></legend>
       <label htmlFor="preference-destinations">{t('Destinations')}<span aria-hidden="true">{values.destinations.value.length}/500</span></label>
       <input type="text" id="preference-destinations" maxLength={500} autoComplete="off" value={values.destinations.value} placeholder={t('For example: Paris, Japan, or a beach destination')} aria-describedby="destinations-help" onChange={event => change('destinations', { ...values.destinations, value: event.target.value })} />
       <div className="destination-help-row"><p id="destinations-help">{t('Add cities or countries. We’ll combine the group’s wishes.')}</p><DestinationDiscovery onChoose={applyDiscovery} /></div>
     </fieldset>
-    <fieldset disabled={busy} tabIndex={-1} className="preferences-fields" id="preferences-essentials">
+    <fieldset disabled={busy} tabIndex={-1} className="preferences-fields" id="preferences-essentials" hidden={phone && step !== 1}>
       <legend><span className="preferences-section-number">02</span><span>{t('Your travel essentials')}</span><span className="preferences-required-label">{t('Required')}</span></legend>
       <div className="preferences-grid">
         <div><label htmlFor="departure-city">{t('Departure city')}</label><input id="departure-city" required pattern=".*\S.*" autoComplete="address-level2" maxLength={100} value={values.departure_city} placeholder={t('City or airport code, e.g. Riyadh or RUH')} onChange={(event) => change('departure_city', event.target.value)} /></div>
@@ -136,7 +158,7 @@ export function PreferencesForm({ tripId, initial, onSaved }: { tripId: string; 
       </p>}
       <p className="preferences-limit-note"><ShieldCheck size={16} aria-hidden="true" />{t('Your budget and dates are firm limits. Both dates count as available days.')}</p>
     </fieldset>
-    <fieldset disabled={busy} tabIndex={-1} className="preferences-fields preferences-optional" id="preferences-style">
+    <fieldset disabled={busy} tabIndex={-1} className="preferences-fields preferences-optional" id="preferences-style" hidden={phone && step !== 2}>
       <legend><span className="preferences-section-number">03</span><span>{t('Make it your kind of trip')}</span><span className="preferences-optional-label">{t('Optional')}</span></legend>
       <div className="preference-choice preference-interests">
         <div>
@@ -171,8 +193,14 @@ export function PreferencesForm({ tripId, initial, onSaved }: { tripId: string; 
     </fieldset>
     {error && <p ref={feedback} tabIndex={-1} className="trip-feedback trip-feedback--error" role="alert">{t(error)}</p>}
     {notice && <p className="trip-feedback trip-feedback--success" role="status">{t(notice)}</p>}
-    <div className={`trip-form-actions preferences-actions${dirty ? ' preferences-actions--dirty' : ''}`}><button type="submit" className="trip-primary" disabled={busy || !dirty}>{busy ? t("Saving…") : t("Save preferences")} <span aria-hidden="true"><FlyIcon /></span></button>
-      <span className="preferences-save-status" role="status">{dirty ? t("Unsaved changes") : savedAt ? t('Saved {date}', { date: new Date(savedAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) }) : t("No preferences saved yet")}</span></div>
+    {phone && <p className="preferences-save-status m-save-status" role="status">{dirty ? t("Unsaved changes") : savedAt ? t('Saved {date}', { date: new Date(savedAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) }) : t("No preferences saved yet")}</p>}
+    {phone ? <StickyActions>
+      <button type="button" className="m-btn m-btn--secondary" disabled={step === 0 || busy} onClick={() => goTo(step - 1)}>{t('Back')}</button>
+      {step < 2 ? <button type="button" className="m-btn m-btn--primary" onClick={nextStep}>{t('Next')}</button>
+        : <button type="submit" className="m-btn m-btn--primary" disabled={busy || !dirty}>{busy ? t("Saving…") : t("Save preferences")}</button>}
+    </StickyActions>
+    : <div className={`trip-form-actions preferences-actions${dirty ? ' preferences-actions--dirty' : ''}`}><button type="submit" className="trip-primary" disabled={busy || !dirty}>{busy ? t("Saving…") : t("Save preferences")} <span aria-hidden="true"><FlyIcon /></span></button>
+      <span className="preferences-save-status" role="status">{dirty ? t("Unsaved changes") : savedAt ? t('Saved {date}', { date: new Date(savedAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) }) : t("No preferences saved yet")}</span></div>}
   </form>
 }
 

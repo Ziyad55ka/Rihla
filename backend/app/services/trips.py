@@ -35,8 +35,18 @@ async def trip_rpc[T](
             )
         if message == "proposal_not_found":
             raise HTTPException(404, "This proposal has been replaced.")
+        if message == "trip_closed" and name == "rihla_join_trip":
+            raise HTTPException(
+                409,
+                "This trip is already final, so it can't take new members. "
+                "Ask the administrator if there is a new trip to join.",
+            )
         if code == "P0001" and name == "rihla_join_trip":
-            raise HTTPException(404, "This invitation is invalid, expired or revoked.")
+            raise HTTPException(
+                404,
+                "This invitation is invalid, expired or revoked. "
+                "Ask the trip administrator for a new one.",
+            )
         if response.status_code == 403 or code == "42501":
             raise HTTPException(403, "You do not have permission for this trip action.")
         if name in {"rihla_get_activity_selection", "rihla_set_activity_selection"}:

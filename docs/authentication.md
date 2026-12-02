@@ -97,3 +97,27 @@ Do not copy access tokens or passwords into screenshots, logs, commits, or share
 | Link opens wrong address | Fix Site URL and redirect allow-list, then request a fresh confirmation. |
 
 Trips, permissions, invitations, preferences/readiness and shared dates have since been implemented. The user chose a Free-plan backend endpoint limit for **five failed logins within fifteen minutes**, with the direct Supabase Auth bypass explicitly acknowledged; see [current verification and limits](sprint-1-verification.md). Hosted verification and team acceptance remain separate. Password recovery is outside the agreed Sprint 1 slice. Local-session sign-out clears/revokes the session via Supabase; a previously copied JWT can remain usable until expiry, so do not describe this as immediate revocation of all access tokens.
+
+## Forgot password
+
+The sign-in form links to `/forgot-password`. It calls `resetPasswordForEmail` with
+`redirectTo = <origin>/reset-password` and always shows the same message, so it never
+reveals which emails have an account. Only a rate limit or a lost connection is
+reported. Resending waits 60 seconds.
+
+The link opens `/reset-password`. Supabase signs the person in through the link; they
+choose a new password (at least eight characters, confirmed, with show/hide) and go
+to their trips. An expired or used link shows that message and a form to send a new
+one. Supabase reports it in the URL (`error_code`), which the app reads before the
+client clears it.
+
+Dashboard settings (done by a project owner):
+
+1. **Authentication → URL Configuration → Redirect URLs**: add
+   `http://localhost:5173/reset-password`, `http://127.0.0.1:5173/reset-password` and,
+   when deployed, `https://<your-frontend>/reset-password`.
+2. **Authentication → Emails → Reset Password**: the template's link must stay
+   `{{ .ConfirmationURL }}`. Optionally write the text in Arabic and English.
+3. Optional, recommended: **Authentication → Emails → SMTP Settings** with your own
+   sender (for example Gmail with an app password). The built-in sender allows only a
+   few emails per hour for the whole project.

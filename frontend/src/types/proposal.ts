@@ -510,6 +510,8 @@ export interface GenerationIssue {
   /** Why the flight searches found nothing, most frequent first. */
   causes?: { kind: string; text: string }[]
   suggestions: GenerationSuggestion[]
+  /** Which step stopped, when one did. */
+  stage?: 'flights' | 'research' | 'planner' | 'validation' | 'save' | null
 }
 
 /** How well a proposal fits the group. Anonymous: nobody's own score is stored. */

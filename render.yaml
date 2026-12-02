@@ -27,17 +27,26 @@ services:
         sync: false
       - key: OPENROUTER_API_KEY
         sync: false
+      # The app's AI model, through OpenRouter.
       - key: OPENROUTER_MODEL
-        sync: false
+        value: google/gemini-3.6-flash
       - key: OPENROUTER_PROVIDER
-        sync: false
-      - key: GEMINI_API_KEY
-        sync: false
-      - key: GEMINI_MODEL
-        sync: false
+        value: google-ai-studio
       - key: TAVILY_API_KEY
         sync: false
       - key: IGNAV_API_KEY
         sync: false
       - key: SERPAPI_API_KEY
+        sync: false
+      # Trip emails (US-17, US-20, US-24). Leave TRIP_EMAILS_ENABLED false until set.
+      - key: TRIP_EMAILS_ENABLED
+        value: "false"
+      - key: TRIP_EMAIL_PROVIDER
+        value: gmail
+      - key: GMAIL_ADDRESS
+        sync: false
+      - key: GMAIL_APP_PASSWORD
+        sync: false
+      # The Vercel URL, used for links in emails.
+      - key: TRIP_APP_URL
         sync: false

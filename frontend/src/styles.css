@@ -12,6 +12,17 @@
   --rihla-teal:#2f8f86;
   --rihla-slate:#2f4a5c;
   --rihla-sand:#d29a5f;
+  /* Mobile design tokens: soft badges and the active tab, warnings and trade-offs. */
+  --rihla-mint:#d6e7e6;
+  --rihla-sand-soft:#f6ebdf;
+  --rihla-card-radius:18px;
+  --rihla-gutter:20px;
+  --rihla-tap:44px;
+  --rihla-safe-top:env(safe-area-inset-top, 0px);
+  --rihla-safe-bottom:env(safe-area-inset-bottom, 0px);
+  --rihla-safe-start:env(safe-area-inset-left, 0px);
+  --rihla-safe-end:env(safe-area-inset-right, 0px);
+  /* Breakpoints: 480 (small phone), 768 (phone / tablet), 1024 (tablet / desktop). */
   /* Onest for English, Alexandria for Arabic: each script takes its own font. */
   --rihla-font:'Onest','Alexandria',system-ui,sans-serif;
   font-family:var(--rihla-font);
@@ -48,8 +59,10 @@
 }
 body {
   margin:0;
-  min-width:320px
+  min-width:320px;
+  overflow-wrap:break-word
 }
+img,svg,video { max-width:100% }
 button,a {
   -webkit-tap-highlight-color:transparent
 }
@@ -146,7 +159,7 @@ h1 {
 }
 .foundation-label {
   position:absolute;
-  right:0;
+  inset-inline-end:0;
   bottom:54px;
   display:flex;
   align-items:center;
@@ -372,7 +385,7 @@ h3 {
   line-height:1.7
 }
 .phase-label {
-  margin-left:auto;
+  margin-inline-start:auto;
   font-size:10px;
   white-space:nowrap;
   color:#798e8d
@@ -422,7 +435,7 @@ h3 {
     padding:10px 0
   }
   .card-footer button {
-    margin-left:auto
+    margin-inline-start:auto
   }
   .status-detail {
     min-height:63px
@@ -536,3 +549,6 @@ h3 {
     }
   }
 }
+
+/* Read by screen readers only. */
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }

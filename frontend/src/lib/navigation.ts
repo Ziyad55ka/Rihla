@@ -2,11 +2,12 @@ export type WorkspaceRoute =
   | { page: 'trips' | 'create' | 'join' | 'account' }
   | { page: 'detail' | 'preferences' | 'final-plan'; tripId: string }
   | { page: 'proposal'; tripId: string; proposalId: string }
-export type Route = WorkspaceRoute | { page: 'home' | 'login' | 'signup' | 'setup' | 'not-found' }
+export type Route = WorkspaceRoute | { page: 'home' | 'login' | 'signup' | 'forgot' | 'reset' | 'setup' | 'not-found' }
 
 export function readRoute(path: string): Route {
   const routes: Record<string, Route> = {
     '/': { page: 'home' }, '/login': { page: 'login' }, '/signup': { page: 'signup' },
+    '/forgot-password': { page: 'forgot' }, '/reset-password': { page: 'reset' },
     '/setup': { page: 'setup' }, '/trips': { page: 'trips' }, '/trips/new': { page: 'create' },
     '/trips/join': { page: 'join' }, '/account': { page: 'account' },
   }

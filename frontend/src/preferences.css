@@ -81,7 +81,7 @@
 .discovery-actions { display:flex; align-items:center; justify-content:space-between; gap:16px; }
 html[dir=rtl] .preferences-heading h1 { letter-spacing:normal; }
 @media(min-width:1060px) { .interest-focus-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
-@media(max-width:700px) {
+@media (max-width:767.98px) {
   .preferences-heading { flex-direction:column; gap:6px; }
   .preferences-heading h1 { letter-spacing:normal!important; }
   .preferences-section-nav { margin-block:18px; gap:6px; }
@@ -112,3 +112,38 @@ html[dir=rtl] .preferences-heading h1 { letter-spacing:normal; }
 .hotel-flexibility legend { font-size:14px; margin-bottom:8px; }
 .hotel-flexibility label { display:inline-flex!important; align-items:center; gap:10px; min-height:44px; margin-inline-end:24px; cursor:pointer; }
 .preferences-form .hotel-flexibility input[type='checkbox'] { width:20px; height:20px; min-height:20px; padding:0; flex:0 0 20px; accent-color:var(--rihla-green); border-radius:4px; }
+
+/* ---------- Phones: one step at a time, sticky Back / Next, discovery as a bottom sheet ---------- */
+@media (max-width:767.98px) {
+  .trip-workspace .preferences-page { padding-bottom:calc(var(--m-actions-h) + var(--rihla-safe-bottom)); }
+  .trip-workspace .preferences-heading h1 { font-size:26px; font-weight:600; }
+  .preferences-section-nav { display:none; }
+  .preferences-privacy { max-width:none; }
+  .preferences-privacy p { position:static; width:auto; font-size:14px; }
+  .preferences-fields[hidden] { display:none; }
+  .preferences-fields { background:#fff; border-radius:var(--rihla-card-radius); padding:16px; }
+  .preferences-form :is(input, textarea, select) { font-size:16px; }
+  .preferences-form input::placeholder, .preferences-form textarea::placeholder { font-size:15px; }
+  .m-steps { display:grid; gap:8px; }
+  .m-steps > p { margin:0; color:var(--rihla-muted); font-size:14px; font-weight:500; }
+  .m-save-status { margin:0; font-size:13px; }
+  .preference-importance { max-width:none; }
+  .interest-focus { font-size:14px; }
+  .interest-focus:active { background:#e5f2f1; }
+  .budget-step:active:not(:disabled) { background:var(--rihla-green); color:#fff; }
+  .hotel-class-options button { flex:1 1 calc(50% - 10px); }
+  .discovery-dialog { width:100%; max-width:none; max-height:calc(100dvh - 56px); margin:auto 0 0; border-radius:24px 24px 0 0; padding:20px var(--rihla-gutter) calc(20px + var(--rihla-safe-bottom)); }
+  .discovery-actions { flex-direction:column-reverse; align-items:stretch; }
+  .discovery-actions > button { min-height:52px; border-radius:999px; justify-content:center; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width:767.98px) {
+  .discovery-dialog[open] { animation:m-sheet-rise 260ms cubic-bezier(.2,.8,.2,1) both; }
+}
+
+/* iOS draws date fields wider than their box; keep them inside the card. */
+@media (max-width:767.98px) {
+  .preferences-form input[type='date'] { -webkit-appearance:none; appearance:none; display:block; width:100%; min-width:0; max-width:100%; min-height:52px; }
+  .preferences-form input[type='date']::-webkit-date-and-time-value { text-align:start; }
+  .preferences-fields > legend { font-size:17px; }
+  .trip-workspace .preferences-heading h1 { font-size:22px; }
+}

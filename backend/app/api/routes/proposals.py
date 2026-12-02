@@ -20,7 +20,11 @@ from app.services.flight_refresh import (
     refresh_flights,
     report_missing_flight,
 )
-from app.services.generation_errors import GenerationNeedsChanges, no_proposals_error
+from app.services.generation_errors import (
+    GenerationNeedsChanges,
+    failure_stage,
+    no_proposals_error,
+)
 from app.services.generation_inputs import (
     FlightContext,
     GenerationInputsError,
@@ -704,18 +708,35 @@ async def revise_trip_proposal(
         status, message = INPUT_FAILURES.get(
             exc.code, (503, "Revision storage is unavailable.")
         )
-        raise HTTPException(status, message) from exc
+        raise HTTPException(
+            status,
+            _revision_failure(
+                exc.code, "save" if exc.code == "unavailable" else None, message
+            ),
+        ) from exc
     except (OptionRejected, GenerationBlocked) as exc:
         raise HTTPException(
             422,
-            "No change could be verified within the group’s dates, budget and "
-            "requirements. Try different feedback.",
+            _revision_failure(
+                "no_change",
+                "validation",
+                "No change could be verified within the group’s dates, budget and "
+                "requirements. Try different feedback.",
+            ),
         ) from exc
     except ResearchError as exc:
+        status, message = RESEARCH_FAILURES.get(
+            exc.code, (503, "AI research is unavailable.")
+        )
         raise HTTPException(
-            503, "AI research is unavailable. Your proposal is unchanged."
+            status, _revision_failure(exc.code, failure_stage(exc.code), message)
         ) from exc
     return {"revision": revised.revision}
+
+
+def _revision_failure(code: str, stage: str | None, message: str) -> dict:
+    """A2: which step stopped. The page adds that the proposal is unchanged."""
+    return {"code": code, "stage": stage, "unchanged": True, "message": message}
 
 
 @router.post("/{trip_id}/proposals", response_model=GeneratedProposals)
@@ -782,6 +803,7 @@ async def generate_trip_proposals(
         detail = {
             "message": " ".join(blocked.messages),
             "categories": blocked.categories,
+            "stage": "validation",
         }
         if blocked.categories == ["budget"]:
             detail.update(
@@ -825,6 +847,7 @@ async def generate_trip_proposals(
             status,
             {
                 "code": error.code,
+                "stage": failure_stage(error.code),
                 "message": message,
                 "suggestions": [
                     {

@@ -14,14 +14,20 @@ import { TransfersSection } from './proposal-details/TransfersSection'
 import { DetailScope } from './proposal-details/detailScope'
 import { FlightPriceReview } from './FlightPriceReview'
 import '../comparison.css'
+import { MobileComparison } from './MobileComparison'
+import { usePhone } from './mobile/usePhone'
 
 export function ProposalComparison({ proposals, stored, isAdmin, onChanged, onBack }: {
   proposals: Proposal[]; stored: StoredProposals; isAdmin: boolean; onChanged: () => void; onBack: () => void
 }) {
   const { t, language } = useLanguage()
   const dialog = useRef<HTMLDialogElement>(null)
+  const phone = usePhone()
   useEffect(() => { if (!dialog.current?.open) dialog.current?.showModal() }, [])
   const limits = { freshHours: stored.price_fresh_hours ?? 3, staleHours: stored.price_stale_hours ?? 24, fallback: stored.generated_at }
+  if (phone) return <dialog ref={dialog} className="comparison-screen m-compare-screen" aria-label={t('Compare proposals')} onClose={onBack}>
+    <MobileComparison dialog={dialog} proposals={proposals} stored={stored} isAdmin={isAdmin} onChanged={onChanged} />
+  </dialog>
   return <dialog ref={dialog} className="comparison-screen" aria-label={t('Compare proposals')} onClose={onBack}>
     <div className="comparison-toolbar"><h2>{t('Compare proposals')}</h2><button type="button" className="trip-secondary" onClick={() => dialog.current?.close()}>{t('Change selection')}</button></div>
     <div className="comparison-scroll"><div className="comparison-panes" style={{ gridTemplateColumns: `repeat(${proposals.length}, minmax(0, 1fr))`, minWidth: `${proposals.length * 20}rem` }}>
