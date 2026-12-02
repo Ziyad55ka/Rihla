@@ -455,3 +455,23 @@ html[dir='rtl'] .proposal-details :is(h1,h2,h3), html[dir='rtl'] .proposals-pane
 @media (prefers-reduced-motion: no-preference) and (max-width:767.98px) {
   .proposal-details .trip-approval-dialog[open] { animation:m-sheet-rise 260ms cubic-bezier(.2,.8,.2,1) both; }
 }
+
+/* ---------- Phones: final plan with the gradient summary first, then a day-by-day timeline ---------- */
+@media (max-width:767.98px) {
+  .proposal-details.final-plan { gap:20px; padding-block-end:24px; }
+  .proposal-details .m-final-hero { display:grid; gap:12px; }
+  .proposal-details .m-final-hero > .m-badge { justify-self:start; white-space:normal; }
+  .proposal-details .m-final-hero .final-plan-members { margin:0; }
+  .proposal-details .final-plan-days { order:-1; }
+  .proposal-details.final-plan > section { margin-block-start:0; }
+  .proposal-details.final-plan .activity-selection-note { font-size:14px; }
+  .proposal-details .m-final-hero { order:-2; }
+  .proposal-details .final-plan-stays { grid-template-columns:1fr; }
+  .proposal-details .final-plan-flight, .proposal-details .final-plan-stays > li { border-radius:var(--rihla-card-radius); }
+  .proposal-details.final-plan .activity-daily-plan > ol { position:relative; padding-inline-start:28px; }
+  .proposal-details.final-plan .activity-daily-plan > ol::before { content:''; position:absolute; inset-block:8px; inset-inline-start:9px; width:2px; border-radius:2px; background:var(--rihla-mint); }
+  .proposal-details.final-plan .activity-day { position:relative; overflow:visible; border-radius:var(--rihla-card-radius); background:#fff; }
+  .proposal-details.final-plan .activity-day::before { content:''; position:absolute; inset-block-start:20px; inset-inline-start:-25px; width:14px; height:14px; border-radius:50%; background:var(--rihla-green); box-shadow:0 0 0 4px var(--rihla-bg); }
+  .proposal-details.final-plan .activity-day > header { border-radius:var(--rihla-card-radius) var(--rihla-card-radius) 0 0; background:var(--rihla-mint); }
+  .proposal-details.final-plan .activity-day-visit > .details-photo { width:64px; min-width:64px; height:64px; }
+}
