@@ -168,6 +168,10 @@
   .m-sheet-handle > span { width:40px; height:5px; border-radius:999px; background:#d0dcdb; }
   .m-sheet-body { padding:4px var(--rihla-gutter) calc(20px + var(--rihla-safe-bottom)); }
   .m-sheet-body > h2 { font-size:22px; }
+
+  /* Info tips anywhere: a 44px tap area, and the text as a card above the bottom bars so it stays on screen. */
+  body .details-tip > button { width:44px; height:44px; margin:-10px; }
+  body .details-tip-text { position:fixed; inset-inline:var(--rihla-gutter); inset-block:auto calc(var(--m-actions-h) + var(--rihla-safe-bottom) + 12px); z-index:60; width:auto; max-width:none; font-size:14px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -167,6 +167,7 @@ html[dir=rtl] .planning-overview-title h1,html[dir=rtl] .planning-status-summary
   .m-prefs-card > p { margin:0; color:var(--rihla-muted); font-size:15px; line-height:1.5; }
   .m-prefs-card .trip-role { justify-self:start; }
   .m-refresh { width:100%; }
+  .m-prefs-card .planning-next-step { width:100%; }
 
   .planning-own-note { font-size:14px; border-radius:14px; }
   .planning-privacy-note { font-size:14px; line-height:1.6; color:var(--rihla-muted); margin:0; }
@@ -207,3 +208,6 @@ html[dir=rtl] .planning-overview-title h1,html[dir=rtl] .planning-status-summary
 
 .planning-waiting { display:flex; align-items:center; gap:6px; margin:8px 0 0; padding:6px 12px; border-radius:999px; width:fit-content; max-width:100%; background:var(--rihla-cream, #edf2f1); color:var(--rihla-ink, #1e3442); font-weight:600; font-size:.9rem; }
 .planning-next-step { margin-top:12px; }
+
+/* The role tip sits at the row's far end, so it opens inward instead of past the screen edge. */
+.planning-overview-actions .details-tip-text { inset-inline-start:auto; inset-inline-end:0; }

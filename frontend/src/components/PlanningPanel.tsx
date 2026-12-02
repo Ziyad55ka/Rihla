@@ -86,6 +86,7 @@ export function PlanningPanel({ trip, revision, onRefresh, onPreferences, sectio
           <div className="m-prefs-card-head"><h2>{t(stage?.title ?? 'A little closer to somewhere new.')}</h2>{readyLabel && <span className={`m-badge${readyLabel === 'Ready' ? '' : ' m-badge--waiting'}`}>{t(readyLabel)}</span>}</div>
           <p>{t(stage?.copy ?? (error ? 'Refresh to see the latest planning status.' : 'Checking your saved preferences and the group’s shared travel dates…'))}</p>
           {waitingLine && <p className="planning-waiting"><UsersRound size={15} aria-hidden="true" /> {waitingLine}</p>}
+          {step?.action && step.action !== 'preferences' && stepAction}
           {current?.own_readiness.status === 'Incomplete' && <p className="planning-own-note">{t("For your readiness, add:")} {current.own_readiness.missing_fields.map((field) => t(missingFieldLabels[field])).join('، ')}{t('. Complete all required fields before saving.')}</p>}
           <button className="m-btn m-btn--primary" type="button" onClick={onPreferences}><SlidersHorizontal size={18} aria-hidden="true" />{hasSaved === true ? t('Edit preferences') : t('Enter preferences')}</button>
           <span className="trip-role">{t(trip.role === 'administrator' ? 'You’re the administrator' : 'You’re a member')}<Hint text={t(trip.role === 'administrator' ? 'You invite people, generate the proposals, request changes and approve the final plan.' : 'You add your preferences, compare the proposals and choose your activities. The administrator approves the final plan.')} /></span>
