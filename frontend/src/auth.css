@@ -74,3 +74,22 @@
 
 .auth-forgot-link { justify-self:end; margin-top:-6px; border:0; padding:0; background:none; color:var(--auth-ink); font:inherit; font-size:11px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .auth-forgot-link:disabled { opacity:.6; cursor:default; }
+
+/* ---------- Phones: 44px targets, 16px fields, the submit button full width ---------- */
+@media (max-width:767.98px) {
+  .auth-header.rihla-navbar { grid-template-columns:1fr auto; }
+  .auth-header.rihla-navbar .auth-brand { min-height:44px; display:inline-flex; align-items:center; }
+  .auth-header .rihla-navbar-action, .auth-back { min-height:44px !important; }
+  .auth-header .rihla-language-switch { width:44px; height:44px; min-width:44px; min-height:44px; font-size:15px; }
+  .auth-mode-switch button { min-height:44px; font-size:15px; }
+  .auth-switch-prompt button, .auth-page .trip-text-button, .auth-page a:not(.auth-brand) { min-height:44px; display:inline-flex; align-items:center; }
+  .auth-page :is(input, select, textarea) { font-size:16px; }
+  .auth-page label { font-size:15px; }
+  .auth-account-container { max-width:none; margin-inline:0; border-radius:var(--rihla-card-radius); padding:20px 16px; }
+  .auth-page button[type='submit'] { width:100%; min-height:52px; border-radius:999px; font-size:15px; }
+  .auth-page .password-toggle { width:44px; height:44px; top:2px; }
+  .auth-page .auth-eyebrow { font-size:12px; letter-spacing:.6px; }
+  .auth-page :is(.auth-forgot-link, .auth-switch-prompt, .auth-switch-prompt button, .auth-back span) { font-size:14px; }
+  .auth-page .auth-forgot-link { min-height:44px; }
+  .auth-page :is(.auth-form-footer, .auth-page-footer) span, .auth-page-footer { font-size:12px; }
+}

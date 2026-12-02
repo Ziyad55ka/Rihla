@@ -91,3 +91,30 @@
 
 /* Faint round-trip flight paths from the brand, behind the page only. */
 .landing-main-panel { background-image:url('/images/flight-paths.svg'); background-repeat:repeat; background-size:560px; }
+
+/* ---------- Phones: menu sheet for the links, readable type, 44px targets ---------- */
+@media (max-width:767.98px) {
+  .landing-header.rihla-navbar .landing-nav { display:none; }
+  .landing-header.rihla-navbar { grid-template-columns:1fr auto; }
+  .landing-header.rihla-navbar .auth-brand { min-height:44px; display:inline-flex; align-items:center; }
+  .landing-header.rihla-navbar { padding:10px 12px; border-radius:999px; }
+  .landing-header .rihla-navbar-actions { gap:6px; }
+  .landing-header .rihla-language-switch { width:44px; height:44px; min-width:44px; min-height:44px; font-size:15px; }
+  .landing-header .landing-signup.rihla-navbar-action { min-height:44px; padding:8px 14px; font-size:13px; }
+  .landing-menu-links { display:grid; gap:4px; }
+  .landing-menu-links > a { display:flex; align-items:center; min-height:52px; padding:0 4px; border-bottom:1px solid var(--rihla-line); color:var(--rihla-ink); font-size:17px; font-weight:500; text-decoration:none; }
+  .landing-menu-links > a:active { color:var(--rihla-green); }
+  .landing-menu-links > .m-btn { margin-top:16px; }
+  .landing-eyebrow { font-size:12px !important; letter-spacing:.6px !important; }
+  .landing-hero-description, .landing-about-intro > p:last-child, .landing-step p { font-size:15px !important; line-height:1.6 !important; }
+  .landing-hero-note { font-size:13px !important; }
+  .landing-action { min-height:52px !important; font-size:15px !important; border-radius:999px; justify-content:center; }
+  .landing-action:active { filter:brightness(.95); }
+  .landing-card-label, .landing-ticket-top, .landing-ticket-top > span, .landing-ticket-bottom > span, .landing-card-footnote { font-size:10px !important; }
+  .landing-closing .landing-eyebrow { font-size:11px !important; }
+  .landing-footer > span { font-size:12px !important; }
+  .landing-footer .auth-brand { min-height:44px; display:inline-flex; align-items:center; }
+}
+@media (max-width:380px) {
+  .landing-header .landing-signup.rihla-navbar-action > svg { display:none; }
+}

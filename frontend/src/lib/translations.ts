@@ -1266,4 +1266,6 @@ export const arabic: Record<string, string> = {
   "Swipe to see Option {number}": "اسحب لرؤية العرض {number}",
   "Open Option {number}": "افتح العرض {number}",
   "Step {current} of {total}": "الخطوة {current} من {total}",
+  "Open the menu": "افتح القائمة",
+  "Menu": "القائمة",
 }

@@ -1,6 +1,9 @@
 import { Brand } from '../components/Brand'
 import { FlyIcon, TakeoffIcon } from '../components/FlightIcons'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
+import { useState } from 'react'
+import { Menu } from 'lucide-react'
+import { BottomSheet } from '../components/mobile/BottomSheet'
 import { useLanguage } from '../lib/language'
 import '../auth.css'
 import '../landing.css'
@@ -59,14 +62,24 @@ function StepIcon({ icon }: { icon: string }) {
 
 export function LandingPage({ onAction, onLogin }: LandingPageProps) {
   const { t } = useLanguage()
+  // Phones: the page links live in a menu sheet so the header stays on one line.
+  const [menu, setMenu] = useState(false)
   return <div className="landing-page">
     <a className="auth-skip-link" href="#main">{t("Skip to content")}</a>
     <div className="landing-main-panel">
       <header className="landing-header rihla-navbar">
         <Brand />
         <nav className="landing-nav rihla-navbar-links" aria-label={t("Main navigation")}><a href="/" aria-current="page">{t('Home')}</a><a href="#about">{t('About Rihla')}</a></nav>
-        <div className="rihla-navbar-actions"><button className="landing-signup rihla-navbar-action" type="button" onClick={onLogin}>{t('Login / Sign up')} <FlyIcon /></button><LanguageSwitcher /></div>
+        <div className="rihla-navbar-actions"><button className="landing-signup rihla-navbar-action" type="button" onClick={onLogin}>{t('Login / Sign up')} <FlyIcon /></button><LanguageSwitcher /><button type="button" className="m-icon-btn m-only landing-menu-button" aria-label={t('Open the menu')} aria-expanded={menu} onClick={() => setMenu(true)}><Menu size={22} aria-hidden="true" /></button></div>
       </header>
+      <BottomSheet open={menu} onClose={() => setMenu(false)} labelledBy="landing-menu-title" className="landing-menu-sheet">
+        <h2 id="landing-menu-title">{t('Menu')}</h2>
+        <nav className="landing-menu-links" aria-label={t("Main navigation")}>
+          <a href="/" aria-current="page" onClick={() => setMenu(false)}>{t('Home')}</a>
+          <a href="#about" onClick={() => setMenu(false)}>{t('About Rihla')}</a>
+          <button type="button" className="m-btn m-btn--primary" onClick={() => { setMenu(false); onLogin() }}>{t('Login / Sign up')}</button>
+        </nav>
+      </BottomSheet>
 
       <main id="main">
         <section className="landing-hero" aria-labelledby="landing-title">
