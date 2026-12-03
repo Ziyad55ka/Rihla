@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { MobileTopBar } from '../components/mobile/MobileTopBar'
 import { usePhone } from '../components/mobile/usePhone'
 import { MobileProposalHeader } from '../components/proposal-details/MobileProposalHeader'
-import { BadgeCheck, BedDouble, CalendarDays, Plane, Users } from 'lucide-react'
+import { BadgeCheck, BedDouble, CalendarDays, Link2, Plane, Users } from 'lucide-react'
 import { DailyActivityPlan } from '../components/ActivitiesPanel'
 import { BookFlight } from '../components/proposal-details/FlightActions'
 import { PlacePhoto } from '../components/proposal-details/PlacePhoto'
@@ -24,6 +24,8 @@ export function FinalPlanView({ plan }: { plan: FinalPlan }) {
   const { t, language, locale } = useLanguage()
   const proposal = plan.proposal
   const phone = usePhone()
+  // US-24-AC01: the sources saved with the plan. Flight sources are never listed, and only safe links are shown.
+  const sources = (proposal.sources ?? []).filter(source => source.kind !== 'flight' && source.url.startsWith('https://'))
   // No ticket link for flights that cannot be booked: past dates or not confirmed.
   const passed = proposal.start_date < new Date().toISOString().slice(0, 10)
   const bookable = (route: FinalPlan['proposal']['flights'][number]) => !passed && route.legs.length > 0 && route.group_availability !== 'not_found' && (route.schedule_confirmed === true || route.group_availability === 'available')
@@ -80,6 +82,17 @@ export function FinalPlanView({ plan }: { plan: FinalPlan }) {
     </section>
 
     <CostsAndCompatibility proposal={proposal} costs={plan.costs ?? undefined} final />
+
+    {sources.length > 0 && <section className="final-plan-section final-plan-sources" aria-labelledby="final-sources">
+      <h2 id="final-sources" className="details-title"><span className="details-title-icon"><Link2 size={20} aria-hidden="true" /></span><span>{t('Sources')}</span></h2>
+      <p className="details-hint">{t('Where the details in this plan came from, as saved when it was finalized.')}</p>
+      <ol className="details-card final-plan-source-list">
+        {sources.map(source => <li key={source.id}>
+          <a className="details-text-link" href={source.url} target="_blank" rel="noopener noreferrer"><bdi>{source.title || source.url}</bdi></a>
+          {source.retrieved_at && <small className="details-hint"> · {t('Read on {date}', { date: new Date(source.retrieved_at).toLocaleDateString(locale, { dateStyle: 'medium' }) })}</small>}
+        </li>)}
+      </ol>
+    </section>}
   </article>
 }
 
