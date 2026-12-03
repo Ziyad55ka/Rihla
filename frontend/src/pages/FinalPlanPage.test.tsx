@@ -48,6 +48,22 @@ describe('FinalPlanView', () => {
       expect(html).not.toContain('Open the tickets')
     } finally { vi.useRealTimers() }
   })
+  it('lists the sources saved with the plan, but not flight sources or unsafe links (US-24-AC01)', () => {
+    const sources = [
+      { id: 1, title: 'Cairo hotel guide', url: 'https://example.com/cairo-hotels', kind: 'booking', retrieved_at: '2026-11-28T09:00:00Z' },
+      { id: 2, title: 'Flight search page', url: 'https://example.com/flights', kind: 'flight' },
+      { id: 3, title: 'Unsafe page', url: 'javascript:alert(1)', kind: 'ideas' },
+    ]
+    const withSources = { ...plan, proposal: { ...proposal, sources } as unknown as Proposal }
+    const html = renderToStaticMarkup(<LanguageProvider><FinalPlanView plan={withSources} /></LanguageProvider>)
+    expect(html).toContain('Sources')
+    expect(html).toContain('href="https://example.com/cairo-hotels"')
+    expect(html).toContain('Cairo hotel guide')
+    expect(html).toContain('Read on')
+    expect(html).not.toContain('Flight search page')
+    expect(html).not.toContain('Unsafe page')
+    expect(renderToStaticMarkup(<LanguageProvider><FinalPlanView plan={plan} /></LanguageProvider>)).not.toContain('final-sources')
+  })
   it('has its own address under the trip', () => {
     const id = '44444444-4444-4444-8444-444444444444'
     expect(readRoute(`/trips/${id}/final-plan`)).toEqual({ page: 'final-plan', tripId: id })

@@ -390,6 +390,8 @@ html[dir='rtl'] .proposal-details :is(h1,h2,h3), html[dir='rtl'] .proposals-pane
 .proposal-details .final-plan-members { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0 0; padding:0; list-style:none; color:var(--rihla-muted); }
 .proposal-details .final-plan-members li { padding:4px 10px; border-radius:999px; background:var(--rihla-cream); color:var(--rihla-ink); }
 .proposal-details .final-plan-section { display:grid; gap:12px; }
+.proposal-details .final-plan-source-list { margin:0; padding-inline-start:28px; display:grid; gap:8px; }
+.proposal-details .final-plan-source-list a { overflow-wrap:anywhere; }
 .proposal-details .final-plan-flight h3 { margin:0 0 10px; }
 .proposal-details .final-plan-flight ul { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
 .proposal-details .final-plan-flight li { display:flex; flex-wrap:wrap; gap:6px 14px; padding:10px 12px; border-radius:10px; background:var(--rihla-cream); }
